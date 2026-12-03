@@ -9,6 +9,7 @@ DESKTOP_ICONS=0
 DRY=0
 FORCE=0
 FOLDER_LAUNCHERS=0
+FIX_CDROM=0
 TOOLS=()
 here="$(cd "$(dirname "$0")" && pwd)"
 
@@ -56,6 +57,8 @@ Tools: ${ALL[*]}
                  (runs straight from this checkout; re-run if you move the folder)
   --uninstall    remove what install put there (add --desktop / --folders to remove those launchers too)
   --dry-run      only print what would be done; nothing is written, removed or run with sudo
+  --fix-apt-cdrom  Debian: switch off the installation-disc package source (deb cdrom:) that makes installing fail;
+                 may be used alone. A normal install only asks about it.
   --force        install over / remove files this toolkit did not put there (by default such files are left alone)
 Uses sudo automatically when DIR is not writable. What was installed is recorded in PREFIX/share/linux-scripts/install-manifest.
 U
@@ -69,12 +72,47 @@ while [ $# -gt 0 ]; do
     --uninstall) ACTION=uninstall; shift;;
     --desktop) DESKTOP_ICONS=1; shift;;
     --folders) FOLDER_LAUNCHERS=1; shift;;
+    --fix-apt-cdrom) FIX_CDROM=1; shift;;
     -h|--help) usage; exit 0;;
     all) TOOLS+=("${ALL[@]}"); shift;;
     *) [[ -n "${FILES[$1]:-}" ]] || { echo "Unknown tool: $1"; usage; exit 1; }; TOOLS+=("$1"); shift;;
   esac
 done
-[ ${#TOOLS[@]} -gt 0 ] || { usage; exit 1; }
+
+# A Debian system installed from a disc image keeps the disc as a package source, and then nothing can be installed.
+# Installing (or --fix-apt-cdrom) points it out and, only with a yes or that option, switches those lines off.
+check_apt_cdrom() {
+  # shellcheck source=common/aptcdrom.sh
+  . "$here/common/aptcdrom.sh"
+  if ! apt_cdrom_found; then
+    [ "$FIX_CDROM" = 1 ] && echo "no active installation-disc (cdrom:) package source - nothing to do"
+    return 0
+  fi
+  printf '%s\n' "$APT_CDROM_WHY"
+  if ! apt_cdrom_has_mirror; then printf '%s\n' "$APT_CDROM_NOMIRROR"; return 0; fi
+  if [ "$DRY" = 1 ]; then echo "[dry-run] switch off the cdrom: lines in: $(apt_cdrom_files | tr '\n' ' ')"; return 0; fi
+  if [ "$FIX_CDROM" != 1 ]; then
+    if [ ! -t 0 ]; then echo "To switch it off / გამოსართავად:  ./install.sh --fix-apt-cdrom"; return 0; fi
+    local a=""
+    read -r -p "Switch the disc source off now? / გამოვრთო? [y/N] " a || true
+    case "$a" in y|Y|yes|YES) ;; *) echo "left as it is / არ შეიცვალა  (later: ./install.sh --fix-apt-cdrom)"; return 0 ;; esac
+  fi
+  local run=()
+  if [ "$(id -u)" != 0 ] && [ ! -w "$(apt_cdrom_dir)" ]; then
+    command -v sudo >/dev/null 2>&1 || { echo "sudo is not available: run  su -c '$here/install.sh --fix-apt-cdrom'"; return 1; }
+    run=(sudo)
+  fi
+  ${run[@]+"${run[@]}"} sh -c "$APT_CDROM_FIX" sh "$(apt_cdrom_dir)"
+}
+
+if [ "$ACTION" = install ] || [ "$FIX_CDROM" = 1 ]; then
+  # a failed fix stops only a run that asked for nothing else
+  check_apt_cdrom || { [ ${#TOOLS[@]} -gt 0 ] || exit 1; }
+fi
+if [ ${#TOOLS[@]} -eq 0 ]; then
+  [ "$FIX_CDROM" = 1 ] && exit 0
+  usage; exit 1
+fi
 
 case "$PREFIX" in /*) ;; *) PREFIX="$PWD/$PREFIX" ;; esac   # portable (busybox realpath has no -m)
 PREFIX="${PREFIX%/}"

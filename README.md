@@ -95,6 +95,13 @@ or only for your user, without `sudo` · ან მხოლოდ თქვე�
 cd ~/linux-scripts && ./install.sh --prefix ~/.local all
 ```
 
+**`cdrom:` errors / installing waits for the disc** — a Debian installed from a DVD/USB image keeps the disc as a package source. `start.sh` and `./install.sh` notice it and offer to switch it off (a copy of the file is kept; never without your yes, never when there is no network mirror).
+DVD/USB-დან დაყენებულ Debian-ში დისკი პაკეტების წყაროდ რჩება. `start.sh` და `./install.sh` ამას შენიშნავენ და გამორთვას შემოგთავაზებენ:
+
+```bash
+cd ~/linux-scripts && ./install.sh --fix-apt-cdrom
+```
+
 **`sudo: command not found` / `not in the sudoers file`** — common on Debian when a root password was set during installation.
 ხშირია, თუ Debian-ის დაყენებისას root-ის პაროლი მიუთითეთ. Open a root shell · გახსენით root ტერმინალი:
 

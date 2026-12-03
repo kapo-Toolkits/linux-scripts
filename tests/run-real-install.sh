@@ -43,4 +43,7 @@ echo "=================== Android Studio on ubuntu:24.04"
 echo "=================== AUR on archlinux:latest"
 "$root/tests/retry-on-network.sh" docker run --rm -v "$root":/repo:ro archlinux:latest sh -c \
   "pacman -Syu --noconfirm --quiet python >/dev/null && python3 /repo/tests/real_aur_container_test.py" || rc=1
+# Debian with the installation-disc source left in: start.sh and install.sh --fix-apt-cdrom switch it off, then apt really works
+echo "=================== installation-disc source on debian:13"
+"$root/tests/retry-on-network.sh" docker run --rm -v "$root":/repo:ro debian:13 sh /repo/tests/real_apt_cdrom_test.sh || rc=1
 exit "${rc:-0}"
