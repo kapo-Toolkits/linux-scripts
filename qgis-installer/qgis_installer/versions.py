@@ -19,6 +19,8 @@ import re
 import shlex
 import subprocess
 
+from . import aptqgis
+
 
 def _run(cmd, timeout=120):
     try:
@@ -140,7 +142,7 @@ def steps_for(item, row, run=None):
         if primary_package(item) not in have:
             raise ValueError("{} has no version {}".format(primary_package(item), ver))
         specs = " ".join(q("{}={}".format(p, ver)) for p in have)
-        return {"steps": [_step(True, "apt-get install -y --allow-downgrades " + specs)], "notes": ["ver_downgrade"]}
+        return {"steps": [_step(True, aptqgis.SH + "qgis_apt install -y --allow-downgrades " + specs)], "notes": ["ver_downgrade"]}
     if kind == "dist" and item.get("pm") == "dnf":
         pkg = primary_package(item)
         older = row.get("installed") is False and item.get("v") and _natural(ver) < _natural(item["v"])

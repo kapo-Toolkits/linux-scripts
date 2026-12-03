@@ -9,6 +9,8 @@ new install, because apt will not downgrade) and it never touches user data. A r
 """
 import shlex
 
+from . import aptqgis
+
 
 def _step(root, sh):
     return {"root": root, "sh": "set -eu\n" + sh.rstrip("\n") + "\n"}
@@ -20,7 +22,7 @@ def plan(items, sysinfo):
         kind = it["kind"]
         if kind == "apt":
             names = " ".join(shlex.quote(p) for p in it["pkgs"])
-            steps.append(_step(True, "apt-get update\napt-get install -y --only-upgrade " + names))
+            steps.append(_step(True, aptqgis.SH + "apt-get update\nqgis_apt install -y --only-upgrade " + names))
         elif kind == "flatpak":
             scope = "system" if it.get("i") == "system" else "user"
             steps.append(_step(scope == "system", "flatpak update --{} -y org.qgis.qgis".format(scope)))
