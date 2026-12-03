@@ -3580,5 +3580,93 @@ class Usb(unittest.TestCase):
             self.assertEqual(self.m.find_blockers([d]), [])                    # nobody left
 
 
+class AptCdrom(unittest.TestCase):
+    """common/aptcdrom.sh: the Debian installation-disc source is found and, only with a yes / the option, commented out."""
+    DISC = "deb cdrom:[Debian GNU/Linux 13.8.0 _Trixie_ - Official amd64 DVD Binary-1 with firmware]/ trixie main\n"
+    NET = "deb http://deb.debian.org/debian trixie main\n"
+    SEC = "deb http://security.debian.org/debian-security trixie-security main\n"
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+        self.apt = os.path.join(self.d, "apt")
+        os.makedirs(os.path.join(self.apt, "sources.list.d"))
+        os.makedirs(os.path.join(self.d, "bin"))
+        fake = os.path.join(self.d, "bin", "apt-get")
+        with open(fake, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(fake, 0o755)
+        self.env = dict(os.environ, LS_APT_DIR=self.apt, PATH=os.path.join(self.d, "bin") + os.pathsep + os.environ["PATH"])
+        self.list = os.path.join(self.apt, "sources.list")
+
+    def write(self, text):
+        with open(self.list, "w") as f:
+            f.write(text)
+
+    def read(self, path=None):
+        with open(path or self.list) as f:
+            return f.read()
+
+    def install(self, *args):
+        return subprocess.run(["bash", os.path.join(ROOT, "install.sh"), *args], env=self.env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+
+    def test_the_option_comments_out_only_the_disc_lines_and_keeps_a_copy(self):
+        original = "# deb cdrom:[old]/ x main\n" + self.DISC + "deb [trusted=yes] cdrom:[two]/ trixie main\n" + self.NET + self.SEC
+        self.write(original)
+        r = self.install("--fix-apt-cdrom")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        lines = self.read().splitlines()
+        self.assertEqual(lines[0], "# deb cdrom:[old]/ x main")
+        self.assertTrue(lines[1].startswith("# disabled by linux-scripts: deb cdrom:["))
+        self.assertTrue(lines[2].startswith("# disabled by linux-scripts: deb [trusted=yes] cdrom:"))
+        self.assertEqual(lines[3:], [self.NET.strip(), self.SEC.strip()])
+        self.assertEqual(self.read(self.list + ".linux-scripts.bak"), original)
+        again = self.install("--fix-apt-cdrom")
+        self.assertIn("nothing to do", again.stdout)
+        self.assertEqual(self.read(self.list + ".linux-scripts.bak"), original)
+
+    def test_without_a_yes_or_the_option_nothing_changes(self):
+        self.write(self.DISC + self.NET)
+        for args in (("--prefix", os.path.join(self.d, "p"), "usb-eject"), ("--dry-run", "--fix-apt-cdrom")):
+            r = self.install(*args)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("deb cdrom:", r.stdout)
+            self.assertEqual(self.read(), self.DISC + self.NET)
+        self.assertNotIn("deb cdrom:", self.install("--prefix", os.path.join(self.d, "p"), "--uninstall", "usb-eject").stdout)
+
+    def test_the_only_source_is_never_switched_off(self):
+        self.write(self.DISC + self.SEC)                                          # security updates alone are not a mirror
+        r = self.install("--fix-apt-cdrom")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("No network package source", r.stdout)
+        self.assertEqual(self.read(), self.DISC + self.SEC)
+        with open(os.path.join(self.apt, "sources.list.d", "debian.sources"), "w") as f:
+            f.write("Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie\nComponents: main\n")
+        self.assertEqual(self.install("--fix-apt-cdrom").returncode, 0)
+        self.assertIn("# disabled by linux-scripts:", self.read())
+
+    def test_start_sh_asks_and_remembers_a_no(self):
+        self.write(self.DISC + self.NET)
+        script = ('. "%s/common/aptcdrom.sh"; root="%s"; log="%s/log"; say() { echo "SAY $1"; }; ask() { echo ASKED; return $ANSWER; }; '
+                  % (ROOT, ROOT, self.d))
+        with open(os.path.join(ROOT, "installer", "start.sh")) as f:
+            src = f.read()
+        funcs = src[src.index("# Run a fixed script as administrator"):src.index("# python3 and tkinter are all the window needs.")]
+
+        def run(answer, call="check_apt_cdrom"):
+            env = dict(self.env, ANSWER=str(answer), DISPLAY="", WAYLAND_DISPLAY="")
+            if os.getuid() != 0:                                                  # the temporary folder is ours: no real sudo
+                with open(os.path.join(self.d, "bin", "sudo"), "w") as f:
+                    f.write('#!/bin/sh\nexec "$@"\n')
+                os.chmod(os.path.join(self.d, "bin", "sudo"), 0o755)
+            return subprocess.run(["sh", "-c", "set -u; " + script + funcs + call], env=env, capture_output=True, text=True).stdout
+
+        self.assertIn("ASKED", run(1))
+        self.assertEqual(self.read(), self.DISC + self.NET)
+        self.assertNotIn("ASKED", run(0))                                         # the "no" is remembered ...
+        self.assertIn("ASKED", run(0, "check_apt_cdrom needed"))                  # ... except when packages must be installed
+        self.assertIn("# disabled by linux-scripts: deb cdrom:", self.read())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
