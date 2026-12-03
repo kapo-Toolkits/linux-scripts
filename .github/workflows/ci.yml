@@ -106,12 +106,19 @@ jobs:
           ./install.sh --prefix "$P" --uninstall printhub
           test ! -e "$P/lib/printhub" && test ! -e "$P/bin/printhub"
 
+  printer-share:
+    # printer-setup "Phones" tab against a real cupsd (throw-away Ubuntu container): sharing on/off, IPP requests from outside like a phone
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/real_printer_share_test.py
+
   real-ssh:
     # DevOps Toolbox against a real sshd (throw-away Ubuntu container): host-key trust, key login, sudo -n operations, files read over SSH
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/real_ssh_test.py
+      - run: tests/retry-on-network.sh python3 tests/real_ssh_test.py
 
   qr-decode:
     # the QR generator is checked with a real decoder (zbar) in a container
@@ -126,6 +133,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: tests/run-qgis-containers.sh
+        env:
+          RETRY_DELAY: "60"     # qgis.org outages last minutes: retries after 1, 2 and 3 minutes
 
   qgis-recipes:
     # every other install recipe of the installation guide, resolved (dry run) on its own distribution:
