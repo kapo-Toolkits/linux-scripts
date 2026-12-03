@@ -59,6 +59,57 @@ sh installer/start.sh                    # the installer window: tick programs, 
 what it installed (path and SHA-256) in `PREFIX/share/linux-scripts/install-manifest` and **never overwrites or removes a file it did not put there**:
 a command with the same name from another program stops the install *before* anything is written (`--force` overrides, `--prefix` installs elsewhere).
 
+### On Debian · Debian-ზე გაშვება
+
+Debian 12 or newer with a desktop (the windows do not open on a server over plain SSH).
+Debian 12 ან უფრო ახალი, desktop გარემოთი (SSH-ით შესულ სერვერზე ფანჯრები არ გაიხსნება).
+
+**1.** Packages · საჭირო პაკეტები:
+
+```bash
+sudo apt update && sudo apt install -y git python3 python3-tk
+```
+
+**2.** Download · პროექტის ჩამოტვირთვა:
+
+```bash
+git clone https://github.com/kapo-Toolkits/linux-scripts.git ~/linux-scripts
+```
+
+**3.** Open the installer window, tick the programs, click Install (EN/ქართული) · საინსტალაციო ფანჯარა — მონიშნეთ პროგრამები და დააჭირეთ Install-ს:
+
+```bash
+sh ~/linux-scripts/installer/start.sh
+```
+
+**Optional · არასავალდებულო:** put the tools in the menu and on the command line · ხელსაწყოების დაყენება მენიუსა და ტერმინალში:
+
+```bash
+cd ~/linux-scripts && ./install.sh all
+```
+
+or only for your user, without `sudo` · ან მხოლოდ თქვენი მომხმარებლისთვის, `sudo`-ს გარეშე:
+
+```bash
+cd ~/linux-scripts && ./install.sh --prefix ~/.local all
+```
+
+**`sudo: command not found` / `not in the sudoers file`** — common on Debian when a root password was set during installation.
+ხშირია, თუ Debian-ის დაყენებისას root-ის პაროლი მიუთითეთ. Open a root shell · გახსენით root ტერმინალი:
+
+```bash
+su -
+```
+
+then (replace `YOUR_USER`), log out and log in again · შემდეგ (`YOUR_USER` ჩაანაცვლეთ), გამოდით სისტემიდან და თავიდან შედით:
+
+```bash
+apt install sudo && usermod -aG sudo YOUR_USER
+```
+
+CI runs the unit tests and the `install.sh` install/uninstall round trip on Debian 12; hardware-specific features (hotspot, printing) depend on your devices.
+CI ამოწმებს unit ტესტებსა და `install.sh`-ით დაყენება-წაშლას Debian 12-ზე; აპარატურაზე დამოკიდებული ფუნქციები (ჰოთსპოტი, ბეჭდვა) თქვენს მოწყობილობებზეა დამოკიდებული.
+
 ## Update · განახლება
 
 From the installer window: **⚙ Settings → check for updates** (also a quiet check at start-up, switchable). Three situations are handled:
