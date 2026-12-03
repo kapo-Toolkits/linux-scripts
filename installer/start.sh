@@ -96,6 +96,48 @@ progress_start() {   # a pulsing "working..." window while the installation runs
 }
 progress_stop() { exec 3>&-; }   # closing the pipe ends the window (zenity --auto-close)
 
+# Run a fixed script as administrator, never waiting on this terminal for an answer (a hidden question would hang forever).
+as_admin() {   # $1 = script, the rest = its arguments
+  script="$1"; shift
+  if [ "$(id -u)" = 0 ]; then sh -c "$script" sh "$@" </dev/null
+  elif [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v pkexec >/dev/null 2>&1; then pkexec sh -c "$script" sh "$@" </dev/null
+  elif command -v sudo >/dev/null 2>&1; then sudo sh -c "$script" sh "$@" </dev/null     # sudo asks for the password on the tty itself
+  else return 126; fi
+}
+
+# The Debian installation disc left in the package sources breaks every installation: say so and offer to switch it off.
+# A "no" is remembered, so the window does not ask at every start (it still asks when it has to install something itself).
+check_apt_cdrom() {   # $1 = "needed" when we are about to install packages
+  [ -f "$root/common/aptcdrom.sh" ] || return 0
+  # shellcheck source=../common/aptcdrom.sh
+  . "$root/common/aptcdrom.sh"
+  apt_cdrom_found || return 0
+  kept="$(dirname "$log")/apt-cdrom-kept"
+  [ "${1:-}" != needed ] && [ -f "$kept" ] && return 0
+  if ! apt_cdrom_has_mirror; then
+    say "$APT_CDROM_WHY
+
+$APT_CDROM_NOMIRROR"
+    : >"$kept"; return 0
+  fi
+  if ! ask "$APT_CDROM_WHY
+
+Switch the disc source off now? (administrator password; a copy of the file is kept)
+გამოვრთო დისკის წყარო? (ადმინისტრატორის პაროლი; ფაილის ასლი შეინახება)"; then
+    : >"$kept"; return 0
+  fi
+  if as_admin "$APT_CDROM_FIX" "$(apt_cdrom_dir)" >"$log.install" 2>&1 && ! apt_cdrom_found; then
+    rm -f "$kept"
+  else
+    say "The disc source could not be switched off. / დისკის წყარო ვერ გამოირთო.
+
+$(tail -n 5 "$log.install" 2>/dev/null)
+
+As root: / root-ით:  sed -i.bak '/^deb cdrom:/s/^/# /' $(apt_cdrom_dir)/sources.list"
+  fi
+  return 0
+}
+
 # python3 and tkinter are all the window needs.  If either is missing: ask, install it, and carry on.
 install_python() {   # $1 = what is missing: python3 | tkinter
   for m in apt-get dnf pacman zypper apk; do command -v "$m" >/dev/null 2>&1 && pm="$m" && break; done
@@ -116,17 +158,13 @@ tkinter ვერ მოიძებნა."; fi
 Install it now? (administrator password) / დავაყენო ახლა? (ადმინისტრატორის პაროლი)
 
 $cmd" || { say "Cancelled. It is needed:  $cmd"; return 1; }
-  progress_start "Installing... / მიმდინარეობს დაყენება... (this can take a minute)"
-  : >"$log.install"
-  if [ "$(id -u)" = 0 ]; then
-    sh -c "$cmd" >"$log.install" 2>&1
-  elif [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v pkexec >/dev/null 2>&1; then
-    pkexec sh -c "$cmd" >"$log.install" 2>&1
-  elif command -v sudo >/dev/null 2>&1; then
-    sudo sh -c "$cmd" 2>&1 | tee "$log.install"
-  else
-    progress_stop; say "No way to get administrator rights here. Run as root:  $cmd"; return 1
+  check_apt_cdrom needed
+  if [ "$(id -u)" != 0 ] && ! command -v sudo >/dev/null 2>&1 && ! { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v pkexec >/dev/null 2>&1; }; then
+    say "No way to get administrator rights here. Run as root:  $cmd"; return 1
   fi
+  progress_start "Installing... / მიმდინარეობს დაყენება... (this can take a minute)"
+  # no questions from the package manager: they would go to the log file, where nobody sees them
+  as_admin "export DEBIAN_FRONTEND=noninteractive; $cmd" >"$log.install" 2>&1
   progress_stop
   if command -v python3 >/dev/null 2>&1 && python3 -c 'import tkinter' 2>/dev/null; then return 0; fi
   if grep -qiE "could not get lock|dpkg frontend lock|dpkg/lock" "$log.install" 2>/dev/null; then
@@ -146,6 +184,7 @@ Run in a terminal:  $cmd"
 
 mkdir -p "$(dirname "$log")" 2>/dev/null
 [ -f "$here/installer-gui.py" ] || { say "installer-gui.py was not found next to start.sh ($here). Was the folder copied incompletely?"; exit 1; }
+check_apt_cdrom
 
 if ! command -v python3 >/dev/null 2>&1; then
   install_python python3 || exit 1
