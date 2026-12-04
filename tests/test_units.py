@@ -2527,7 +2527,7 @@ class VirtualBox(unittest.TestCase):
         steps, info = self.ex.virtualbox_steps("apt-get", "amd64")
         sh = steps[0]["sh"]
         self.assertEqual(subprocess.run(["sh", "-n", "-c", sh], capture_output=True).returncode, 0)
-        self.assertIn("https://www.virtualbox.org/download/oracle_vbox_2016.asc", sh)
+        self.assertIn("https://download.virtualbox.org/virtualbox/debian/oracle_vbox_2016.asc", sh)
         self.assertIn("B9F8D658297AF3EFC18D5CDFA2F683C52980AECF", sh)
         self.assertIn("--proto '=https'", sh)
         self.assertLess(sh.index("KEY FINGERPRINT MISMATCH"), sh.index("install -D -m644"))

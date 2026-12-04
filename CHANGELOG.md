@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Fixed** installer, VirtualBox: Oracle's signing key is now downloaded from `download.virtualbox.org` (the `www.virtualbox.org` address has answered `410 Gone` more than once). Same file, same pinned fingerprint.
 - **Fixed** QGIS installer: going from QGIS 3.44 to 4.x on Debian stopped halfway (`trying to overwrite … PyQGIS.api … python3-qgis-common`). The apt steps (install, update, another version) now finish the pending packages (`apt-get -f install --no-remove`, nothing is removed and dpkg is never forced) and try once more; this also repairs an installation already left half upgraded.
 - **Added** [`autostart`](autostart/) — *Autostart Manager*: the programs that start at login (yours and the system's), turn them on / off (system entries through your own copy, never edited), add an application or a command, remove / reset, start or stop one now; warns before turning off parts of the desktop; EN/KA; `./install.sh autostart` (also in `all`).
 - **Fixed** Debian installed from a disc image: the leftover `deb cdrom:` package source made installing fail or hang. `installer/start.sh` and `install.sh` now notice it and, only with your yes (or `./install.sh --fix-apt-cdrom`), comment it out and keep a copy; the package manager started by `start.sh` can no longer wait on a hidden question. Tested in a Debian 13 container.
