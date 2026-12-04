@@ -11,6 +11,7 @@ from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QPageLayout, QPainter
 from PySide6.QtPdf import QPdfDocument
 
+from .jobsettings import cell_of
 from .photo import PhotoLeaf, PhotoSettings, layout_for, load_image, paint_layout
 
 # Cap raster page size so a huge page can't blow up memory.
@@ -86,7 +87,7 @@ def _draw_into(painter: QPainter, image, rect: QRectF) -> None:
     painter.drawImage(QRectF(x, y, s.width(), s.height()), image)
 
 
-def _paint_sheet(painter, res, sheet, cols, rows, area=None) -> None:
+def _paint_sheet(painter, res, sheet, cols, rows, area=None, order="lrtb") -> None:
     """Lay a group of (doc, page_index) leaves out on one printer sheet (in `area`, default: the paintable area)."""
     vp = painter.viewport() if area is None else area  # paintable area in device pixels
     cell_w = vp.width() / cols
@@ -97,8 +98,7 @@ def _paint_sheet(painter, res, sheet, cols, rows, area=None) -> None:
         image = _render_page_image(doc, res, index)
         if image is None:
             continue
-        col = slot % cols
-        row = slot // cols
+        col, row = cell_of(slot, cols, rows, order)
         cell = QRectF(
             vp.x() + col * cell_w + gutter / 2,
             vp.y() + row * cell_h + gutter / 2,
@@ -127,7 +127,7 @@ def _group_sheets(leaves, per_sheet):
     return sheets
 
 
-def render_leaves_to_printer(leaves, printer, nup: int = 1, photo: PhotoSettings | None = None) -> bool:
+def render_leaves_to_printer(leaves, printer, nup: int = 1, photo: PhotoSettings | None = None, order: str = "lrtb") -> bool:
     """Paint a flat list of leaves onto `printer`.
 
     A leaf is (QPdfDocument, page_index) or a `PhotoLeaf` (a photo file, laid out by `photo` settings on the whole paper).
@@ -175,14 +175,14 @@ def render_leaves_to_printer(leaves, printer, nup: int = 1, photo: PhotoSettings
                     vp = painter.viewport()
                     paint_layout(painter, QRectF(vp), images[path], layout_for(images[path], paper_mm, photo))
                 else:
-                    _paint_sheet(painter, res, sheet, cols, rows, printable)
+                    _paint_sheet(painter, res, sheet, cols, rows, printable, order)
         return True
     finally:
         painter.end()
 
 
 def render_pdf_to_printer(
-    doc: QPdfDocument, printer, pages: list[int] | None = None, nup: int = 1
+    doc: QPdfDocument, printer, pages: list[int] | None = None, nup: int = 1, order: str = "lrtb"
 ) -> bool:
     """Single-document convenience wrapper around `render_leaves_to_printer`.
 
@@ -190,4 +190,4 @@ def render_pdf_to_printer(
     prints every page. Returns True on success.
     """
     indices = range(doc.pageCount()) if pages is None else pages
-    return render_leaves_to_printer([(doc, i) for i in indices], printer, nup)
+    return render_leaves_to_printer([(doc, i) for i in indices], printer, nup, order=order)
