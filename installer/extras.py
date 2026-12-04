@@ -525,7 +525,7 @@ def remove_data(paths, home=None):
 
 # ---- VirtualBox: Oracle's own apt repository (https://www.virtualbox.org/wiki/Linux_Downloads), key fingerprint checked ----
 VBOX_PAGE = "https://www.virtualbox.org/wiki/Linux_Downloads"
-VBOX_KEY_URL = "https://www.virtualbox.org/download/oracle_vbox_2016.asc"
+VBOX_KEY_URL = "https://download.virtualbox.org/virtualbox/debian/oracle_vbox_2016.asc"   # www.virtualbox.org has answered "410 Gone"
 VBOX_FPR = "B9F8D658297AF3EFC18D5CDFA2F683C52980AECF"            # "Oracle Corporation (VirtualBox archive signing key)"
 VBOX_KEYRING = "/usr/share/keyrings/oracle-virtualbox-2016.gpg"
 VBOX_LIST = "/etc/apt/sources.list.d/virtualbox.list"
