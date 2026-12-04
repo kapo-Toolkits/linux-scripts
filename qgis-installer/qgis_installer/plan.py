@@ -1,7 +1,7 @@
 """Turning a choice (method, channel, packages) into shell steps: [{"root": bool, "sh": str}]. No UI."""
 import shutil
 
-from . import system
+from . import aptqgis, system
 from .system import SUFFIX
 
 
@@ -22,8 +22,8 @@ def build_install(method, sysinfo, channel, pkgs):
         steps = [
             {"root": True, "sh": f"""set -eu
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install -y wget gnupg ca-certificates
+{aptqgis.SH}apt-get update
+qgis_apt install -y wget gnupg ca-certificates
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 wget -qO "$TMP/key.gpg" {system.KEY_URL}
 mkdir -m700 "$TMP/gnupg"
@@ -35,10 +35,10 @@ install -m644 "$TMP/key.gpg" {system.KEYRING}
 cat > {system.SOURCES} <<'EOF'
 {sources_text(sysinfo, channel)}EOF
 apt-get update
-apt-get install -y {' '.join(names)}
+qgis_apt install -y {' '.join(names)}
 """}]
         if pkgs["server"]:
-            steps[0]["sh"] += "apt-get install -y --no-install-recommends --no-install-suggests qgis-server\n"
+            steps[0]["sh"] += "qgis_apt install -y --no-install-recommends --no-install-suggests qgis-server\n"
         return steps
     if method == "B":
         steps = []

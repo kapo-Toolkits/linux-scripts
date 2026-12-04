@@ -115,12 +115,12 @@ class Plans(unittest.TestCase):
         self.assertLess(sh.index("exit 1"), sh.index("cat > " + qi.SOURCES))
         self.assertIn("Suites: noble", sh)
         self.assertIn("qgis.org/ubuntu-ltr", sh)
-        self.assertEqual(sh.count("apt-get install -y wget gnupg ca-certificates"), 1)
+        self.assertEqual(sh.count("qgis_apt install -y wget gnupg ca-certificates"), 1)
 
     def test_package_choices(self):
         d = fx("debian-trixie")
         sh = qi.build_install("A", d, "latest", {"grass": False, "python": False, "server": False})[0]["sh"]
-        self.assertIn("apt-get install -y qgis\n", sh)
+        self.assertIn("qgis_apt install -y qgis\n", sh)
         self.assertNotIn("qgis-plugin-grass", sh)
         self.assertNotIn("python3-qgis", sh)
         self.assertNotIn("qgis-server", sh)
@@ -932,7 +932,7 @@ class UpdatePlans(unittest.TestCase):
         r = self.plan({"kind": "apt", "pkgs": ["python3-qgis", "qgis", "qgis-plugin-grass"], "v": "3.44", "o": "", "root": True})
         self.assertEqual(len(r["steps"]), 1)
         self.assertTrue(r["steps"][0]["root"])
-        self.assertIn("apt-get update\napt-get install -y --only-upgrade python3-qgis qgis qgis-plugin-grass\n", self.sh(r))
+        self.assertIn("apt-get update\nqgis_apt install -y --only-upgrade python3-qgis qgis qgis-plugin-grass\n", self.sh(r))
         self.assertEqual(r["notes"][0], "upd_close_qgis")
 
     def test_flatpak_user_needs_no_root_and_system_does(self):
@@ -1685,7 +1685,7 @@ class VersionsGoTo(unittest.TestCase):
         item = dict(APT, pkgs=["libqgis3", "python3-qgis", "qgis"])
         r = qi.versions.steps_for(item, {"version": "1:3.44.5+24noble"}, run=run)
         sh = r["steps"][0]["sh"]
-        self.assertIn("apt-get install -y --allow-downgrades python3-qgis=1:3.44.5+24noble qgis=1:3.44.5+24noble\n", sh)
+        self.assertIn("qgis_apt install -y --allow-downgrades python3-qgis=1:3.44.5+24noble qgis=1:3.44.5+24noble\n", sh)
         self.assertNotIn("libqgis3", sh)                                        # it has no such version: not forced
         self.assertTrue(r["steps"][0]["root"] and sh_syntax_ok(sh))
 
@@ -1801,7 +1801,7 @@ class VersionsCli(unittest.TestCase):
     def test_install_version_shows_commands_and_refuses_a_version_not_in_the_list(self):
         rc, out, _ = self.run_cmd("install-version", "apt", "1:3.44.3+24noble", "--dry-run")
         self.assertEqual(rc, 0)
-        self.assertIn("apt-get install -y --allow-downgrades", out)
+        self.assertIn("qgis_apt install -y --allow-downgrades", out)
         self.assertIn("qgis=1:3.44.3+24noble", out)
         rc, _, err = self.run_cmd("install-version", "apt", "9.9", "--dry-run")
         self.assertEqual(rc, 2)
@@ -2581,6 +2581,42 @@ class Offline(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("flatpak create-usb --system /media/usb org.qgis.qgis//lts", out)
         self.assertIn("installed for real in a container", out)
+
+
+class QgisApt(unittest.TestCase):
+    """The shell wrapper around apt-get, run with a fake apt-get."""
+
+    def run_wrapper(self, failures):
+        """The fake fails the calls whose number (from 1) is in ``failures``."""
+        from qgis_installer import aptqgis
+        with tempfile.TemporaryDirectory() as d:
+            fake = os.path.join(d, "apt-get")
+            with open(fake, "w") as f:
+                f.write('#!/bin/sh\nD=$(dirname "$0"); echo "$*" >>"$D/calls"\n'
+                        'case " %s " in *" $(wc -l <"$D/calls" | tr -d " ") "*) exit 100;; esac\n' % " ".join(map(str, failures)))
+            os.chmod(fake, 0o755)
+            p = subprocess.run(["sh", "-c", "set -eu\n" + aptqgis.SH + "qgis_apt install -y qgis\necho DONE\n"],
+                               capture_output=True, text=True, env=dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"]))
+            with open(os.path.join(d, "calls")) as f:
+                return p.returncode, p.stdout, f.read().splitlines()
+
+    def test_success_runs_apt_once(self):
+        rc, out, calls = self.run_wrapper([])
+        self.assertEqual((rc, calls), (0, ["install -y qgis"]))
+
+    def test_a_stopped_upgrade_is_finished_without_removing_or_forcing(self):
+        rc, out, calls = self.run_wrapper([1])
+        self.assertEqual(rc, 0)
+        self.assertIn("DONE", out)
+        self.assertEqual(calls, ["install -y qgis", "-f install -y --no-remove", "install -y qgis"])
+
+    def test_what_cannot_be_finished_stays_an_error(self):
+        for failures, n in (([1, 2], 2), ([1, 3], 3)):
+            rc, out, calls = self.run_wrapper(failures)
+            self.assertNotEqual(rc, 0)
+            self.assertNotIn("DONE", out)
+            self.assertEqual(len(calls), n)
+            self.assertNotIn("force", " ".join(calls))
 
 
 if __name__ == "__main__":

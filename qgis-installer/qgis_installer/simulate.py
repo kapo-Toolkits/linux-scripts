@@ -45,7 +45,7 @@ def _is_qgis(name):
 
 
 # ---------------------------------------------------------------- the lines of a plan that can be simulated
-_APT = re.compile(r"^apt-get\s+(install|remove|purge)\s+(.+)$")
+_APT = re.compile(r"^(?:apt-get|qgis_apt)\s+(install|remove|purge)\s+(.+)$")
 _DNF = re.compile(r"^dnf\s+(install|upgrade|remove)\s+(.+)$")
 _ZYP = re.compile(r"^zypper\s+--non-interactive\s+(install|update|remove)\s+(.+)$")
 _PAC = re.compile(r"^pacman\s+-(S|R)\s+(.+)$")

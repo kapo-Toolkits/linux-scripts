@@ -253,6 +253,9 @@ Supported codenames for A (from the [official guide](https://qgis.org/resources/
 Debian bookworm\*, trixie, sid · Ubuntu resolute, questing, plucky, noble\*, jammy\* — **\*LTR line only** (their libraries are not QGIS 4 ready).
 Linux Mint is mapped through `UBUNTU_CODENAME` (Mint 22.x → noble).
 
+**3.44 → 4.x on Debian** can stop with `trying to overwrite … PyQGIS.api … python3-qgis-common`. The program then finishes the pending packages
+itself and carries on. By hand, as root: `apt-get -f install`. · 3.44-დან 4.x-ზე გადასვლა შეიძლება ამ შეცდომით გაჩერდეს; პროგრამა თვითონ ასრულებს, ხელით: `apt-get -f install`.
+
 ## Safety
 
 - Every action is shown as a **command preview**; nothing runs until you press *Run*.
