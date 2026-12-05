@@ -249,3 +249,68 @@ def test_shortcuts_tab_puts_only_the_ticked_ones(window, tmp_path, monkeypatch):
     tab.remove.click()
     assert settle(window)
     assert list(desk.iterdir()) == [] and not window.errors
+
+
+def test_hotspot_tab_keeps_the_password_off_the_screen(window, monkeypatch):
+    from linux_toolkit.app.pages.hotspot_tab import QrDialog
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import hotspot
+    secret = "correct horse 42"
+    status = hotspot.Status((), ({"dev": "wlx9", "ap": True}, {"dev": "wlp0", "ap": False}), "wlx9",
+                            ({"dev": "enp1", "connection": "Home"}, {"dev": "wlx9", "connection": "x"}), "enp1",
+                            hotspot.Profile("Cafe", 6, secret, True, "wlx9"), True)
+    client = {"name": "phone", "ip": "10.42.0.7", "mac": "aa:bb", "signal": -40, "connected": 65, "rx": 2048, "tx": 10}
+    monkeypatch.setattr(hotspot, "status", lambda: status)
+    monkeypatch.setattr(hotspot, "live", lambda adapter: (True, [client]))
+    saved = []
+    monkeypatch.setattr(hotspot, "save_plan", lambda *values: saved.append(values) or Plan(
+        "hotspot_save", hotspot.NAME, "NetworkManager",
+        [Step(("nmcli", "con", "modify", "Hotspot", "wifi-sec.psk", values[2]), secrets=(values[2],))]))
+    page = show(window, "system")
+    tab = page.hotspot
+    page.tabs.setCurrentWidget(tab)
+    assert settle(window)
+    assert (tab.ssid.text(), tab.channel.currentData(), tab.adapter.currentData(), tab.uplink.currentData()) == ("Cafe", 6, "wlx9", "enp1")
+    assert [tab.uplink.itemData(i) for i in range(tab.uplink.count())] == ["", "enp1"]      # never its own adapter
+    assert tab.password.echoMode() == tab.password.EchoMode.Password
+    assert tab.stop.isEnabled() and not tab.start.isEnabled() and tab.apply_boot.isHidden()
+    assert tab.clients.rowCount() == 1
+    tab.ssid.setText("typing")
+    tab.reload()
+    assert settle(window) and tab.ssid.text() == "typing"                                 # refresh keeps what is typed
+    shown = []
+
+    def refuse(plan, name):
+        dialog = ConfirmDialog(plan, name, window)
+        shown.append(dialog.commands.toPlainText())
+        return False
+
+    window.confirm = refuse
+    tab.save.click()
+    assert settle(window)
+    assert saved == [("wlx9", "typing", secret, 6, True, "enp1")] and not window.ran
+    assert secret not in shown[0] and "wifi-sec.psk" in shown[0]
+    codes = []
+    tab.qr_dialog = lambda matrix, ssid: codes.append(QrDialog(matrix, ssid, tab))
+    tab.code.click()
+    assert codes and codes[0].picture.width() > 100
+    tab.adapter.setCurrentIndex(1)                                                         # no access point mode
+    assert not tab.save.isEnabled() and not window.errors
+
+
+def test_hotspot_tab_stops_asking_after_one_failure(window, monkeypatch):
+    from linux_toolkit.integrations import hotspot
+    status = hotspot.Status((), ({"dev": "wlx9", "ap": True},), "wlx9", (), "", None, True)
+
+    def broken(adapter):
+        raise ToolkitError("component_missing", name="iw")
+
+    monkeypatch.setattr(hotspot, "status", lambda: status)
+    monkeypatch.setattr(hotspot, "live", broken)
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.hotspot)
+    assert settle(window)
+    assert len(window.errors) == 1 and not page.hotspot.timer.isActive()
+    monkeypatch.setattr(hotspot, "live", lambda adapter: (True, []))
+    page.hotspot.reload()
+    assert settle(window) and page.hotspot.timer.isActive() and len(window.errors) == 1

@@ -13,7 +13,8 @@ v1 stays recoverable: tag **`v1.0.0`**.
 | PrintHub | started from V2; not rewritten |
 | OpenGeos removed | done |
 | usb-eject, autostart and desktop shortcuts in V2 (System page) | done; USB eject not yet tried with a real drive |
-| Port hotspot, printer-setup, DevOps Toolbox, updater | **not done** |
+| Wi-Fi hotspot in V2 (System page) | done; not yet tried with a real adapter |
+| Port printer-setup, DevOps Toolbox, updater | **not done** |
 | Remove the v1 windows | **not done**: waits for the ports above |
 | `install.sh` / `get.sh` installing V2 | **not done**: use `scripts/setup-v2.sh` |
 
@@ -26,6 +27,9 @@ Your data stays where it was. V2 adds `~/.config/linux-toolkit/settings.json` an
 
 ## Differences
 
+* Hotspot: the profile and the shared-network helper are the same as in v1. The driver and Docker fixes stay in
+  `hotspot.sh`. As in v1, the password is an argument of one `nmcli` command, so other processes of this computer can
+  see it for the moment that command runs; V2 keeps it out of its confirmation window, task output, history and log.
 * Removing a package uses `apt-get remove` (v1 used `purge` for the "other programs" packages; recipes keep their own).
 * `apt-get install` runs with `--no-remove`.
 * AUR packages are not offered by V2 yet.

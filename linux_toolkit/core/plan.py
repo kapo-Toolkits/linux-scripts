@@ -5,21 +5,36 @@ import shlex
 from dataclasses import dataclass, field
 
 
-@dataclass(frozen=True)
+HIDDEN = "••••••••"
+
+
+@dataclass(frozen=True, repr=False)
 class Step:
     argv: tuple
     privileged: bool = False
     env: tuple = ()                     # ((name, value), ...) added to the command's environment
     timeout: int = 3600                 # seconds; not enforced on administrator steps (see runner)
+    secrets: tuple = ()                 # words that are never shown, stored or logged (a password)
 
     def __post_init__(self):
         if not self.argv or not all(isinstance(a, str) and "\0" not in a for a in self.argv):
             raise ValueError("a step needs an argument list of plain strings")
 
+    def mask(self, text: str) -> str:
+        for secret in self.secrets:
+            if secret:
+                text = text.replace(secret, HIDDEN)
+        return text
+
+    def __repr__(self) -> str:                     # the generated one would print a password
+        return f"Step({self.display()!r}, privileged={self.privileged})"
+
     def display(self) -> str:
-        words = [f"{k}={shlex.quote(v)}" for k, v in self.env] + [shlex.quote(a) for a in self.argv]
+        # whole words only: masking inside other words would give a password like "wireless" away
+        words = [f"{k}={shlex.quote(v)}" for k, v in self.env]
+        words += [HIDDEN if a in self.secrets else shlex.quote(a) for a in self.argv]
         if len(self.argv) == 3 and self.argv[:2] == ("sh", "-c"):
-            return self.argv[2].strip()
+            return self.mask(self.argv[2].strip())
         return " ".join(words)
 
 

@@ -2,6 +2,16 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05 (night): Wi-Fi hotspot ported
+
+**Done:** System page tab *Hotspot* (`integrations/hotspot.py`, `app/pages/hotspot_tab.py`); the profile and
+connected-device reading moved to `common/lshotspot.py`, shared with the v1 window. `Step` got `secrets`, so a password
+is not shown or stored.
+
+**Not verified:** nothing touched a real NetworkManager; the tests use made-up `nmcli` answers.
+
+**Next:** `printer-setup`. #71 and #72 still wait on `main` (see below).
+
 ## 2026-12-05 (evening): desktop shortcuts ported
 
 **Done:** System page tab *Shortcuts* (`integrations/shortcuts.py`); the list and file handling moved to

@@ -30,12 +30,12 @@ def clean_environment(extra: tuple = (), base: Optional[dict] = None) -> dict:
     return env
 
 
-def capture(argv: list, timeout: int = 60, run: Callable = subprocess.run) -> tuple:
+def capture(argv: list, timeout: int = 60, run: Callable = subprocess.run, locale: str = "C") -> tuple:
     """A read-only question to the system -> (returncode, stdout). C locale so the answer can be parsed.
     127: the program is not there; 124: it did not answer in time."""
     try:
         done = run(list(argv), capture_output=True, text=True, errors="replace", timeout=timeout,
-                   stdin=subprocess.DEVNULL, env=clean_environment((("LC_ALL", "C"), ("LANGUAGE", "C"))))
+                   stdin=subprocess.DEVNULL, env=clean_environment((("LC_ALL", locale), ("LANGUAGE", "C"))))
     except FileNotFoundError:
         return 127, ""
     except subprocess.TimeoutExpired:
@@ -97,8 +97,8 @@ def _run_step(step: Step, tail: deque, on_line: Callable, cancel: threading.Even
         process = popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                         text=True, errors="replace", env=env, start_new_session=True)
     except OSError as exc:
-        tail.append(f"{exc}\n")
-        on_line(f"{exc}\n")
+        tail.append(step.mask(f"{exc}\n"))
+        on_line(step.mask(f"{exc}\n"))
         return 127, False
     lines: queue.Queue = queue.Queue()
 
@@ -118,6 +118,7 @@ def _run_step(step: Step, tail: deque, on_line: Callable, cancel: threading.Even
         if line is None:
             break
         if line:
+            line = step.mask(line)
             tail.append(line)
             on_line(line)
         if not step.privileged:

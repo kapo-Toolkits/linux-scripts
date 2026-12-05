@@ -18,7 +18,6 @@ class Tool:
 
 
 TOOLS = (
-    Tool("wifi-hotspot", "hotspot-gui", "wifi-hotspot/hotspot-gui.py"),
     Tool("printer-setup", "printer-setup", "printer-setup/printer-setup-gui.py"),
     Tool("devops-toolbox", "devops-toolbox", "devops-toolbox/devops-toolbox-gui.py"),
     Tool("qgis-installer", "qgis-installer", "qgis-installer/qgis-installer-gui.py"),

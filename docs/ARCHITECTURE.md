@@ -5,7 +5,7 @@ linux_toolkit/
   app/            PySide6 interface: window, navigation, pages/, dialogs, theme, texts, i18n, worker
   core/           no Qt: platform detection, plans, runner, catalog, application manager, tasks, history, settings, logs
   providers/      apt, dnf, pacman, zypper, apk, flatpak, snap, appimage behind one interface
-  integrations/   v1 recipes (allowlist), QGIS, PrintHub / printers, USB eject, autostart, shortcuts, the tools not ported yet
+  integrations/   v1 recipes (allowlist), QGIS, PrintHub / printers, USB eject, hotspot, autostart, shortcuts, the tools not ported yet
   catalog/        applications.json, categories.json, schema.json (JSON Schema)
   resources/      translations (.ts / .qm)
 ```
@@ -15,7 +15,8 @@ Dependencies point one way: `app → integrations / core → providers`. `core`,
 ## One path for every change
 
 1. A page asks the `ApplicationManager` (or QGIS integration, or a provider) for a **Plan**: steps as argument lists, each
-   marked administrator or user, plus details (version, file, SHA-256, fingerprint, repository, script).
+   marked administrator or user, plus details (version, file, SHA-256, fingerprint, repository, script). A step may name
+   `secrets` (a Wi-Fi password): they are hidden wherever the command or its output is shown or stored.
 2. `ConfirmDialog` shows the source, the details and the exact commands. Cancel is the default button.
 3. `TaskManager` runs plans one at a time in a thread; `core.runner` is the only code that starts processes.
 4. Output, state and history (SQLite) are shown on the Tasks page.

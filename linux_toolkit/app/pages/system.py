@@ -6,6 +6,7 @@ from ...integrations import printhub, system_tools
 from ..texts import t
 from ..widgets import Card, Page, badge, button, clear, label
 from .autostart_tab import AutostartTab
+from .hotspot_tab import HotspotTab
 from .shortcuts_tab import ShortcutsTab
 from .usb_tab import UsbTab
 
@@ -54,6 +55,8 @@ class SystemPage(Page):
         box.addStretch(1)
         self.tabs.addTab(widget, t("system.printing"))
 
+        self.hotspot = HotspotTab(window)
+        self.tabs.addTab(self.hotspot, t("system.hotspot"))
         self.autostart = AutostartTab(window)
         self.tabs.addTab(self.autostart, t("system.autostart"))
         self.usb = UsbTab(window)
@@ -77,7 +80,7 @@ class SystemPage(Page):
 
     def _tab_shown(self):
         current = self.tabs.currentWidget()
-        if current in (self.autostart, self.usb, self.shortcuts):
+        if current in (self.hotspot, self.autostart, self.usb, self.shortcuts):
             current.shown()
 
     def shown(self):
@@ -86,7 +89,7 @@ class SystemPage(Page):
         self._tab_shown()
 
     def system_changed(self):
-        self.usb.stale = self.shortcuts.stale = True                  # drives and installed programs may differ now
+        self.hotspot.stale = self.usb.stale = self.shortcuts.stale = True                  # drives and installed programs may differ now
         if self.window_.current is self:
             self._tab_shown()
 

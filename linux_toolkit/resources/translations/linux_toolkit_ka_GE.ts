@@ -400,10 +400,6 @@
         <translation>PrintHub არ არის დაყენებული. გაუშვით: ./install.sh printhub</translation>
     </message>
     <message>
-        <source>Wi-Fi hotspot</source>
-        <translation>Wi-Fi hotspot</translation>
-    </message>
-    <message>
         <source>Printer setup and phone printing</source>
         <translation>პრინტერის გამართვა და ბეჭდვა ტელეფონიდან</translation>
     </message>
@@ -1038,6 +1034,158 @@
     <message>
         <source>The shortcut could not be changed: {reason}</source>
         <translation>იარლიყი ვერ შეიცვალა: {reason}</translation>
+    </message>
+    <message>
+        <source>Hotspot</source>
+        <translation>Hotspot</translation>
+    </message>
+    <message>
+        <source>Wi-Fi adapter</source>
+        <translation>Wi-Fi ადაპტერი</translation>
+    </message>
+    <message>
+        <source>Share internet from</source>
+        <translation>ინტერნეტი აიღე აქედან</translation>
+    </message>
+    <message>
+        <source>Network name</source>
+        <translation>ქსელის სახელი</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>პაროლი</translation>
+    </message>
+    <message>
+        <source>Channel (2.4 GHz)</source>
+        <translation>არხი (2.4 GHz)</translation>
+    </message>
+    <message>
+        <source>Show the password</source>
+        <translation>პაროლის ჩვენება</translation>
+    </message>
+    <message>
+        <source>Start the hotspot when the computer starts</source>
+        <translation>Hotspot ჩაირთოს კომპიუტერის ჩართვისას</translation>
+    </message>
+    <message>
+        <source>Apply start at boot only</source>
+        <translation>მხოლოდ ავტოჩართვის შეცვლა</translation>
+    </message>
+    <message>
+        <source>Save profile</source>
+        <translation>პროფილის შენახვა</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>ჩართვა</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>გამორთვა</translation>
+    </message>
+    <message>
+        <source>QR code</source>
+        <translation>QR კოდი</translation>
+    </message>
+    <message>
+        <source>Scan with the phone’s camera to join “{name}”. Anyone who sees this code gets the password.</source>
+        <translation>დაასკანირეთ ტელეფონის კამერით, რომ დაუკავშირდეთ „{name}“-ს. ვინც ამ კოდს ნახავს, პაროლსაც მიიღებს.</translation>
+    </message>
+    <message>
+        <source>Saving builds the profile anew and stops a running hotspot. An adapter that sends out the hotspot cannot stay connected to another Wi-Fi network. Fixes for drivers and Docker are in hotspot.sh.</source>
+        <translation>შენახვა პროფილს თავიდან ქმნის და ჩართულ Hotspot-ს გათიშავს. ადაპტერი, რომელიც Hotspot-ს ავრცელებს, სხვა Wi-Fi ქსელთან დაკავშირებული ვერ დარჩება. დრაივერისა და Docker-ის შესწორებები hotspot.sh-შია.</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>ჩართულია</translation>
+    </message>
+    <message>
+        <source>can host a hotspot</source>
+        <translation>ვარგისია Hotspot-ისთვის</translation>
+    </message>
+    <message>
+        <source>cannot host a hotspot</source>
+        <translation>Hotspot-ისთვის არ ვარგა</translation>
+    </message>
+    <message>
+        <source>hotspot support unknown</source>
+        <translation>Hotspot-ის მხარდაჭერა უცნობია</translation>
+    </message>
+    <message>
+        <source>Automatic (the computer’s own connection)</source>
+        <translation>ავტომატურად (კომპიუტერის ძირითადი კავშირი)</translation>
+    </message>
+    <message>
+        <source>Not installed: {list}</source>
+        <translation>არ არის დაყენებული: {list}</translation>
+    </message>
+    <message>
+        <source>No Wi-Fi adapter was found.</source>
+        <translation>Wi-Fi ადაპტერი ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>Connected devices: {count}</source>
+        <translation>დაკავშირებული მოწყობილობები: {count}</translation>
+    </message>
+    <message>
+        <source>Connected devices are shown while the hotspot is on.</source>
+        <translation>დაკავშირებული მოწყობილობები ჩართული Hotspot-ის დროს ჩანს.</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>მოწყობილობა</translation>
+    </message>
+    <message>
+        <source>MAC</source>
+        <translation>MAC</translation>
+    </message>
+    <message>
+        <source>Signal</source>
+        <translation>სიგნალი</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>დრო</translation>
+    </message>
+    <message>
+        <source>Received / sent</source>
+        <translation>მიღ. / გაგზ.</translation>
+    </message>
+    <message>
+        <source>Change start at boot</source>
+        <translation>ავტოჩართვის შეცვლა</translation>
+    </message>
+    <message>
+        <source>Write a network name of up to 32 bytes.</source>
+        <translation>ჩაწერეთ ქსელის სახელი, არაუმეტეს 32 ბაიტისა.</translation>
+    </message>
+    <message>
+        <source>The password needs 8 to 63 Latin letters, digits or signs.</source>
+        <translation>პაროლს სჭირდება 8-დან 63-მდე ლათინური ასო, ციფრი ან ნიშანი.</translation>
+    </message>
+    <message>
+        <source>The channel must be 1 to 11.</source>
+        <translation>არხი უნდა იყოს 1-დან 11-მდე.</translation>
+    </message>
+    <message>
+        <source>NetworkManager (nmcli) is not installed.</source>
+        <translation>NetworkManager (nmcli) არ არის დაყენებული.</translation>
+    </message>
+    <message>
+        <source>{name} cannot create a hotspot: its driver has no access point mode. Choose another adapter.</source>
+        <translation>{name} Hotspot-ს ვერ შექმნის: დრაივერს წვდომის წერტილის რეჟიმი არ აქვს. აირჩიეთ სხვა ადაპტერი.</translation>
+    </message>
+    <message>
+        <source>{name} is no longer a connected network.</source>
+        <translation>{name} აღარ არის დაკავშირებული ქსელი.</translation>
+    </message>
+    <message>
+        <source>Save the profile first.</source>
+        <translation>ჯერ შეინახეთ პროფილი.</translation>
+    </message>
+    <message>
+        <source>The name and password are too long for a QR code.</source>
+        <translation>სახელი და პაროლი QR კოდისთვის ზედმეტად გრძელია.</translation>
     </message>
     <message>
         <source>Error: {code}</source>

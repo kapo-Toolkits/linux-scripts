@@ -273,7 +273,7 @@ if [ "$ACTION" = install ] && [ "$(id -u)" != 0 ] && [ "$DRY" = 0 ]; then
   mkdir -p "$HOME/.config/linux-scripts" && printf '%s\n' "$here" > "$HOME/.config/linux-scripts/root"
 fi
 if [ "$ACTION" = install ]; then
-  for m in lscommon lsqr lsnet lsdisks lsshortcuts; do
+  for m in lscommon lsqr lsnet lsdisks lsshortcuts lshotspot; do
     act $SUDO install -D -m 644 "$here/common/$m.py" "$PREFIX/lib/linux-scripts/$m.py"
   done
   # the hotspot's "which network to share" helper (the window runs it with administrator rights when you choose a network)

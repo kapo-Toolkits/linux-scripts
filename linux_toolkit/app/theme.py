@@ -54,7 +54,7 @@ QTableWidget:focus { padding: 0; }
 QHeaderView::section { background: $sidebar; border: none; border-bottom: 1px solid $border; padding: 6px; font-weight: 600; }
 QCheckBox:focus { color: $accent; }
 QTabWidget::pane { border: 1px solid $border; border-radius: 8px; }
-QTabBar::tab { padding: 7px 16px; border: 1px solid transparent; }
+QTabBar::tab { padding: 7px 9px; border: 1px solid transparent; }
 QTabBar::tab:selected { border-bottom: 2px solid $accent; font-weight: 600; }
 QProgressBar { border: 1px solid $border; border-radius: 6px; background: $field; text-align: center; max-height: 14px; }
 QProgressBar::chunk { background: $accent; border-radius: 5px; }
