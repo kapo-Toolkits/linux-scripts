@@ -531,6 +531,50 @@
    ]
   },
   {
+   "id": "tetheron",
+   "name": {
+    "en": "Tetheron",
+    "ka": "Tetheron"
+   },
+   "description": {
+    "en": "Android phone on the Linux desktop: notifications, SMS, calls, files, screen (very new project); .deb for Ubuntu 24.04+ / Mint 22+ / Debian 13+, SHA-256 checked",
+    "ka": "Android ტელეფონი Linux-ის სამუშაო მაგიდაზე: შეტყობინებები, SMS, ზარები, ფაილები, ეკრანი (ძალიან ახალი პროექტი); .deb Ubuntu 24.04+ / Mint 22+ / Debian 13+, SHA-256 მოწმდება"
+   },
+   "category": "net",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "tetheron"
+    }
+   ],
+   "launch_command": [
+    "tether"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/tetheron/tetheron",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/tether",
+    "~/.local/share/tether",
+    "~/.cache/tether"
+   ]
+  },
+  {
    "id": "brave",
    "name": {
     "en": "Brave Browser",

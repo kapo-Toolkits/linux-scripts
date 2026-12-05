@@ -111,3 +111,19 @@ def test_opengeos_is_gone():
         for path in (ROOT / folder).rglob("*"):
             if path.suffix in (".py", ".json", ".md", ".ts"):
                 assert "opengeos" not in path.read_text(encoding="utf-8").lower(), path
+
+
+def test_a_github_program_brings_its_notes_to_the_confirmation(make_system, monkeypatch):
+    from linux_toolkit.integrations.recipes import extras
+    x = extras()
+    release = {"version": "9.9", "assets": {"tether_9.9-1_amd64.deb": {
+        "url": "https://github.com/tetheron/tetheron/releases/download/v9.9/tether_9.9-1_amd64.deb",
+        "sha256": "0" * 64, "size": 7 * 1048576}}}
+    monkeypatch.setattr(x, "github_release", lambda app: release)          # no network
+    recipes = Recipes(make_system("mint"))
+    plan = recipes.install("tetheron")
+    assert plan.details["app_notes"]["en"].startswith("Very new project") and plan.details["app_notes"]["ka"]
+    assert "apt-get install -y" in plan.preview() and "tether_9.9-1_amd64.deb" in plan.preview() and plan.privileged
+    assert recipes.update("tetheron").operation == "update"
+    assert "apt-get purge -y tether" in recipes.uninstall("tetheron").preview()
+    assert not Recipes(make_system("fedora")).available("tetheron")

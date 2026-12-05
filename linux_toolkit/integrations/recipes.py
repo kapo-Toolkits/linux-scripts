@@ -13,10 +13,10 @@ from . import components
 _PM = {"apt": "apt-get", "dnf": "dnf", "pacman": "pacman", "zypper": "zypper", "apk": "apk"}
 _ARCH = {"x86_64": "x86_64", "aarch64": "aarch64"}
 IDS = ("claude", "vscode", "virtualbox", "codex", "flutter", "flutter-linux", "dart", "android-studio", "tabby",
-       "electerm", "discord", "rustdesk", "brave", "etcher", "ventoy", "filee", "winboat", "raven", "artcraft")
+       "electerm", "discord", "rustdesk", "tetheron", "brave", "etcher", "ventoy", "filee", "winboat", "raven", "artcraft")
 # release-based recipes fetch the newest release, so running them again is the update
-_REINSTALL_UPDATES = {"codex", "tabby", "electerm", "discord", "rustdesk", "etcher", "ventoy", "filee", "winboat",
-                      "raven", "artcraft", "android-studio"}
+_REINSTALL_UPDATES = {"codex", "tabby", "electerm", "discord", "rustdesk", "tetheron", "etcher", "ventoy",
+                      "filee", "winboat", "raven", "artcraft", "android-studio"}
 # these come from a package repository: apt updates just that package
 _APT_PACKAGE = {"claude": "claude-desktop", "vscode": "code", "virtualbox": "virtualbox-7.2", "dart": "dart",
                 "brave": "brave-browser"}

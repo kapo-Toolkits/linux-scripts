@@ -63,7 +63,8 @@ def load_programs(path=None):
 
 
 PROGRAMS = load_programs()["programs"]
-GITHUB_APPS = {p["id"]: {"name": p["display"], "repo": p["repo"], "package": p["package"], "cmd": p["cmd"], "asset": p["asset"]}
+GITHUB_APPS = {p["id"]: {"name": p["display"], "repo": p["repo"], "package": p["package"], "cmd": p["cmd"], "asset": p["asset"],
+                         "notes": p.get("notes", {})}
                for p in PROGRAMS if p["kind"] == "github"}
 PACKAGE_APPS = {p["id"]: {"cmd": p["cmd"], "name": p["display"], "fallback": p.get("fallback", {})}
                 for p in PROGRAMS if p["kind"] == "package"}
@@ -303,7 +304,7 @@ def github_steps(app_id, release, pm, arch, cache_dir=None):
              {"root": True, "sh": f"set -eu\n{install}\n"},
              {"root": False, "sh": f"rm -f {q}\n"}]
     return steps, {"version": release["version"], "file": asset["name"], "mb": round(asset["size"] / 1048576),
-                   "url": asset["url"], "sha256": asset["sha256"], "source": "github.com/" + app["repo"]}
+                   "url": asset["url"], "sha256": asset["sha256"], "source": "github.com/" + app["repo"], "app_notes": app["notes"]}
 
 
 def github_remove_steps(package, pm):

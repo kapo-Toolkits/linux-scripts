@@ -1,7 +1,7 @@
 """The confirmation shown before anything changes, and the details of one application."""
 from __future__ import annotations
 
-from PySide6.QtCore import QUrl, Qt
+from PySide6.QtCore import QLocale, QUrl, Qt
 from PySide6.QtGui import QDesktopServices, QFontDatabase
 from PySide6.QtWidgets import QComboBox, QDialog, QFormLayout, QHBoxLayout, QPlainTextEdit, QVBoxLayout
 
@@ -12,7 +12,7 @@ from .widgets import badge, button, label
 _DETAILS = (("packages", "confirm.packages"), ("fallback", "confirm.fallback"), ("version", "confirm.version"),
             ("file", "confirm.file"), ("mb", "confirm.size"), ("source", "confirm.from"), ("repo", "confirm.url"),
             ("url", "confirm.url"), ("sha256", "confirm.sha256"), ("fingerprint", "confirm.fingerprint"),
-            ("repository", "confirm.repository"), ("notes", "confirm.notes"))
+            ("repository", "confirm.repository"), ("notes", "confirm.notes"), ("app_notes", "confirm.notes"))
 
 
 def _mono(text: str) -> QPlainTextEdit:
@@ -24,6 +24,8 @@ def _mono(text: str) -> QPlainTextEdit:
 
 
 def _value(value) -> str:
+    if isinstance(value, dict):                  # a text in each language, as programs.json carries it
+        return str(value.get(QLocale().name()[:2]) or value.get("en", ""))
     return " ".join(map(str, value)) if isinstance(value, (list, tuple)) else str(value)
 
 

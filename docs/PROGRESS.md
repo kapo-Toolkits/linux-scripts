@@ -2,6 +2,16 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05 (night, later): `main` with Tetheron merged here
+
+**Done:** #72 merged into `main` (on the owner's word) and `main` into this branch; Tetheron added to the V2 catalog and
+recipes, its shortcut entry moved to `common/lsshortcuts.py`, its notes shown in the confirmation. The v1 installer
+steps installed and purged `tether` 0.5.0 in a throwaway Ubuntu 24.04 container; its window and service were not run.
+
+**Waiting on `main`:** #71 (Manjaro bootstrap message).
+
+**Next:** `printer-setup`.
+
 ## 2026-12-05 (night): Wi-Fi hotspot ported
 
 **Done:** System page tab *Hotspot* (`integrations/hotspot.py`, `app/pages/hotspot_tab.py`); the profile and
@@ -10,7 +20,7 @@ is not shown or stored.
 
 **Not verified:** nothing touched a real NetworkManager; the tests use made-up `nmcli` answers.
 
-**Next:** `printer-setup`. #71 and #72 still wait on `main` (see below).
+**Next:** `printer-setup`.
 
 ## 2026-12-05 (evening): desktop shortcuts ported
 

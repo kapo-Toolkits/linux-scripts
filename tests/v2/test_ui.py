@@ -314,3 +314,17 @@ def test_hotspot_tab_stops_asking_after_one_failure(window, monkeypatch):
     monkeypatch.setattr(hotspot, "live", lambda adapter: (True, []))
     page.hotspot.reload()
     assert settle(window) and page.hotspot.timer.isActive() and len(window.errors) == 1
+
+
+def test_publisher_notes_are_shown_in_the_chosen_language(window):
+    from PySide6.QtWidgets import QLabel
+
+    from linux_toolkit.core.plan import Plan, Step
+    plan = Plan("install", "tetheron", "recipe", [Step(("true",))], {"app_notes": {"en": "Listens on port 1", "ka": "უსმენს პორტ 1-ს"}})
+
+    def texts():
+        return [w.text() for w in ConfirmDialog(plan, "Tetheron", window).findChildren(QLabel)]
+
+    assert "Listens on port 1" in texts()
+    window.set_language("ka_GE")
+    assert "უსმენს პორტ 1-ს" in texts()

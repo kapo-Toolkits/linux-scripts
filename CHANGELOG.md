@@ -4,6 +4,8 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** (Linux Toolkit 2.0) Tetheron in the Software Center and the *Shortcuts* tab; its warnings are shown in the confirmation window.
+- **Added** [Tetheron](https://github.com/tetheron/tetheron) in the installer (*Internet*): the release `.deb` from GitHub, SHA-256 checked, for Ubuntu 24.04+ / Mint 22+ / Debian 13+ (x86-64). The confirmation says that the project is very new and that its package starts a network service at login.
 - **Added** (Linux Toolkit 2.0) a *Hotspot* tab on the System page: adapter and shared network, name, password, channel, start at boot, QR code and connected devices. The Wi-Fi password is not written into the confirmation window, the task output or the history.
 - **Added** (Linux Toolkit 2.0) a *Shortcuts* tab on the System page.
 - **Added** (Linux Toolkit 2.0) *Autostart* and *USB drives* tabs on the System page. USB eject goes through the usual confirmation and task list and shows who is using a drive.
