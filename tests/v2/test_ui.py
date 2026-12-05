@@ -1,0 +1,166 @@
+import subprocess
+import sys
+
+import pytest
+from conftest import ROOT, FakeCapture, FakeRecipes
+from PySide6.QtGui import QFontDatabase
+from PySide6.QtWidgets import QApplication, QPushButton
+
+from linux_toolkit.app import context, theme
+from linux_toolkit.app.dialogs import ConfirmDialog, DetailsDialog
+from linux_toolkit.app.i18n import Language
+from linux_toolkit.app.main_window import MainWindow
+from linux_toolkit.app.smoke import settle
+from linux_toolkit.app.texts import TEXTS, error_text, t
+from linux_toolkit.core import runner
+from linux_toolkit.core.errors import ToolkitError
+from linux_toolkit.core.history import History
+from linux_toolkit.core.settings import Settings
+from linux_toolkit.core.task_manager import TaskManager
+from linux_toolkit.providers import create_providers
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def window(app, make_system, tmp_path, monkeypatch):
+    from linux_toolkit.integrations import printhub, qgis
+    monkeypatch.setattr(printhub, "printers", lambda: printhub.PrinterReport("", (printhub.Printer("P", "idle", True),)))
+    monkeypatch.setattr(qgis.QgisIntegration, "installations", lambda self: [])
+    monkeypatch.setattr(qgis.QgisIntegration, "methods", lambda self: [])
+    system = make_system("mint")
+    providers = create_providers(system, FakeCapture({"dpkg-query": (0, "ii \tgit\t2.43\n")}))
+    ran = []
+    history = History(tmp_path / "h.sqlite3")
+    tasks = TaskManager(history, lambda plan, *a: ran.append(plan) or runner.Result(True))
+    ctx = context.build(Settings(tmp_path / "s.json"), system, providers, FakeRecipes(), tasks, history)
+    language = Language(app)
+    language.apply("en_US")
+    w = MainWindow(ctx, app, language)
+    w.errors, w.ran = [], ran
+    w.show_error = w.errors.append
+    w.show()
+    assert settle(w)
+    yield w
+    w.background.shutdown()
+    tasks.shutdown(5)
+    w.close()
+    language.apply("en_US")
+
+
+def show(w, key):
+    w.open_page(key)
+    assert settle(w)
+    return w.pages[key]
+
+
+def test_every_page_in_both_languages_and_themes(window):
+    for language in ("ka_GE", "en_US"):
+        window.set_language(language)
+        for mode in ("dark", "light"):
+            window.set_theme(mode)
+            for key in list(window.pages):
+                show(window, key)
+    assert window.errors == []
+
+
+def test_theme_is_applied_and_remembered(window, app):
+    window.set_theme("dark")
+    assert theme.TOKENS["dark"]["window"] in app.styleSheet() and app.property("toolkitTheme") == "dark"
+    window.toggle_theme()
+    assert Settings(window.ctx.settings.path)["theme"] == "light"
+    window.set_theme("system")
+    assert app.property("toolkitTheme") in ("light", "dark")
+
+
+def test_themes_define_the_same_tokens_and_readable_text():
+    assert set(theme.TOKENS["light"]) == set(theme.TOKENS["dark"])
+
+    def luminance(value):
+        def channel(c):
+            c /= 255
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, b = (channel(int(value[i:i + 2], 16)) for i in (1, 3, 5))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    for mode, tokens in theme.TOKENS.items():
+        for fg, bg in (("text", "window"), ("text", "surface"), ("muted", "surface"), ("accent_text", "accent"),
+                       ("ok", "ok_bg"), ("warn", "warn_bg"), ("bad", "bad_bg"), ("text", "selected")):
+            high, low = sorted((luminance(tokens[fg]), luminance(tokens[bg])), reverse=True)
+            assert (high + 0.05) / (low + 0.05) >= 4.5, (mode, fg, bg)
+
+
+def test_georgian(window):
+    window.set_language("ka_GE")
+    assert window.sidebar.list.item(1).text() == "პროგრამების ცენტრი"
+    assert t("op.title", operation=t("op.install"), name="git") == "დაყენება: git"
+    assert error_text(ToolkitError("not_installed", name="git")) == "git არ არის დაყენებული."
+    assert QFontDatabase.families(QFontDatabase.WritingSystem.Georgian), "no font with Georgian letters on this machine"
+    assert Settings(window.ctx.settings.path).language == "ka_GE"
+    window.set_language("en_US")
+    assert window.sidebar.list.item(1).text() == "Software Center"
+
+
+def test_every_sentence_formats_in_georgian(window):
+    import string
+    english = {}
+    for key, source in TEXTS.items():
+        english[key] = sorted(f for _, f, _, _ in string.Formatter().parse(source) if f)
+    window.set_language("ka_GE")
+    for key, fields in english.items():
+        assert sorted(f for _, f, _, _ in string.Formatter().parse(t(key)) if f) == fields, key
+
+
+def test_software_search_and_installed(window):
+    page = show(window, "software")
+    page.search.setText("git")
+    page.refill()
+    assert "git" in page.cards and page.cards["git"].state.text() == "Installed: 2.43"
+    installed = show(window, "installed")
+    assert set(installed.cards) == {"git"}
+
+
+def test_nothing_runs_without_a_yes(window):
+    git = window.ctx.catalog.get("curl")
+    window.confirm = lambda plan, name: False
+    window.request("install", git)
+    assert settle(window) and window.ctx.tasks.tasks == [] and window.ran == []
+    window.confirm = lambda plan, name: True
+    window.request("install", git)
+    assert settle(window)
+    import time
+    end = time.monotonic() + 10
+    while window.ctx.tasks.busy and time.monotonic() < end:
+        QApplication.processEvents()
+    QApplication.processEvents()
+    assert [p.target for p in window.ran] == ["curl"] and window.current.key == "tasks"
+    assert window.ctx.history.latest()[0]["state"] == "succeeded"
+
+
+def test_confirmation_shows_the_commands_and_defaults_to_cancel(window):
+    plan = window.ctx.manager.plan("install", window.ctx.catalog.get("curl"))
+    dialog = ConfirmDialog(plan, "curl", window)
+    assert "apt-get install -y --no-remove -- curl" in dialog.commands.toPlainText()
+    assert dialog.cancel.isDefault() and not dialog.accept_button.isDefault()
+
+
+def test_details_offer_what_fits_the_state(window):
+    catalog = window.ctx.catalog
+    for app_id, expected, absent in (("git", "Remove", "Install"), ("curl", "Install", "Remove")):
+        app = catalog.get(app_id)
+        dialog = DetailsDialog(window, app, window.ctx.manager.status(app))
+        texts = [b.text() for b in dialog.findChildren(QPushButton)]
+        assert expected in texts and absent not in texts
+
+
+def test_errors_are_shown_not_swallowed(window):
+    window.request("uninstall", window.ctx.catalog.get("curl"))
+    assert settle(window) and window.errors and window.errors[0].code == "not_installed"
+
+
+def test_translations_are_complete():
+    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "translations.py"), "--check"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr

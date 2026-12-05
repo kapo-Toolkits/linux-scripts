@@ -1,0 +1,771 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ka_GE" sourcelanguage="en_US">
+<context>
+    <name>Toolkit</name>
+    <message>
+        <source>Linux Toolkit</source>
+        <translation>Linux Toolkit</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>მთავარი</translation>
+    </message>
+    <message>
+        <source>Software Center</source>
+        <translation>პროგრამების ცენტრი</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>დაყენებულია</translation>
+    </message>
+    <message>
+        <source>Updates</source>
+        <translation>განახლებები</translation>
+    </message>
+    <message>
+        <source>Installed Applications</source>
+        <translation>დაყენებული პროგრამები</translation>
+    </message>
+    <message>
+        <source>QGIS / GIS</source>
+        <translation>QGIS / GIS</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>სისტემა</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>ამოცანები</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>პარამეტრები</translation>
+    </message>
+    <message>
+        <source>Switch light / dark</source>
+        <translation>ღია / მუქი თემა</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>კარგი</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>დიახ</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>არა</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>დაყენება</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>წაშლა</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>განახლება</translation>
+    </message>
+    <message>
+        <source>Repair</source>
+        <translation>აღდგენა</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>გახსნა</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>დეტალები</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>თავიდან წაკითხვა</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>გაუქმება</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>დახურვა</translation>
+    </message>
+    <message>
+        <source>Run these commands</source>
+        <translation>ამ ბრძანებების შესრულება</translation>
+    </message>
+    <message>
+        <source>Website</source>
+        <translation>ვებგვერდი</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>იტვირთება…</translation>
+    </message>
+    <message>
+        <source>Nothing to show.</source>
+        <translation>საჩვენებელი არაფერია.</translation>
+    </message>
+    <message>
+        <source>Installed: {version}</source>
+        <translation>დაყენებულია: {version}</translation>
+    </message>
+    <message>
+        <source>Not installed</source>
+        <translation>არ არის დაყენებული</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>მოწმდება…</translation>
+    </message>
+    <message>
+        <source>{name} is installed and was found on this computer.</source>
+        <translation>{name} დაყენებულია და ამ კომპიუტერზე მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>{name} was not found on this computer.</source>
+        <translation>{name} ამ კომპიუტერზე ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>Verify</source>
+        <translation>შემოწმება</translation>
+    </message>
+    <message>
+        <source>Your Linux computer, in one place</source>
+        <translation>თქვენი Linux კომპიუტერი ერთ ადგილას</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>ეს კომპიუტერი</translation>
+    </message>
+    <message>
+        <source>Software</source>
+        <translation>პროგრამები</translation>
+    </message>
+    <message>
+        <source>{total} programs in the catalog, {here} can be installed here.</source>
+        <translation>კატალოგში {total} პროგრამაა, აქედან {here} შეიძლება აქ დაყენდეს.</translation>
+    </message>
+    <message>
+        <source>{count} catalog programs are installed.</source>
+        <translation>კატალოგის პროგრამებიდან დაყენებულია {count}.</translation>
+    </message>
+    <message>
+        <source>Package sources on this computer: {list}</source>
+        <translation>პაკეტების წყაროები ამ კომპიუტერზე: {list}</translation>
+    </message>
+    <message>
+        <source>Browse software</source>
+        <translation>პროგრამების ნახვა</translation>
+    </message>
+    <message>
+        <source>Printing</source>
+        <translation>ბეჭდვა</translation>
+    </message>
+    <message>
+        <source>Maps and GIS</source>
+        <translation>რუკები და GIS</translation>
+    </message>
+    <message>
+        <source>Open the GIS center</source>
+        <translation>GIS ცენტრის გახსნა</translation>
+    </message>
+    <message>
+        <source>Search programs…</source>
+        <translation>პროგრამების ძებნა…</translation>
+    </message>
+    <message>
+        <source>All categories</source>
+        <translation>ყველა კატეგორია</translation>
+    </message>
+    <message>
+        <source>Only what can be installed here</source>
+        <translation>მხოლოდ ის, რაც აქ დაყენდება</translation>
+    </message>
+    <message>
+        <source>{count} programs</source>
+        <translation>პროგრამები: {count}</translation>
+    </message>
+    <message>
+        <source>from {source}</source>
+        <translation>წყარო: {source}</translation>
+    </message>
+    <message>
+        <source>No package here: see the project&apos;s website.</source>
+        <translation>აქ პაკეტი არ არის: იხილეთ პროექტის ვებგვერდი.</translation>
+    </message>
+    <message>
+        <source>Not published for this processor.</source>
+        <translation>ამ პროცესორისთვის არ ქვეყნდება.</translation>
+    </message>
+    <message>
+        <source>Needs Flatpak, which is not installed.</source>
+        <translation>საჭიროა Flatpak, რომელიც არ არის დაყენებული.</translation>
+    </message>
+    <message>
+        <source>Not offered for this distribution.</source>
+        <translation>ამ დისტრიბუციისთვის არ არის შეთავაზებული.</translation>
+    </message>
+    <message>
+        <source>Programs from the catalog that were found on this computer.</source>
+        <translation>კატალოგის პროგრამები, რომლებიც ამ კომპიუტერზე მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>განახლებების შემოწმება</translation>
+    </message>
+    <message>
+        <source>Download new package lists</source>
+        <translation>პაკეტების ახალი სიების ჩამოტვირთვა</translation>
+    </message>
+    <message>
+        <source>Update everything from {source}</source>
+        <translation>ყველაფრის განახლება: {source}</translation>
+    </message>
+    <message>
+        <source>Update selected</source>
+        <translation>მონიშნულის განახლება</translation>
+    </message>
+    <message>
+        <source>Not checked yet. Checking only reads; nothing is changed.</source>
+        <translation>ჯერ არ შემოწმებულა. შემოწმება მხოლოდ კითხულობს, არაფერი იცვლება.</translation>
+    </message>
+    <message>
+        <source>{count} updates available.</source>
+        <translation>ხელმისაწვდომი განახლებები: {count}.</translation>
+    </message>
+    <message>
+        <source>No updates found in the current package lists.</source>
+        <translation>პაკეტების მიმდინარე სიებში განახლება ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>{source} could not be asked: {reason}</source>
+        <translation>{source} ვერ გამოიკითხა: {reason}</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>პაკეტი</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>წყარო</translation>
+    </message>
+    <message>
+        <source>Installed version</source>
+        <translation>დაყენებული ვერსია</translation>
+    </message>
+    <message>
+        <source>New version</source>
+        <translation>ახალი ვერსია</translation>
+    </message>
+    <message>
+        <source>QGIS on this computer</source>
+        <translation>QGIS ამ კომპიუტერზე</translation>
+    </message>
+    <message>
+        <source>QGIS was not found.</source>
+        <translation>QGIS ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>Install QGIS</source>
+        <translation>QGIS-ის დაყენება</translation>
+    </message>
+    <message>
+        <source>No supported way to install QGIS on this system was found.</source>
+        <translation>ამ სისტემაზე QGIS-ის დაყენების მხარდაჭერილი გზა ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>Official qgis.org repository: latest release</source>
+        <translation>ოფიციალური qgis.org რეპოზიტორია: უახლესი ვერსია</translation>
+    </message>
+    <message>
+        <source>Official qgis.org repository: long-term release</source>
+        <translation>ოფიციალური qgis.org რეპოზიტორია: გრძელვადიანი ვერსია (LTR)</translation>
+    </message>
+    <message>
+        <source>Open the full QGIS Installer</source>
+        <translation>სრული QGIS ინსტალერის გახსნა</translation>
+    </message>
+    <message>
+        <source>Nightly builds, plugin dependencies, offline copies, diagnostics and complete removal are in the QGIS Installer.</source>
+        <translation>ღამის ვერსიები, მოდულების დამოკიდებულებები, ოფლაინ ასლები, დიაგნოსტიკა და სრული წაშლა QGIS ინსტალერშია.</translation>
+    </message>
+    <message>
+        <source>GIS software</source>
+        <translation>GIS პროგრამები</translation>
+    </message>
+    <message>
+        <source>Show GIS programs</source>
+        <translation>GIS პროგრამების ჩვენება</translation>
+    </message>
+    <message>
+        <source>QGIS {version} ({kind})</source>
+        <translation>QGIS {version} ({kind})</translation>
+    </message>
+    <message>
+        <source>Information</source>
+        <translation>ინფორმაცია</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>ხელსაწყოები</translation>
+    </message>
+    <message>
+        <source>Distribution</source>
+        <translation>დისტრიბუცია</translation>
+    </message>
+    <message>
+        <source>Family</source>
+        <translation>ოჯახი</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>პროცესორი</translation>
+    </message>
+    <message>
+        <source>Desktop</source>
+        <translation>სამუშაო გარემო</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>სესია</translation>
+    </message>
+    <message>
+        <source>Native package manager</source>
+        <translation>სისტემის პაკეტების მენეჯერი</translation>
+    </message>
+    <message>
+        <source>Found package managers</source>
+        <translation>ნაპოვნი პაკეტების მენეჯერები</translation>
+    </message>
+    <message>
+        <source>Image-based system: the classic package manager is not used.</source>
+        <translation>იმიჯზე დაფუძნებული სისტემა: კლასიკური პაკეტების მენეჯერი არ გამოიყენება.</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>უცნობია</translation>
+    </message>
+    <message>
+        <source>Open PrintHub</source>
+        <translation>PrintHub-ის გახსნა</translation>
+    </message>
+    <message>
+        <source>Add or repair a printer</source>
+        <translation>პრინტერის დამატება ან გასწორება</translation>
+    </message>
+    <message>
+        <source>PrintHub prints PDF, pictures and office files with a preview and a photo mode.</source>
+        <translation>PrintHub ბეჭდავს PDF-ს, სურათებსა და საოფისე ფაილებს, აქვს წინასწარი ნახვა და ფოტო რეჟიმი.</translation>
+    </message>
+    <message>
+        <source>CUPS, the printing system, is not installed.</source>
+        <translation>ბეჭდვის სისტემა CUPS არ არის დაყენებული.</translation>
+    </message>
+    <message>
+        <source>CUPS is installed but is not answering.</source>
+        <translation>CUPS დაყენებულია, მაგრამ არ პასუხობს.</translation>
+    </message>
+    <message>
+        <source>No printers are set up.</source>
+        <translation>პრინტერი არ არის დამატებული.</translation>
+    </message>
+    <message>
+        <source>ready</source>
+        <translation>მზადაა</translation>
+    </message>
+    <message>
+        <source>printing</source>
+        <translation>ბეჭდავს</translation>
+    </message>
+    <message>
+        <source>stopped (disabled)</source>
+        <translation>გაჩერებულია (გამორთული)</translation>
+    </message>
+    <message>
+        <source>state unknown</source>
+        <translation>მდგომარეობა უცნობია</translation>
+    </message>
+    <message>
+        <source>default printer</source>
+        <translation>ნაგულისხმევი პრინტერი</translation>
+    </message>
+    <message>
+        <source>PrintHub is not installed. Run: ./install.sh printhub</source>
+        <translation>PrintHub არ არის დაყენებული. გაუშვით: ./install.sh printhub</translation>
+    </message>
+    <message>
+        <source>USB eject: safely power off USB drives</source>
+        <translation>USB დისკის უსაფრთხო გამორთვა</translation>
+    </message>
+    <message>
+        <source>Wi-Fi hotspot</source>
+        <translation>Wi-Fi hotspot</translation>
+    </message>
+    <message>
+        <source>Printer setup and phone printing</source>
+        <translation>პრინტერის გამართვა და ბეჭდვა ტელეფონიდან</translation>
+    </message>
+    <message>
+        <source>Programs that start at login</source>
+        <translation>პროგრამების ავტოგაშვება</translation>
+    </message>
+    <message>
+        <source>DevOps Toolbox</source>
+        <translation>DevOps Toolbox</translation>
+    </message>
+    <message>
+        <source>QGIS Installer</source>
+        <translation>QGIS ინსტალერი</translation>
+    </message>
+    <message>
+        <source>Desktop shortcuts</source>
+        <translation>იარლიყები სამუშაო მაგიდაზე</translation>
+    </message>
+    <message>
+        <source>These tools still open in their own windows.</source>
+        <translation>ეს ხელსაწყოები ჯერ კიდევ საკუთარ ფანჯრებში იხსნება.</translation>
+    </message>
+    <message>
+        <source>Current tasks</source>
+        <translation>მიმდინარე ამოცანები</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>ისტორია</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>გამოტანა</translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation>ამოცანა</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>მდგომარეობა</translation>
+    </message>
+    <message>
+        <source>Progress</source>
+        <translation>პროგრესი</translation>
+    </message>
+    <message>
+        <source>Finished</source>
+        <translation>დასრულდა</translation>
+    </message>
+    <message>
+        <source>step {step} of {total}</source>
+        <translation>ნაბიჯი {step} / {total}</translation>
+    </message>
+    <message>
+        <source>The administrator step that is running will finish; nothing after it will start.</source>
+        <translation>ადმინისტრატორის მიმდინარე ნაბიჯი დასრულდება; მის შემდეგ არაფერი დაიწყება.</translation>
+    </message>
+    <message>
+        <source>waiting</source>
+        <translation>ელოდება</translation>
+    </message>
+    <message>
+        <source>running</source>
+        <translation>სრულდება</translation>
+    </message>
+    <message>
+        <source>done</source>
+        <translation>დასრულდა</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>ჩავარდა</translation>
+    </message>
+    <message>
+        <source>cancelled</source>
+        <translation>გაუქმდა</translation>
+    </message>
+    <message>
+        <source>Download package lists</source>
+        <translation>პაკეტების სიების ჩამოტვირთვა</translation>
+    </message>
+    <message>
+        <source>{operation}: {name}</source>
+        <translation>{operation}: {name}</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>იერსახე</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>თემა</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>როგორც სისტემაში</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>ღია</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>მუქი</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>ენა</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>ფაილები</translation>
+    </message>
+    <message>
+        <source>Log file: {path}</source>
+        <translation>ჟურნალის ფაილი: {path}</translation>
+    </message>
+    <message>
+        <source>Open the log folder</source>
+        <translation>ჟურნალის საქაღალდის გახსნა</translation>
+    </message>
+    <message>
+        <source>Clear the history</source>
+        <translation>ისტორიის გასუფთავება</translation>
+    </message>
+    <message>
+        <source>The history was cleared.</source>
+        <translation>ისტორია გასუფთავდა.</translation>
+    </message>
+    <message>
+        <source>Confirm: {operation} {name}</source>
+        <translation>დადასტურება: {operation} {name}</translation>
+    </message>
+    <message>
+        <source>Source: {source}</source>
+        <translation>წყარო: {source}</translation>
+    </message>
+    <message>
+        <source>Some steps need administrator rights. Your system will ask for the password; the toolkit never sees it.</source>
+        <translation>ზოგ ნაბიჯს ადმინისტრატორის უფლება სჭირდება. პაროლს თქვენი სისტემა მოგთხოვთ; Toolkit მას ვერასდროს ხედავს.</translation>
+    </message>
+    <message>
+        <source>Everything runs as you; no administrator rights are used.</source>
+        <translation>ყველაფერი თქვენი სახელით სრულდება; ადმინისტრატორის უფლება არ გამოიყენება.</translation>
+    </message>
+    <message>
+        <source>Exactly this will run:</source>
+        <translation>შესრულდება ზუსტად ეს:</translation>
+    </message>
+    <message>
+        <source>Packages</source>
+        <translation>პაკეტები</translation>
+    </message>
+    <message>
+        <source>Used when the first is not available</source>
+        <translation>გამოიყენება, თუ პირველი ხელმისაწვდომი არ არის</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>ვერსია</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>ფაილი</translation>
+    </message>
+    <message>
+        <source>Size (MB)</source>
+        <translation>ზომა (MB)</translation>
+    </message>
+    <message>
+        <source>Published by</source>
+        <translation>გამომცემელი</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>მისამართი</translation>
+    </message>
+    <message>
+        <source>SHA-256 (checked)</source>
+        <translation>SHA-256 (მოწმდება)</translation>
+    </message>
+    <message>
+        <source>Signing key fingerprint (checked)</source>
+        <translation>ხელმოწერის გასაღების ანაბეჭდი (მოწმდება)</translation>
+    </message>
+    <message>
+        <source>Repository that will be added</source>
+        <translation>დასამატებელი რეპოზიტორია</translation>
+    </message>
+    <message>
+        <source>Publisher notes</source>
+        <translation>გამომცემლის შენიშვნები</translation>
+    </message>
+    <message>
+        <source>The publisher&apos;s script, which runs as administrator</source>
+        <translation>გამომცემლის სკრიპტი, რომელიც ადმინისტრატორის უფლებით სრულდება</translation>
+    </message>
+    <message>
+        <source>Install from</source>
+        <translation>საიდან დაყენდეს</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation>კატეგორია</translation>
+    </message>
+    <message>
+        <source>Needs</source>
+        <translation>სჭირდება</translation>
+    </message>
+    <message>
+        <source>administrator rights</source>
+        <translation>ადმინისტრატორის უფლება</translation>
+    </message>
+    <message>
+        <source>no administrator rights</source>
+        <translation>ადმინისტრატორის უფლება არ სჭირდება</translation>
+    </message>
+    <message>
+        <source>Your own data (never removed by the toolkit)</source>
+        <translation>თქვენი მონაცემები (Toolkit მათ არ შლის)</translation>
+    </message>
+    <message>
+        <source>A command-line program: use it in a terminal.</source>
+        <translation>ბრძანების ხაზის პროგრამაა: გამოიყენეთ ტერმინალში.</translation>
+    </message>
+    <message>
+        <source>Added to tasks: {name}</source>
+        <translation>ამოცანებში დაემატა: {name}</translation>
+    </message>
+    <message>
+        <source>Finished: {name}</source>
+        <translation>დასრულდა: {name}</translation>
+    </message>
+    <message>
+        <source>Failed: {name}. See Tasks for details.</source>
+        <translation>ჩავარდა: {name}. დეტალები იხილეთ ამოცანებში.</translation>
+    </message>
+    <message>
+        <source>Cancelled: {name}</source>
+        <translation>გაუქმდა: {name}</translation>
+    </message>
+    <message>
+        <source>Preparing: {name}…</source>
+        <translation>მზადდება: {name}…</translation>
+    </message>
+    <message>
+        <source>Opening {name}…</source>
+        <translation>იხსნება: {name}…</translation>
+    </message>
+    <message>
+        <source>An administrator step is still running. Closing now could leave the system half changed, so wait until it finishes.</source>
+        <translation>ადმინისტრატორის ნაბიჯი ჯერ სრულდება. ახლა დახურვამ შეიძლება სისტემა ნახევრად შეცვლილი დატოვოს, ამიტომ დაელოდეთ.</translation>
+    </message>
+    <message>
+        <source>Tasks are still running or waiting. Cancel them and close?</source>
+        <translation>ამოცანები ჯერ სრულდება ან ელოდება. გავაუქმო და დავხურო?</translation>
+    </message>
+    <message>
+        <source>Do not start Linux Toolkit as root. Start it as your normal user; it asks for a password only when needed.</source>
+        <translation>ნუ გაუშვებთ Linux Toolkit-ს root-ით. გაუშვით ჩვეულებრივი მომხმარებლით; პაროლს მხოლოდ საჭიროებისას მოგთხოვთ.</translation>
+    </message>
+    <message>
+        <source>Something went wrong</source>
+        <translation>რაღაც ვერ შესრულდა</translation>
+    </message>
+    <message>
+        <source>Unexpected error: {reason}</source>
+        <translation>მოულოდნელი შეცდომა: {reason}</translation>
+    </message>
+    <message>
+        <source>{provider} does not support this operation ({operation}).</source>
+        <translation>{provider} ამ ოპერაციას არ უჭერს მხარს ({operation}).</translation>
+    </message>
+    <message>
+        <source>The package source {provider} is not available on this computer.</source>
+        <translation>პაკეტების წყარო {provider} ამ კომპიუტერზე ხელმისაწვდომი არ არის.</translation>
+    </message>
+    <message>
+        <source>{provider} did not answer (code {returncode}).</source>
+        <translation>{provider}-მა არ უპასუხა (კოდი {returncode}).</translation>
+    </message>
+    <message>
+        <source>Not a valid package name: {name}</source>
+        <translation>პაკეტის სახელი არასწორია: {name}</translation>
+    </message>
+    <message>
+        <source>Use letters, digits, spaces, dots and dashes in the search.</source>
+        <translation>ძებნაში გამოიყენეთ ასოები, ციფრები, ჰარი, წერტილი და ტირე.</translation>
+    </message>
+    <message>
+        <source>{name} is not installed.</source>
+        <translation>{name} არ არის დაყენებული.</translation>
+    </message>
+    <message>
+        <source>{name} has no package here; see its website.</source>
+        <translation>{name}-ის პაკეტი აქ არ არის; იხილეთ მისი ვებგვერდი.</translation>
+    </message>
+    <message>
+        <source>{name} is not published for this processor.</source>
+        <translation>{name} ამ პროცესორისთვის არ ქვეყნდება.</translation>
+    </message>
+    <message>
+        <source>{name} is not offered for this distribution.</source>
+        <translation>{name} ამ დისტრიბუციისთვის არ არის შეთავაზებული.</translation>
+    </message>
+    <message>
+        <source>{name} needs Flatpak, which is not installed.</source>
+        <translation>{name}-ს სჭირდება Flatpak, რომელიც არ არის დაყენებული.</translation>
+    </message>
+    <message>
+        <source>{name} cannot be installed on this system.</source>
+        <translation>{name} ამ სისტემაზე ვერ დაყენდება.</translation>
+    </message>
+    <message>
+        <source>Could not look up {name}: {reason}</source>
+        <translation>{name}-ის მოძებნა ვერ მოხერხდა: {reason}</translation>
+    </message>
+    <message>
+        <source>The publisher of {name} has no checked package for this system: {url}</source>
+        <translation>{name}-ის გამომცემელს ამ სისტემისთვის შემოწმებადი პაკეტი არ აქვს: {url}</translation>
+    </message>
+    <message>
+        <source>There is no way to ask for administrator rights (pkexec and sudo are missing).</source>
+        <translation>ადმინისტრატორის უფლების მოთხოვნა შეუძლებელია (pkexec და sudo არ არის).</translation>
+    </message>
+    <message>
+        <source>The program could not be started: {reason}</source>
+        <translation>პროგრამა ვერ გაეშვა: {reason}</translation>
+    </message>
+    <message>
+        <source>No way to start {name} was found.</source>
+        <translation>{name}-ის გაშვების გზა ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>{name} already has a task waiting or running.</source>
+        <translation>{name}-ის ამოცანა უკვე ელოდება ან სრულდება.</translation>
+    </message>
+    <message>
+        <source>There is nothing to run.</source>
+        <translation>შესასრულებელი არაფერია.</translation>
+    </message>
+    <message>
+        <source>A part of the toolkit is missing from this copy: {name}</source>
+        <translation>ამ ასლს Toolkit-ის ნაწილი აკლია: {name}</translation>
+    </message>
+    <message>
+        <source>The software catalog is damaged: {reason}</source>
+        <translation>პროგრამების კატალოგი დაზიანებულია: {reason}</translation>
+    </message>
+    <message>
+        <source>That way of installing QGIS is not available here.</source>
+        <translation>QGIS-ის დაყენების ეს გზა აქ ხელმისაწვდომი არ არის.</translation>
+    </message>
+    <message>
+        <source>Error: {code}</source>
+        <translation>შეცდომა: {code}</translation>
+    </message>
+</context>
+</TS>

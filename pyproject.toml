@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linux-toolkit"
+dynamic = ["version"]
+description = "Linux software and system management center"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["PySide6-Essentials>=6.6,<7", "jsonschema>=4.10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff==0.14.0", "mypy>=1.10", "types-jsonschema"]
+
+[project.gui-scripts]
+linux-toolkit = "linux_toolkit.app.main:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "linux_toolkit.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["linux_toolkit*"]
+
+[tool.setuptools.package-data]
+linux_toolkit = ["catalog/*.json", "resources/translations/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/v2"]
+
+[tool.mypy]
+packages = ["linux_toolkit.core", "linux_toolkit.providers", "linux_toolkit.integrations"]
+python_version = "3.10"
+check_untyped_defs = true
+warn_unused_ignores = true
