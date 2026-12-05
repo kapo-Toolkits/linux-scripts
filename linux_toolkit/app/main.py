@@ -19,10 +19,12 @@ def parse(argv):
 def main(argv=None) -> int:
     argv = sys.argv if argv is None else argv
     args = parse(argv[1:])
+    from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     from ..core import logs
     from ..core.errors import ToolkitError
+    from ..core.paths import PACKAGE_ROOT
     from . import context
     from .i18n import Language
     from .main_window import MainWindow
@@ -31,6 +33,8 @@ def main(argv=None) -> int:
     app = QApplication.instance() or QApplication(argv[:1])
     app.setApplicationName("linux-toolkit")
     app.setApplicationVersion(__version__)
+    app.setDesktopFileName("linux-toolkit")                      # the dock then shows the menu entry's icon
+    app.setWindowIcon(QIcon(str(PACKAGE_ROOT / "resources" / "icons" / "linux-toolkit.svg")))
     language = Language(app)
     try:
         from ..core.settings import Settings

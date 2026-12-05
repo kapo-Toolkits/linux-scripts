@@ -567,6 +567,54 @@ class Qr(unittest.TestCase):
             self.lsqr.make_qr("x" * 214)
 
 
+class InstallToolkit2(unittest.TestCase):
+    """install.sh linux-toolkit, offline: a stand-in python3 says PySide6 is already there, so nothing is downloaded
+    (the real download and start are in tests/real_v2_install_test.sh)."""
+
+    def install(self, d, *extra):
+        fake = os.path.join(d, "fakebin")
+        os.makedirs(fake, exist_ok=True)
+        with open(os.path.join(fake, "python3"), "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(os.path.join(fake, "python3"), 0o755)
+        env = dict(os.environ, PATH=fake + os.pathsep + os.environ["PATH"], HOME=os.path.join(d, "home"))
+        env.pop("XDG_CONFIG_HOME", None)
+        return subprocess.run(["bash", os.path.join(ROOT, "install.sh"), "--prefix", os.path.join(d, "p"), *extra, "linux-toolkit"],
+                              capture_output=True, text=True, env=env, timeout=120)
+
+    def test_copies_the_toolkit_with_its_menu_entry_and_removes_all_of_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "p")
+            r = self.install(d)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            app = os.path.join(p, "lib", "linux-toolkit", "app")
+            for need in ("linux_toolkit/app/main.py", "linux_toolkit/catalog/applications.json", "common/lsprinter.py",
+                         "installer/programs.json", "autostart/autostart-gui.py", "wifi-hotspot/hotspot-uplink.sh",
+                         "scripts/run-v2.py"):
+                self.assertTrue(os.path.isfile(os.path.join(app, need)), need)
+            self.assertFalse([x for x, dirs, _ in os.walk(app) if "__pycache__" in dirs])
+            self.assertTrue(os.access(os.path.join(p, "bin", "linux-toolkit"), os.X_OK))
+            self.assertTrue(os.path.isfile(os.path.join(p, "share/icons/hicolor/scalable/apps/linux-toolkit.svg")))
+            with open(os.path.join(p, "share", "applications", "linux-toolkit.desktop")) as f:
+                self.assertIn(f"Exec={p}/bin/linux-toolkit\n", f.read())
+            self.assertEqual(self.install(d).returncode, 0)                       # again, over itself
+            r = self.install(d, "--uninstall")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            left = [os.path.join(x, n) for x, _, names in os.walk(p) for n in names if n != "mimeinfo.cache"]   # the system's
+            self.assertEqual(left, [])
+
+    def test_a_folder_of_the_same_name_that_is_not_ours_stays(self):
+        with tempfile.TemporaryDirectory() as d:
+            mine = os.path.join(d, "p", "lib", "linux-toolkit", "mine.txt")
+            os.makedirs(os.path.dirname(mine))
+            open(mine, "w").close()
+            r = self.install(d)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("refusing", r.stdout)
+            self.install(d, "--uninstall")
+            self.assertTrue(os.path.isfile(mine))
+
+
 class Shortcuts(unittest.TestCase):
     m = load("shortcuts/shortcuts-gui.py")
 

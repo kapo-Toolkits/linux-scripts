@@ -17,7 +17,8 @@ v1 stays recoverable: tag **`v1.0.0`**.
 | printer-setup in V2 (System ▸ Printing) | done; tried against a real cupsd in a container, not with a real printer or phone |
 | Port DevOps Toolbox, updater | **not done** |
 | Remove the v1 windows | **not done**: waits for the ports above |
-| `install.sh` / `get.sh` installing V2 | **not done**: use `scripts/setup-v2.sh` |
+| `install.sh linux-toolkit` and the installer window install V2 | done; not part of `all`. `get.sh` downloads `main`, so it offers V2 only after the merge |
+| Update from inside the V2 window | **not done** |
 
 The v1 programs keep working exactly as before; removing them now would lose functionality.
 

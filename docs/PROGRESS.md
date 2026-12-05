@@ -2,6 +2,15 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05 (last): V2 can be installed
+
+**Done:** `./install.sh linux-toolkit` (copy under `<prefix>/lib/linux-toolkit`, system PySide6 or a private venv, menu
+entry, icon), offered in the installer window; `tests/real_v2_install_test.sh` (also in CI). Decided with the owner's
+"go on" after the recommendation: DevOps Toolbox stays a separate program for now.
+
+**Next:** update from inside the V2 window; the owner tries it on the real desktop; then decide about DevOps Toolbox and
+removing the other v1 windows.
+
 ## 2026-12-05 (late night): printer-setup ported
 
 **Done:** System ▸ Printing got *Add a printer* and *Phones* (`integrations/printer_setup.py`, `app/pages/printing_tabs.py`);

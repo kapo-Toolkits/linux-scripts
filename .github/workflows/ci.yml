@@ -106,6 +106,14 @@ jobs:
             grep -q "linux_toolkit/$f" "$RUNNER_TEMP/files" || { echo "missing: $f"; exit 1; }
           done
 
+  toolkit-v2-install:
+    # ./install.sh linux-toolkit for real in a container: private environment, every page opens, uninstall leaves nothing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: tests/retry-on-network.sh tests/real_v2_install_test.sh
+
   toolkit-v2-distros:
     # Linux Toolkit 2.0 against real distributions: detection, package database, one real install, repair and removal
     runs-on: ubuntu-latest

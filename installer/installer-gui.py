@@ -59,6 +59,10 @@ TOOLS = [
     {"id": "printhub", "cmds": ["printhub"], "heavy": True,
      "name": {"en": "PrintHub", "ka": "PrintHub"},
      "info": {"en": "print PDFs, images, Office files (downloads ~200 MB)", "ka": "PDF, სურათები, Office ფაილები (ჩამოტვირთავს ~200 MB)"}},
+    {"id": "linux-toolkit", "cmds": ["linux-toolkit"], "heavy": True,
+     "name": {"en": "Linux Toolkit 2.0", "ka": "Linux Toolkit 2.0"},
+     "info": {"en": "software and system center, development version (downloads ~250 MB)",
+              "ka": "პროგრამებისა და სისტემის ცენტრი, სამუშაო ვერსია (ჩამოტვირთავს ~250 MB)"}},
 ]
 
 GROUP_TEXT = {"dev": "g_dev", "net": "g_net", "disk": "g_disk", "tools": "g_tools", "more": "g_more"}
@@ -86,8 +90,8 @@ STR = {
  "cmd": "Command:", "log": "Log", "nothing": "Tick at least one program first.",
  "running": "Working… do not close the window.", "done_ok": "Finished successfully.", "done_fail": "Failed (exit code {rc}). See the log.",
  "confirm_un": "Remove the selected programs ({where})?\n\n{names}", "no_pkexec": "pkexec is not available. Run this in a terminal instead:\n\n{cmd}",
- "venv": "PrintHub needs the Python ‘venv’ package (or pip), and neither is installed.\n\nInstall it first:\n\n  sudo apt install python3-venv\n\nthen click Install again.",
- "heavy": "PrintHub downloads about 200 MB (PySide6). Continue?",
+ "venv": "PrintHub and Linux Toolkit need the Python ‘venv’ package (or pip), and neither is installed.\n\nInstall it first:\n\n  sudo apt install python3-venv\n\nthen click Install again.",
+ "heavy": "{names}: PySide6 may have to be downloaded (about 200–250 MB). Continue?",
  "c_other": "Other programs (from their publishers)", "looking": "Looking up the latest version…",
  "lookup_fail": "Could not look up the latest version (no internet, or GitHub is unreachable):\n{e}",
  "etcher_ask": "Install balenaEtcher {version}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nChecked with SHA-256 before installing:\n{sha}\n\nThen installed with the system package manager (administrator password).",
@@ -165,8 +169,8 @@ STR = {
  "aur_fail": "Could not get the AUR package:\n{e}", "aur_root": "Run the window as your normal user: AUR packages are never built as root.",
  "pkg_ask": "Install {name} from your distribution's repositories?\n\nPackage: {pkg}  ({pm})\n(administrator password)",
  "pkg_unknown": "No known {name} package for this system's package manager ({pm}).",
- "prereq_ask": "PrintHub needs Python's venv / pip, which this computer does not have yet.\n\nInstall it now, then PrintHub, and start PrintHub?\n(asks for the administrator password; command: {cmd})",
- "prereq_run": "Installing what PrintHub needs…", "launching": "Starting PrintHub…",
+ "prereq_ask": "Python's venv / pip is needed first, and this computer does not have it yet.\n\nInstall it now, then continue?\n(asks for the administrator password; command: {cmd})",
+ "prereq_run": "Installing what is needed first…", "launching": "Starting PrintHub…",
  "note": "This window only runs ./install.sh for you — the command is shown above the buttons.",
 },
 "ka": {
@@ -182,8 +186,8 @@ STR = {
  "running": "მუშაობს… ფანჯარა არ დახუროთ.", "done_ok": "წარმატებით დასრულდა.", "done_fail": "ვერ მოხერხდა (კოდი {rc}). იხილეთ ლოგი.",
  "confirm_un": "წავშალო მონიშნული პროგრამები ({where})?\n\n{names}".replace("\\\n", "\n"),
  "no_pkexec": "pkexec არ არის. გაუშვით ტერმინალში:\n\n{cmd}".replace("\\\n", "\n"),
- "venv": "PrintHub-ს სჭირდება Python-ის ‘venv’ პაკეტი (ან pip), მაგრამ არცერთი არ არის დაყენებული.\n\nჯერ დააყენეთ:\n\n  sudo apt install python3-venv\n\nმერე ისევ დააჭირეთ „დაყენებას“.".replace("\\\n", "\n"),
- "heavy": "PrintHub-ი დაახლოებით 200 MB-ს ჩამოტვირთავს (PySide6). გავაგრძელო?",
+ "venv": "PrintHub-სა და Linux Toolkit-ს სჭირდება Python-ის ‘venv’ პაკეტი (ან pip), მაგრამ არცერთი არ არის დაყენებული.\n\nჯერ დააყენეთ:\n\n  sudo apt install python3-venv\n\nმერე ისევ დააჭირეთ „დაყენებას“.".replace("\\\n", "\n"),
+ "heavy": "{names}: შეიძლება PySide6-ის ჩამოტვირთვა დასჭირდეს (დაახლოებით 200–250 MB). გავაგრძელო?",
  "c_other": "სხვა პროგრამები (გამომცემლისგან)", "looking": "ვეძებ უახლეს ვერსიას…",
  "lookup_fail": "უახლესი ვერსიის მოძებნა ვერ მოხერხდა (ინტერნეტი არ არის ან GitHub მიუწვდომელია):\n{e}",
  "etcher_ask": "დავაყენო balenaEtcher {version}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nდაყენებამდე შემოწმდება SHA-256-ით:\n{sha}\n\nმერე დაყენდება სისტემის პაკეტ-მენეჯერით (ადმინისტრატორის პაროლი).",
@@ -261,8 +265,8 @@ STR = {
  "aur_fail": "AUR-ის პაკეტის მიღება ვერ მოხერხდა:\n{e}", "aur_root": "გახსენით ფანჯარა ჩვეულებრივი მომხმარებლით: AUR-ის პაკეტებს root-ით არასოდეს ვაგებთ.",
  "pkg_ask": "დავაყენო {name} თქვენი დისტრიბუციის რეპოზიტორიიდან?\n\nპაკეტი: {pkg}  ({pm})\n(ადმინისტრატორის პაროლი)",
  "pkg_unknown": "ამ სისტემის პაკეტ-მენეჯერისთვის ({pm}) {name}-ის ცნობილი პაკეტი არ არის.",
- "prereq_ask": "PrintHub-ს სჭირდება Python-ის venv / pip, რაც ამ კომპიუტერზე ჯერ არ არის.\n\nდავაყენო ახლა, მერე PrintHub და გავუშვა PrintHub?\n(ადმინისტრატორის პაროლს მოითხოვს; ბრძანება: {cmd})",
- "prereq_run": "ვაყენებ იმას, რაც PrintHub-ს სჭირდება…", "launching": "ვუშვებ PrintHub-ს…",
+ "prereq_ask": "ჯერ Python-ის venv / pip არის საჭირო, რაც ამ კომპიუტერზე ჯერ არ არის.\n\nდავაყენო ახლა და გავაგრძელო?\n(ადმინისტრატორის პაროლს მოითხოვს; ბრძანება: {cmd})",
+ "prereq_run": "ვაყენებ იმას, რაც ჯერ საჭიროა…", "launching": "ვუშვებ PrintHub-ს…",
  "note": "ეს ფანჯარა მხოლოდ ./install.sh-ს უშვებს თქვენთვის — ბრძანება ღილაკების ზემოთ ჩანს.",
 },
 }
@@ -856,7 +860,8 @@ class App(tk.Tk):
                 t("title"), t("confirm_un", where=t("w_sys" if system else "w_user").split("\n")[0], names=names)):
             return
         prereq = None
-        if action == "install" and "printhub" in ids:
+        heavy = [x["name"][LANG] for x in TOOLS if x.get("heavy") and x["id"] in ids]     # these bring PySide6
+        if action == "install" and heavy:
             if not venv_ready():
                 pc = prereq_command(detect_pm())
                 if pc is None:
@@ -866,7 +871,7 @@ class App(tk.Tk):
                 prereq = elevate(pc)
                 if prereq is None:
                     return messagebox.showwarning(t("title"), t("no_pkexec", cmd="sudo " + shell_line(pc)))
-            elif not messagebox.askyesno(t("title"), t("heavy")):
+            elif not messagebox.askyesno(t("title"), t("heavy", names=", ".join(heavy))):
                 return
         extra_jobs = []
         for ex_id in extra_ids:

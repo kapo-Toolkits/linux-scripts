@@ -21,9 +21,12 @@ sh scripts/setup-v2.sh        # private Python environment with PySide6 (~250 MB
 scripts/linux-toolkit
 ```
 
+Or install it with a menu entry: `./install.sh --prefix "$HOME/.local" linux-toolkit`
+([details](docs/INSTALLATION.md)).
+
 Tested engine (containers): Debian 13, Ubuntu 24.04, Fedora, Arch, openSUSE Tumbleweed, Alpine (engine only). What is
 tested and what is not: [docs/DISTRIBUTIONS.md](docs/DISTRIBUTIONS.md). **Known limitations:** the other tools below still
-open in their own windows, no AUR route yet, no end-user installer yet, and the password flow has not been tried on a real
+open in their own windows, no AUR route yet, no update from inside the window yet, and the password flow has not been tried on a real
 desktop. [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) ·
 [Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Migration](docs/MIGRATION_V2.md) ·
 [Progress](docs/PROGRESS.md)

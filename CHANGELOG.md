@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** `./install.sh linux-toolkit`: installs Linux Toolkit 2.0 (development version) with a menu entry and icon, using the system's PySide6 or a private environment; also offered, not ticked, in the installer window.
 - **Added** (Linux Toolkit 2.0) *Add a printer* and *Phones* under System ▸ Printing: find the printer and a driver, add it without ever overwriting an existing one, test page, phone sharing. A downloaded driver `.deb` is shown first and installed only if the file is still the one that was checked.
 - **Added** (Linux Toolkit 2.0) Tetheron in the Software Center and the *Shortcuts* tab; its warnings are shown in the confirmation window.
 - **Added** [Tetheron](https://github.com/tetheron/tetheron) in the installer (*Internet*): the release `.deb` from GitHub, SHA-256 checked, for Ubuntu 24.04+ / Mint 22+ / Debian 13+ (x86-64). The confirmation says that the project is very new and that its package starts a network service at login.

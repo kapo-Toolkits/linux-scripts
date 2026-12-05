@@ -24,7 +24,7 @@ version = { attr = "linux_toolkit.__version__" }
 include = ["linux_toolkit*"]
 
 [tool.setuptools.package-data]
-linux_toolkit = ["catalog/*.json", "resources/translations/*"]
+linux_toolkit = ["catalog/*.json", "resources/translations/*", "resources/icons/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/v2"]

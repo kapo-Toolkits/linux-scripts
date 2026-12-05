@@ -11,6 +11,6 @@ Not releasable yet. Before a release:
 - [ ] Printer with real hardware: find it, add it, print the test page, share it and print from a phone
 - [ ] Try both themes and both languages on a real screen (including keyboard only)
 - [ ] Decide the v1 tools: port or keep; only then remove v1 windows
-- [ ] Installation for end users (`install.sh` / `get.sh`) including the Python environment and a menu entry
-- [ ] Application icon
+- [ ] Install with `./install.sh linux-toolkit` on a real desktop (X11 and Wayland): menu entry, icon in the dock
+- [ ] Update from inside the window
 - [ ] Set `__version__`, update `CHANGELOG.md`, tag, publish (only with the owner's explicit approval)

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Toolkit
+Comment=Software and system center (development version)
+Comment[ka]=პროგრამებისა და სისტემის ცენტრი (სამუშაო ვერსია)
+Exec=linux-toolkit
+Icon=linux-toolkit
+Terminal=false
+Categories=System;
+Keywords=install;software;printer;hotspot;usb;qgis;
+StartupWMClass=linux-toolkit
