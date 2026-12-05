@@ -4,6 +4,8 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** (development version) **Linux Toolkit 2.0**, a PySide6 software and system center in `linux_toolkit/`: providers for apt, dnf, pacman, zypper, apk, Flatpak, Snap and AppImage; a schema-checked catalog of the installer and GIS programs; confirmed, logged background tasks; QGIS page, printers and PrintHub; Dark / Light / System themes; English / Georgian. Run with `sh scripts/setup-v2.sh` and `scripts/linux-toolkit`. The v1 tools are unchanged and stay (tag `v1.0.0`).
+- **Removed** the OpenGeos card browser from the installer window and its catalogue file; the other GIS programs stay.
 - **Fixed** installer, VirtualBox: Oracle's signing key is now downloaded from `download.virtualbox.org` (the `www.virtualbox.org` address has answered `410 Gone` more than once). Same file, same pinned fingerprint.
 - **Fixed** QGIS installer: going from QGIS 3.44 to 4.x on Debian stopped halfway (`trying to overwrite … PyQGIS.api … python3-qgis-common`). The apt steps (install, update, another version) now finish the pending packages (`apt-get -f install --no-remove`, nothing is removed and dpkg is never forced) and try once more; this also repairs an installation already left half upgraded.
 - **Added** [`autostart`](autostart/) — *Autostart Manager*: the programs that start at login (yours and the system's), turn them on / off (system entries through your own copy, never edited), add an application or a command, remove / reset, start or stop one now; warns before turning off parts of the desktop; EN/KA; `./install.sh autostart` (also in `all`).

@@ -6,6 +6,28 @@ Most have a small window (English / ქართული) **and** a command lin
 პრაქტიკული Linux ხელსაწყოები კონკრეტული ამოცანებისთვის: თითო საქაღალდე, თითო README, თითოეული დამოუკიდებლად მუშაობს.
 უმეტესს აქვს პატარა ფანჯარა (EN/ქართული) და ბრძანების ხაზიც.
 
+## Linux Toolkit 2.0 (in development · მუშავდება)
+
+One desktop application (PySide6) to find, install, update, open and remove software, with a QGIS / GIS page, printers,
+background tasks, Dark / Light themes and English / Georgian. **Linux first**; other systems are not supported.
+ერთი აპლიკაცია პროგრამების საძებნად, დასაყენებლად, გასაახლებლად და წასაშლელად; QGIS, პრინტერები, მუქი / ღია თემა,
+ქართული / ინგლისური.
+
+![Home, light, English](docs/images/home-light-en_US.png)
+![Software Center, dark, Georgian](docs/images/software-dark-ka_GE.png)
+
+```bash
+sh scripts/setup-v2.sh        # private Python environment with PySide6 (~250 MB), no sudo
+scripts/linux-toolkit
+```
+
+Tested engine (containers): Debian 13, Ubuntu 24.04, Fedora, Arch, openSUSE Tumbleweed, Alpine (engine only). What is
+tested and what is not: [docs/DISTRIBUTIONS.md](docs/DISTRIBUTIONS.md). **Known limitations:** the other tools below still
+open in their own windows, no AUR route yet, no end-user installer yet, and the password flow has not been tried on a real
+desktop. [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) ·
+[Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Migration](docs/MIGRATION_V2.md) ·
+[Progress](docs/PROGRESS.md)
+
 ## The tools · ხელსაწყოები
 
 | Tool | What it does | რას აკეთებს | Commands | Needs |

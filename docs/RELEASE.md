@@ -1,0 +1,12 @@
+# Release checklist for 2.0.0
+
+Not releasable yet. Before a release:
+
+- [ ] CI green on the pull request, including `toolkit-v2` and `toolkit-v2-distros`
+- [ ] Try on a real desktop: install and remove one apt package, one Flatpak, one release recipe (pkexec dialog)
+- [ ] Try QGIS install / launch / remove from the GIS page
+- [ ] Try both themes and both languages on a real screen (including keyboard only)
+- [ ] Decide the v1 tools: port or keep; only then remove v1 windows
+- [ ] Installation for end users (`install.sh` / `get.sh`) including the Python environment and a menu entry
+- [ ] Application icon
+- [ ] Set `__version__`, update `CHANGELOG.md`, tag, publish (only with the owner's explicit approval)

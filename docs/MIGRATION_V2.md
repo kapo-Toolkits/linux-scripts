@@ -1,0 +1,30 @@
+# Moving from v1 to 2.0
+
+v1 stays recoverable: tag **`v1.0.0`**.
+
+## Plan and state
+
+| Step | State |
+|---|---|
+| Foundation, providers, catalog, task engine | done |
+| PySide6 interface, themes, Georgian / English | done |
+| Installer programs and GIS catalogue in V2 | done, except the Arch User Repository route |
+| QGIS: detect, install, launch, remove | done; nightlies, plugin dependencies, offline copy, doctor stay in the QGIS Installer |
+| PrintHub | started from V2; not rewritten |
+| OpenGeos removed | done |
+| Port usb-eject, hotspot, printer-setup, autostart, DevOps Toolbox, shortcuts, updater | **not done** |
+| Remove the v1 windows | **not done**: waits for the ports above |
+| `install.sh` / `get.sh` installing V2 | **not done**: use `scripts/setup-v2.sh` |
+
+The v1 programs keep working exactly as before; removing them now would lose functionality.
+
+## For users
+
+Your data stays where it was. V2 adds `~/.config/linux-toolkit/settings.json` and `~/.local/state/linux-toolkit/`
+(log and history). It sees programs installed by the v1 installer, because it uses the same detection.
+
+## Differences
+
+* Removing a package uses `apt-get remove` (v1 used `purge` for the "other programs" packages; recipes keep their own).
+* `apt-get install` runs with `--no-remove`.
+* AUR packages are not offered by V2 yet.
