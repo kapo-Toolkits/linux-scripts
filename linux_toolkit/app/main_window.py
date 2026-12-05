@@ -71,11 +71,6 @@ class MainWindow(QMainWindow):
     def open_page(self, key: str):
         self.sidebar.list.setCurrentRow(list(self.pages).index(key))
 
-    def show_category(self, category: str):
-        page = self.pages["software"]
-        page.category.setCurrentIndex(page.category.findData(category))
-        self.open_page("software")
-
     def focus_search(self):
         if self.current.key not in ("software", "installed"):
             self.open_page("software")

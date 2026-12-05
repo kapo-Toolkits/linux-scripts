@@ -2,6 +2,11 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05: only QGIS left of the GIS catalogue
+
+Owner's decision: the V2 catalog keeps the three QGIS entries; the other GIS entries (from `installer/gis.json`) are gone
+from V2. The v1 installer window keeps them.
+
 ## 2026-12-05: update from inside the V2 window
 
 **Done:** *Settings ▸ Linux Toolkit itself* (`integrations/selfupdate.py`, `pages/update_card.py`). `install.sh` writes

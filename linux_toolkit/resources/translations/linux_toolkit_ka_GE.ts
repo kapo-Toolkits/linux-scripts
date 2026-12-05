@@ -16,6 +16,10 @@
         <translation>პროგრამების ცენტრი</translation>
     </message>
     <message>
+        <source>QGIS</source>
+        <translation>QGIS</translation>
+    </message>
+    <message>
         <source>Installed</source>
         <translation>დაყენებულია</translation>
     </message>
@@ -26,10 +30,6 @@
     <message>
         <source>Installed Applications</source>
         <translation>დაყენებული პროგრამები</translation>
-    </message>
-    <message>
-        <source>QGIS / GIS</source>
-        <translation>QGIS / GIS</translation>
     </message>
     <message>
         <source>System</source>
@@ -168,14 +168,6 @@
         <translation>ბეჭდვა</translation>
     </message>
     <message>
-        <source>Maps and GIS</source>
-        <translation>რუკები და GIS</translation>
-    </message>
-    <message>
-        <source>Open the GIS center</source>
-        <translation>GIS ცენტრის გახსნა</translation>
-    </message>
-    <message>
         <source>Search programs…</source>
         <translation>პროგრამების ძებნა…</translation>
     </message>
@@ -296,12 +288,12 @@
         <translation>ღამის ვერსიები, მოდულების დამოკიდებულებები, ოფლაინ ასლები, დიაგნოსტიკა და სრული წაშლა QGIS ინსტალერშია.</translation>
     </message>
     <message>
-        <source>GIS software</source>
-        <translation>GIS პროგრამები</translation>
+        <source>Maps: QGIS</source>
+        <translation>რუკები: QGIS</translation>
     </message>
     <message>
-        <source>Show GIS programs</source>
-        <translation>GIS პროგრამების ჩვენება</translation>
+        <source>Open the QGIS page</source>
+        <translation>QGIS-ის გვერდის გახსნა</translation>
     </message>
     <message>
         <source>QGIS {version} ({kind})</source>

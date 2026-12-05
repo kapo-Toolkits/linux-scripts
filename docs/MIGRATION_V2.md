@@ -8,7 +8,8 @@ v1 stays recoverable: tag **`v1.0.0`**.
 |---|---|
 | Foundation, providers, catalog, task engine | done |
 | PySide6 interface, themes, Georgian / English | done |
-| Installer programs and GIS catalogue in V2 | done, except the Arch User Repository route |
+| Installer programs in V2 | done, except the Arch User Repository route |
+| GIS catalogue in V2 | only QGIS (owner's decision); the rest stays in the v1 installer window |
 | QGIS: detect, install, launch, remove | done; nightlies, plugin dependencies, offline copy, doctor stay in the QGIS Installer |
 | PrintHub | started from V2; not rewritten |
 | OpenGeos removed | done |

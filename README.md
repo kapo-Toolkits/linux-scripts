@@ -8,7 +8,7 @@ Most have a small window (English / ქართული) **and** a command lin
 
 ## Linux Toolkit 2.0 (in development · მუშავდება)
 
-One desktop application (PySide6) to find, install, update, open and remove software, with a QGIS / GIS page, printers,
+One desktop application (PySide6) to find, install, update, open and remove software, with a QGIS page, printers,
 background tasks, Dark / Light themes and English / Georgian. **Linux first**; other systems are not supported.
 ერთი აპლიკაცია პროგრამების საძებნად, დასაყენებლად, გასაახლებლად და წასაშლელად; QGIS, პრინტერები, მუქი / ღია თემა,
 ქართული / ინგლისური.

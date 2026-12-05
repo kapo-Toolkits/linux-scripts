@@ -12,7 +12,7 @@ TEXTS = {
     "nav.software": QT_TRANSLATE_NOOP("Toolkit", "Software Center"),
     "nav.installed": QT_TRANSLATE_NOOP("Toolkit", "Installed Applications"),
     "nav.updates": QT_TRANSLATE_NOOP("Toolkit", "Updates"),
-    "nav.gis": QT_TRANSLATE_NOOP("Toolkit", "QGIS / GIS"),
+    "nav.gis": QT_TRANSLATE_NOOP("Toolkit", "QGIS"),
     "nav.system": QT_TRANSLATE_NOOP("Toolkit", "System"),
     "nav.tasks": QT_TRANSLATE_NOOP("Toolkit", "Tasks"),
     "nav.settings": QT_TRANSLATE_NOOP("Toolkit", "Settings"),
@@ -51,8 +51,8 @@ TEXTS = {
     "home.sources": QT_TRANSLATE_NOOP("Toolkit", "Package sources on this computer: {list}"),
     "home.browse": QT_TRANSLATE_NOOP("Toolkit", "Browse software"),
     "home.printing": QT_TRANSLATE_NOOP("Toolkit", "Printing"),
-    "home.gis": QT_TRANSLATE_NOOP("Toolkit", "Maps and GIS"),
-    "home.open_gis": QT_TRANSLATE_NOOP("Toolkit", "Open the GIS center"),
+    "home.gis": QT_TRANSLATE_NOOP("Toolkit", "Maps: QGIS"),
+    "home.open_gis": QT_TRANSLATE_NOOP("Toolkit", "Open the QGIS page"),
 
     "software.search": QT_TRANSLATE_NOOP("Toolkit", "Search programs…"),
     "software.all": QT_TRANSLATE_NOOP("Toolkit", "All categories"),
@@ -88,8 +88,6 @@ TEXTS = {
     "gis.official_ltr": QT_TRANSLATE_NOOP("Toolkit", "Official qgis.org repository: long-term release"),
     "gis.advanced": QT_TRANSLATE_NOOP("Toolkit", "Open the full QGIS Installer"),
     "gis.advanced_text": QT_TRANSLATE_NOOP("Toolkit", "Nightly builds, plugin dependencies, offline copies, diagnostics and complete removal are in the QGIS Installer."),
-    "gis.software": QT_TRANSLATE_NOOP("Toolkit", "GIS software"),
-    "gis.software_button": QT_TRANSLATE_NOOP("Toolkit", "Show GIS programs"),
     "gis.row": QT_TRANSLATE_NOOP("Toolkit", "QGIS {version} ({kind})"),
 
     "system.info": QT_TRANSLATE_NOOP("Toolkit", "Information"),

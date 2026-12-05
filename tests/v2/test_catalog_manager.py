@@ -23,9 +23,9 @@ def manager(make_providers, full, distro="mint", extra=(), answers=None, recipes
 
 def test_catalog_is_valid_and_complete(full):
     old = json.loads((ROOT / "installer" / "programs.json").read_text(encoding="utf-8"))
-    gis = json.loads((ROOT / "installer" / "gis.json").read_text(encoding="utf-8"))
     assert {p["id"] for p in old["programs"]} <= set(full.applications)
-    assert sum(len(s["programs"]) for s in gis["sections"]) == sum(a.category == "gis" for a in full.applications.values())
+    # of the GIS software only QGIS is offered (the owner's decision); the other programs stay in the v1 installer window
+    assert {a.id for a in full.applications.values() if a.category == "gis"} == {"qgis-distro", "qgis-flathub-stable", "qgis-flathub-lts"}
     recipes = {s["recipe"] for a in full.applications.values() for s in a.sources if s["type"] == "recipe"}
     assert recipes == set(IDS)
 
@@ -65,7 +65,9 @@ def test_reasons(make_providers, full):
     m, _ = manager(make_providers, full, "fedora")
     assert m.unavailable_reason(full.get("claude")) == "wrong_distribution"
     assert m.unavailable_reason(full.get("discord")) == "needs_flatpak"
-    assert m.unavailable_reason(full.get("actinia")) == "website_only"
+    website = full.get("claude")
+    linked = type(website)("linked", {**website.data, "id": "linked", "supported_distributions": [], "installation_sources": []})
+    assert m.unavailable_reason(linked) == "website_only"
     with pytest.raises(ToolkitError, match="needs_flatpak"):
         m.plan("install", full.get("discord"))
 

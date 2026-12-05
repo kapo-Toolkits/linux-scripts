@@ -26,9 +26,6 @@ class GisPage(Page):
         card.text(t("gis.advanced_text"), "muted")
         card.row(button(t("gis.advanced"), lambda: window.open_tool("qgis-installer")))
         self.body.addWidget(card)
-        card = Card(t("gis.software"))
-        card.row(button(t("gis.software_button"), lambda: window.show_category("gis")))
-        self.body.addWidget(card)
         self.body.addStretch(1)
 
     def shown(self):
