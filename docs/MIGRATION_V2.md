@@ -14,7 +14,8 @@ v1 stays recoverable: tag **`v1.0.0`**.
 | OpenGeos removed | done |
 | usb-eject, autostart and desktop shortcuts in V2 (System page) | done; USB eject not yet tried with a real drive |
 | Wi-Fi hotspot in V2 (System page) | done; not yet tried with a real adapter |
-| Port printer-setup, DevOps Toolbox, updater | **not done** |
+| printer-setup in V2 (System ▸ Printing) | done; tried against a real cupsd in a container, not with a real printer or phone |
+| Port DevOps Toolbox, updater | **not done** |
 | Remove the v1 windows | **not done**: waits for the ports above |
 | `install.sh` / `get.sh` installing V2 | **not done**: use `scripts/setup-v2.sh` |
 
@@ -27,6 +28,9 @@ Your data stays where it was. V2 adds `~/.config/linux-toolkit/settings.json` an
 
 ## Differences
 
+* Printers: V2 refuses a name that already exists (`lpadmin` would change that printer; the v1 window did). It asks for
+  the administrator password unless you are in the `lpadmin` group. A driver `.deb` is copied, compared with the
+  SHA-256 that was shown and installed with `--no-remove`.
 * Hotspot: the profile and the shared-network helper are the same as in v1. The driver and Docker fixes stay in
   `hotspot.sh`. As in v1, the password is an argument of one `nmcli` command, so other processes of this computer can
   see it for the moment that command runs; V2 keeps it out of its confirmation window, task output, history and log.

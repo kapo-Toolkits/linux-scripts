@@ -400,10 +400,6 @@
         <translation>PrintHub არ არის დაყენებული. გაუშვით: ./install.sh printhub</translation>
     </message>
     <message>
-        <source>Printer setup and phone printing</source>
-        <translation>პრინტერის გამართვა და ბეჭდვა ტელეფონიდან</translation>
-    </message>
-    <message>
         <source>DevOps Toolbox</source>
         <translation>DevOps Toolbox</translation>
     </message>
@@ -1186,6 +1182,212 @@
     <message>
         <source>The name and password are too long for a QR code.</source>
         <translation>სახელი და პაროლი QR კოდისთვის ზედმეტად გრძელია.</translation>
+    </message>
+    <message>
+        <source>Printers</source>
+        <translation>პრინტერები</translation>
+    </message>
+    <message>
+        <source>Add a printer</source>
+        <translation>პრინტერის დამატება</translation>
+    </message>
+    <message>
+        <source>Phones</source>
+        <translation>ტელეფონები</translation>
+    </message>
+    <message>
+        <source>1. Find the printer</source>
+        <translation>1. პრინტერის პოვნა</translation>
+    </message>
+    <message>
+        <source>Search again</source>
+        <translation>თავიდან ძებნა</translation>
+    </message>
+    <message>
+        <source>Looking for printers…</source>
+        <translation>პრინტერებს ვეძებ…</translation>
+    </message>
+    <message>
+        <source>No printer found. Connect it, switch it on and search again.</source>
+        <translation>პრინტერი ვერ მოიძებნა. შეაერთეთ, ჩართეთ და თავიდან მოძებნეთ.</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
+        <source>network</source>
+        <translation>ქსელური</translation>
+    </message>
+    <message>
+        <source>2. Driver</source>
+        <translation>2. დრაივერი</translation>
+    </message>
+    <message>
+        <source>Find an installed driver</source>
+        <translation>დაყენებული დრაივერის პოვნა</translation>
+    </message>
+    <message>
+        <source>Searching the installed drivers (this can take a while)…</source>
+        <translation>დაყენებულ დრაივერებში ვეძებ (შეიძლება დრო დასჭირდეს)…</translation>
+    </message>
+    <message>
+        <source>No installed driver matches “{name}”. Try the distribution’s drivers or the maker’s .deb.</source>
+        <translation>„{name}“-ისთვის დაყენებული დრაივერი არ არის. სცადეთ დისტრიბუციის დრაივერები ან მწარმოებლის .deb.</translation>
+    </message>
+    <message>
+        <source>Install distribution drivers</source>
+        <translation>დისტრიბუციის დრაივერები</translation>
+    </message>
+    <message>
+        <source>Maker’s download page</source>
+        <translation>მწარმოებლის გვერდი</translation>
+    </message>
+    <message>
+        <source>Check a downloaded .deb…</source>
+        <translation>ჩამოტვირთული .deb-ის შემოწმება…</translation>
+    </message>
+    <message>
+        <source>Reading the package…</source>
+        <translation>პაკეტს ვკითხულობ…</translation>
+    </message>
+    <message>
+        <source>Driver package</source>
+        <translation>დრაივერის პაკეტი</translation>
+    </message>
+    <message>
+        <source>The package has a file for “{name}”.</source>
+        <translation>პაკეტში არის ფაილი „{name}“-ისთვის.</translation>
+    </message>
+    <message>
+        <source>No file in the package mentions “{name}”: it may be the wrong one.</source>
+        <translation>პაკეტის არც ერთი ფაილი „{name}“-ს არ ახსენებს: შეიძლება არასწორი პაკეტია.</translation>
+    </message>
+    <message>
+        <source>The checked file is copied, compared with its SHA-256 again and installed with its own install scripts. Install drivers only from the maker’s own site.</source>
+        <translation>შემოწმებული ფაილი კოპირდება, მისი SHA-256 კიდევ ერთხელ მოწმდება და ყენდება თავისი სკრიპტებით. დრაივერი დააყენეთ მხოლოდ მწარმოებლის ოფიციალური საიტიდან.</translation>
+    </message>
+    <message>
+        <source>3. Add the printer</source>
+        <translation>3. პრინტერის დამატება</translation>
+    </message>
+    <message>
+        <source>Add with the chosen driver</source>
+        <translation>არჩეული დრაივერით დამატება</translation>
+    </message>
+    <message>
+        <source>Add without a driver (network)</source>
+        <translation>დრაივერის გარეშე (ქსელური)</translation>
+    </message>
+    <message>
+        <source>4. Test page</source>
+        <translation>4. სატესტო გვერდი</translation>
+    </message>
+    <message>
+        <source>Printer</source>
+        <translation>პრინტერი</translation>
+    </message>
+    <message>
+        <source>Print a test page</source>
+        <translation>სატესტო გვერდის ბეჭდვა</translation>
+    </message>
+    <message>
+        <source>Not installed: {list}. Install CUPS first.</source>
+        <translation>არ არის დაყენებული: {list}. ჯერ CUPS დააყენეთ.</translation>
+    </message>
+    <message>
+        <source>Network printers often work without a driver. Otherwise look for an installed driver, then try the distribution’s drivers, and last the maker’s own .deb: take the printer driver, not the source code, utility, fax or manual.</source>
+        <translation>ქსელური პრინტერები ხშირად დრაივერის გარეშე მუშაობს. სხვა შემთხვევაში ჯერ დაყენებული დრაივერი მოძებნეთ, მერე სცადეთ დისტრიბუციის დრაივერები, ბოლოს კი მწარმოებლის .deb: აიღეთ ბეჭდვის დრაივერი და არა საწყისი კოდი, უტილიტა, ფაქსი ან სახელმძღვანელო.</translation>
+    </message>
+    <message>
+        <source>Share a printer with phones (Android / iPhone)</source>
+        <translation>პრინტერის გაზიარება ტელეფონებისთვის (Android / iPhone)</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>შემოწმება</translation>
+    </message>
+    <message>
+        <source>Share with phones</source>
+        <translation>ტელეფონებისთვის გაზიარება</translation>
+    </message>
+    <message>
+        <source>Stop sharing</source>
+        <translation>გაზიარების გამორთვა</translation>
+    </message>
+    <message>
+        <source>This printer is shared: {value}</source>
+        <translation>ეს პრინტერი გაზიარებულია: {value}</translation>
+    </message>
+    <message>
+        <source>Sharing in CUPS: {value}</source>
+        <translation>გაზიარება CUPS-ში: {value}</translation>
+    </message>
+    <message>
+        <source>Network discovery (avahi): {value}</source>
+        <translation>ქსელში აღმოჩენა (avahi): {value}</translation>
+    </message>
+    <message>
+        <source>Addresses, if the phone does not find the printer by itself</source>
+        <translation>მისამართები, თუ ტელეფონმა პრინტერი თავად ვერ იპოვა</translation>
+    </message>
+    <message>
+        <source>“{name}” will be usable by phones and computers on your local network. This turns on printer sharing in CUPS (local network only), starts avahi so the printer is found, and opens ports 631/tcp and 5353/udp if ufw or firewalld is on.</source>
+        <translation>„{name}“-ის გამოყენებას თქვენი ლოკალური ქსელის ტელეფონები და კომპიუტერები შეძლებენ. ჩაირთვება პრინტერების გაზიარება CUPS-ში (მხოლოდ ლოკალური ქსელი), გაეშვება avahi, რომ პრინტერი იპოვონ, და თუ ufw ან firewalld ჩართულია, გაიხსნება პორტები 631/tcp და 5353/udp.</translation>
+    </message>
+    <message>
+        <source>Phone and computer must be on the same network, and the computer on.
+Android: Share or ⋮ → Print → Select printer → All printers. Not listed? Turn on “Default Print Service” in the phone’s printing settings, or install the free “Mopria Print Service”, or add the printer by its IP address.
+iPhone / iPad: Share → Print → Select printer (AirPrint).
+Guest or isolated Wi-Fi networks hide devices from each other. Print a test page first.</source>
+        <translation>ტელეფონი და კომპიუტერი ერთ ქსელში უნდა იყოს, კომპიუტერი კი ჩართული.
+Android: გაზიარება ან ⋮ → ბეჭდვა → პრინტერის არჩევა → ყველა პრინტერი. არ ჩანს? ტელეფონის ბეჭდვის პარამეტრებში ჩართეთ „Default Print Service“, ან დააყენეთ უფასო „Mopria Print Service“, ან დაამატეთ პრინტერი IP მისამართით.
+iPhone / iPad: გაზიარება → ბეჭდვა → პრინტერის არჩევა (AirPrint).
+სტუმრის ან იზოლირებული Wi-Fi ქსელი მოწყობილობებს ერთმანეთისგან მალავს. ჯერ სატესტო გვერდი დაბეჭდეთ.</translation>
+    </message>
+    <message>
+        <source>CUPS did not list the printers (code {status}). Is it running, and may your user manage printers?</source>
+        <translation>CUPS-მა პრინტერების სია ვერ დააბრუნა (კოდი {status}). გაშვებულია? თქვენს მომხმარებელს პრინტერების მართვის უფლება აქვს?</translation>
+    </message>
+    <message>
+        <source>Drivers can be installed from here only on Debian, Ubuntu, Mint and their relatives (apt).</source>
+        <translation>აქედან დრაივერის დაყენება მხოლოდ Debian-ზე, Ubuntu-ზე, Mint-ზე და მათ მონათესავეებზე (apt) შეიძლება.</translation>
+    </message>
+    <message>
+        <source>“{name}” cannot be a printer name: use Latin letters, digits, _ . -</source>
+        <translation>„{name}“ პრინტერის სახელი ვერ იქნება: გამოიყენეთ ლათინური ასოები, ციფრები, _ . -</translation>
+    </message>
+    <message>
+        <source>A printer called “{name}” already exists. Choose another name.</source>
+        <translation>პრინტერი სახელით „{name}“ უკვე არსებობს. აირჩიეთ სხვა სახელი.</translation>
+    </message>
+    <message>
+        <source>There is no printer called “{name}”.</source>
+        <translation>პრინტერი სახელით „{name}“ არ არსებობს.</translation>
+    </message>
+    <message>
+        <source>This printer address cannot be used.</source>
+        <translation>ამ პრინტერის მისამართი ვერ გამოიყენება.</translation>
+    </message>
+    <message>
+        <source>Choose a driver first.</source>
+        <translation>ჯერ აირჩიეთ დრაივერი.</translation>
+    </message>
+    <message>
+        <source>Only a network printer can be added without a driver.</source>
+        <translation>დრაივერის გარეშე მხოლოდ ქსელური პრინტერი ემატება.</translation>
+    </message>
+    <message>
+        <source>CUPS is not installed.</source>
+        <translation>CUPS არ არის დაყენებული.</translation>
+    </message>
+    <message>
+        <source>The CUPS test page file was not found.</source>
+        <translation>CUPS-ის სატესტო გვერდის ფაილი ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>This is not a readable .deb package.</source>
+        <translation>ეს წაკითხვადი .deb პაკეტი არ არის.</translation>
     </message>
     <message>
         <source>Error: {code}</source>

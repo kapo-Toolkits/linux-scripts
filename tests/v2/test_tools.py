@@ -268,3 +268,89 @@ def test_hotspot_start_stop_and_boot_need_a_profile(hot):
         with pytest.raises(ToolkitError):
             make()
     assert len(hot.qr("Cafe", SECRET)) >= 21
+
+
+# ---------------------------------------------------------------- printers
+
+LPINFO = ('direct usb://EPSON/L1250%20Series?serial=1\n'
+          'network dnssd://HP%20LaserJet%20M110._ipp._tcp.local/?uuid=2\n'
+          'network socket\n')
+
+
+def cups(**extra):
+    return FakeCapture({"lpstat -e": (0, "Office\nEPSON_L1250\n"), "lpinfo -v": (0, LPINFO),
+                        "lpinfo -m": (0, "epson/l1250.ppd Epson L1250 Series\nbrother/hl1250.ppd Brother HL-1250\n"),
+                        "lpoptions": (0, "printer-is-shared=true"), "cupsctl": (0, "_share_printers=1\n"),
+                        "systemctl": (0, ""), "hostname -I": (0, "192.168.1.5 172.17.0.1\n"), **extra})
+
+
+def sbin(name, path=None):
+    return f"/usr/sbin/{name}"
+
+
+def test_printers_are_found_with_their_drivers():
+    from linux_toolkit.integrations import printer_setup as ps
+    found = ps.detect(cups())
+    assert [(d.make, d.model, d.kind) for d in found] == [("EPSON", "L1250 Series", "usb"), ("HP", "LaserJet M110", "network")]
+    assert ps.drivers("EPSON", "L1250 Series", cups()) == [("epson/l1250.ppd", "Epson L1250 Series")]
+    assert ps.suggest_name("EPSON L1250", ps.queues(cups())) == "EPSON_L1250_2"
+    assert ps.setup(cups(), lambda name, path=None: sbin(name) if path else None).missing == ()
+    with pytest.raises(ToolkitError) as error:
+        ps.detect(FakeCapture({"lpinfo -v": (1, "")}))
+    assert error.value.code == "detect_failed"
+
+
+def test_adding_a_printer_never_changes_an_existing_one():
+    from linux_toolkit.integrations import printer_setup as ps
+    uri = "usb://EPSON/L1250%20Series?serial=1"
+    plan = ps.add_plan(uri, "New", "epson/l1250.ppd", cups(), sbin, lambda: True)
+    assert plan.steps[0].argv == ("/usr/sbin/lpadmin", "-p", "New", "-E", "-v", uri, "-m", "epson/l1250.ppd")
+    assert not plan.privileged and ps.add_plan(uri, "New", "x.ppd", cups(), sbin, lambda: False).privileged
+    for values, code in (((uri, "office", "x.ppd"), "queue_exists"), ((uri, "-x", "x.ppd"), "bad_queue"),
+                         ((uri, "New", "-o"), "no_driver_chosen"), ((uri, "New", ""), "no_driver_chosen"),
+                         (("file:///etc/passwd", "New", "x.ppd"), "bad_printer_address"),
+                         ((uri, "New", "everywhere"), "network_only")):
+        with pytest.raises(ToolkitError) as error:
+            ps.add_plan(*values, capture=cups(), which=sbin)
+        assert error.value.code == code, values
+
+
+def test_sharing_runs_the_fixed_script_for_an_existing_printer_only(tmp_path):
+    from linux_toolkit.integrations import printer_setup as ps
+    plan = ps.share_plan("Office", True, cups())
+    argv = plan.steps[0].argv
+    assert plan.privileged and argv[:2] == ("sh", "-c") and argv[2] == ps.printer_module().SHARE_SH
+    assert argv[3:] == ("sh", "Office", "on") and plan.details["explain"] == "phone.share_explain"
+    assert ps.share_plan("Office", False, cups()).steps[0].argv[-1] == "off"
+    with pytest.raises(ToolkitError):
+        ps.share_plan("Gone", True, cups())
+    state = ps.phone_state("Office", cups(), lambda: "mint")
+    assert (state.shared, state.server, state.discovery) == (True, True, True)
+    assert state.addresses == ("ipp://mint.local:631/printers/Office", "ipp://192.168.1.5:631/printers/Office")
+    page = tmp_path / "testprint"
+    page.write_text("x")
+    assert ps.test_plan("Office", cups(), (str(page),)).steps[0].argv == ("lp", "-d", "Office", str(page))
+
+
+def test_a_driver_package_is_read_first_and_pinned_by_its_checksum(make_system, tmp_path):
+    from linux_toolkit.integrations import printer_setup as ps
+    from linux_toolkit.providers import create_providers
+    deb = tmp_path / "driver.deb"
+    deb.write_bytes(b"not really")
+    capture = FakeCapture({"dpkg-deb -I": (0, " Package: x"), "dpkg-deb -c": (0, "-rw ./usr/share/ppd/epson-l1250.ppd"),
+                           "dpkg-deb -e": (0, "")})
+    report = ps.inspect_deb(str(deb), "L1250 Series", capture)
+    assert report.mentions_model and report.sha256 in report.text and "PPD files: 1" in report.text
+    mint = make_system("mint")
+    plan = ps.deb_plan(report, mint)
+    assert plan.privileged and plan.steps[0].argv[-2:] == (str(deb), report.sha256) and plan.steps[0].argv[2] == ps.DEB_SH
+    assert ps.packages_plan("EPSON", mint, create_providers(mint, FakeCapture())).steps[0].argv[-1] == "printer-driver-escpr"
+    fedora = make_system("fedora")
+    for make in (lambda: ps.deb_plan(report, fedora), lambda: ps.packages_plan("HP", fedora, {})):
+        with pytest.raises(ToolkitError) as error:
+            make()
+        assert error.value.code == "apt_only"
+    with pytest.raises(ToolkitError):
+        ps.inspect_deb(str(tmp_path / "missing.deb"), "x", capture)
+    with pytest.raises(ToolkitError):
+        ps.inspect_deb(str(deb), "x", FakeCapture({"dpkg-deb -I": (2, "")}))

@@ -8,6 +8,7 @@ Not releasable yet. Before a release:
 - [ ] Eject a real USB drive (also while a file on it is open) and change one autostart entry, then log in again
 - [ ] Hotspot with a real adapter: save, start, join with a phone by the QR code, see it in the list, stop; share another
       network (administrator step)
+- [ ] Printer with real hardware: find it, add it, print the test page, share it and print from a phone
 - [ ] Try both themes and both languages on a real screen (including keyboard only)
 - [ ] Decide the v1 tools: port or keep; only then remove v1 windows
 - [ ] Installation for end users (`install.sh` / `get.sh`) including the Python environment and a menu entry

@@ -159,6 +159,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tests/real_printer_share_test.py
+      - name: Linux Toolkit 2.0 printer plans (add, test page, share, checked .deb)
+        run: python3 tests/real_printer_v2_container_test.py
 
   real-ssh:
     # DevOps Toolbox against a real sshd (throw-away Ubuntu container): host-key trust, key login, sudo -n operations, files read over SSH

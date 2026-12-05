@@ -328,3 +328,79 @@ def test_publisher_notes_are_shown_in_the_chosen_language(window):
     assert "Listens on port 1" in texts()
     window.set_language("ka_GE")
     assert "უსმენს პორტ 1-ს" in texts()
+
+
+def test_adding_a_printer_goes_through_the_confirmation(window, monkeypatch):
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import printer_setup as ps
+    usb_printer = ps.Device("usb://EPSON/L1250", "EPSON", "L1250", "usb")
+    monkeypatch.setattr(ps, "setup", lambda: ps.Setup((), ("Office",)))
+    monkeypatch.setattr(ps, "detect", lambda: [usb_printer])
+    monkeypatch.setattr(ps, "drivers", lambda make, model: [("a.ppd", "Epson L1250")])
+    monkeypatch.setattr(ps, "queues", lambda: ("Office",))
+    asked = []
+    monkeypatch.setattr(ps, "add_plan",
+                        lambda *values: asked.append(values) or Plan("printer_add", values[1], "CUPS", [Step(("true",))]))
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.printing)
+    page.printing.setCurrentWidget(page.add_printer)
+    assert settle(window) and settle(window)
+    tab = page.add_printer
+    assert tab.name.text() == "L1250" and not tab.add.isEnabled() and not tab.driverless.isEnabled()
+    tab.search.click()
+    assert settle(window) and tab.add.isEnabled()
+    window.confirm = lambda plan, name: False
+    tab.add.click()
+    assert settle(window) and asked == [("usb://EPSON/L1250", "L1250", "a.ppd")] and not window.ran
+    reviewed = []
+    report = ps.DebReport("/tmp/d.deb", "0" * 64, False, "contents")
+    monkeypatch.setattr(ps, "inspect_deb", lambda path, model: report)
+    tab.pick_file = lambda: "/tmp/d.deb"
+    tab.review = lambda found, model: reviewed.append(found) or False
+    tab.deb.click()
+    assert settle(window) and reviewed == [report] and not window.ran and not window.errors
+
+
+def test_a_cups_failure_is_written_on_the_tab(window, monkeypatch):
+    from linux_toolkit.integrations import printer_setup as ps
+
+    def broken():
+        raise ToolkitError("detect_failed", status=1)
+
+    monkeypatch.setattr(ps, "setup", lambda: ps.Setup(("lpinfo",), ()))
+    monkeypatch.setattr(ps, "detect", broken)
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.printing)
+    page.printing.setCurrentWidget(page.add_printer)
+    assert settle(window) and settle(window)
+    tab = page.add_printer
+    assert tab.problem.text() and not window.errors and tab.detect.isEnabled() and not tab.search.isEnabled()
+
+
+def test_phone_sharing_tab(window, monkeypatch):
+    from linux_toolkit.app.pages.printing_tabs import DebDialog
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import printer_setup as ps
+    monkeypatch.setattr(ps, "queues", lambda: ("Office",))
+    monkeypatch.setattr(ps, "phone_state", lambda name: ps.PhoneState(name, False, True, True, ("ipp://x:631/printers/Office",)))
+    monkeypatch.setattr(ps, "share_plan", lambda name, on: Plan(
+        "printer_share", name, "CUPS", [Step(("sh", "-c", "true"), privileged=True)], {"explain": "phone.share_explain"}))
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.printing)
+    page.printing.setCurrentWidget(page.phones)
+    assert settle(window)
+    tab = page.phones
+    assert tab.addresses.isHidden()
+    tab.check.click()
+    assert settle(window) and tab.addresses.toPlainText() == "ipp://x:631/printers/Office"
+    shown = []
+
+    def refuse(plan, name):
+        shown.append([w.text() for w in ConfirmDialog(plan, name, window).findChildren(type(tab.address_title))])
+        return False
+
+    window.confirm = refuse
+    tab.share.click()
+    assert settle(window) and any("Office" in text and "631/tcp" in text for text in shown[0]) and not window.ran
+    dialog = DebDialog(ps.DebReport("/a.deb", "0" * 64, True, "body"), "L1250", window)
+    assert dialog.cancel.isDefault() and dialog.view.toPlainText() == "body"

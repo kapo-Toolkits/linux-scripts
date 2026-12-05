@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import time
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QTabWidget
 
 
 def settle(window, seconds: float = 90) -> bool:
@@ -17,6 +17,18 @@ def settle(window, seconds: float = 90) -> bool:
     return False
 
 
+def _every_tab(tabs):
+    """One call per thing to look at: the page itself, or each of its tabs and the tabs inside them."""
+    if tabs is None:
+        yield lambda: None
+        return
+    for index in range(tabs.count()):
+        yield lambda index=index: tabs.setCurrentIndex(index)
+        inner = tabs.widget(index)
+        if isinstance(inner, QTabWidget):
+            yield from _every_tab(inner)
+
+
 def visit_all(window) -> int:
     errors: list = []
     window.show_error = errors.append                  # a dialog would wait for ever
@@ -25,10 +37,8 @@ def visit_all(window) -> int:
         window.set_theme(choice)
         for key in list(window.pages):
             window.open_page(key)
-            tabs = getattr(window.current, "tabs", None)
-            for index in range(tabs.count() if tabs else 1):
-                if tabs:
-                    tabs.setCurrentIndex(index)
+            for show_tab in _every_tab(getattr(window.current, "tabs", None)):
+                show_tab()
                 if not settle(window):
                     errors.append(f"{key}: still loading")
     for error in errors:

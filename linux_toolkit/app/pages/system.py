@@ -7,6 +7,7 @@ from ..texts import t
 from ..widgets import Card, Page, badge, button, clear, label
 from .autostart_tab import AutostartTab
 from .hotspot_tab import HotspotTab
+from .printing_tabs import AddPrinterTab, PhonesTab
 from .shortcuts_tab import ShortcutsTab
 from .usb_tab import UsbTab
 
@@ -43,17 +44,24 @@ class SystemPage(Page):
         box.addStretch(1)
         self.tabs.addTab(widget, t("system.info"))
 
+        self.printing = QTabWidget()
         widget, box = _tab()
         card = Card("PrintHub")
         card.text(t("print.text"), "muted")
         card.row(button(t("print.open"), window.open_printhub, primary=True),
-                 button(t("print.setup"), lambda: window.open_tool("printer-setup")),
+                 button(t("print.setup"), lambda: self.printing.setCurrentWidget(self.add_printer)),
                  button(t("common.refresh"), self.reload))
         box.addWidget(card)
         self.printers = QVBoxLayout()
         box.addLayout(self.printers)
         box.addStretch(1)
-        self.tabs.addTab(widget, t("system.printing"))
+        self.printing.addTab(widget, t("print.printers"))
+        self.add_printer = AddPrinterTab(window)
+        self.printing.addTab(self.add_printer, t("print.add"))
+        self.phones = PhonesTab(window)
+        self.printing.addTab(self.phones, t("print.phones"))
+        self.printing.currentChanged.connect(lambda *_: self._tab_shown())
+        self.tabs.addTab(self.printing, t("system.printing"))
 
         self.hotspot = HotspotTab(window)
         self.tabs.addTab(self.hotspot, t("system.hotspot"))
@@ -80,7 +88,9 @@ class SystemPage(Page):
 
     def _tab_shown(self):
         current = self.tabs.currentWidget()
-        if current in (self.hotspot, self.autostart, self.usb, self.shortcuts):
+        if current is self.printing:
+            current = self.printing.currentWidget()
+        if current in (self.add_printer, self.phones, self.hotspot, self.autostart, self.usb, self.shortcuts):
             current.shown()
 
     def shown(self):
@@ -89,7 +99,7 @@ class SystemPage(Page):
         self._tab_shown()
 
     def system_changed(self):
-        self.hotspot.stale = self.usb.stale = self.shortcuts.stale = True                  # drives and installed programs may differ now
+        self.add_printer.stale = self.phones.stale = self.hotspot.stale = self.usb.stale = self.shortcuts.stale = True                  # drives and installed programs may differ now
         if self.window_.current is self:
             self._tab_shown()
 

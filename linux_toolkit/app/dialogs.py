@@ -40,6 +40,8 @@ class ConfirmDialog(QDialog):
         box.addWidget(label(t("confirm.source", source=plan.source), "muted"))
         box.addWidget(badge(t("confirm.admin" if plan.privileged else "confirm.user"), "warn" if plan.privileged else "ok"))
         box.itemAt(box.count() - 1).widget().setWordWrap(True)
+        if plan.details.get("explain"):               # one of the toolkit's own sentences about what is about to happen
+            box.addWidget(label(t(plan.details["explain"], name=plan.target)))
         form = QFormLayout()
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         for key, text in _DETAILS:
