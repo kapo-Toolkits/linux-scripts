@@ -2,6 +2,11 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05 (after #71): `main` merged again
+
+#71 (Manjaro bootstrap message) was merged into `main` on the owner's word, and `main` into this branch. Nothing waits on
+`main` now.
+
 ## 2026-12-05 (last): V2 can be installed
 
 **Done:** `./install.sh linux-toolkit` (copy under `<prefix>/lib/linux-toolkit`, system PySide6 or a private venv, menu
@@ -26,8 +31,6 @@ the logic moved to `common/lsprinter.py`, shared with the v1 window. New `tests/
 **Done:** #72 merged into `main` (on the owner's word) and `main` into this branch; Tetheron added to the V2 catalog and
 recipes, its shortcut entry moved to `common/lsshortcuts.py`, its notes shown in the confirmation. The v1 installer
 steps installed and purged `tether` 0.5.0 in a throwaway Ubuntu 24.04 container; its window and service were not run.
-
-**Waiting on `main`:** #71 (Manjaro bootstrap message).
 
 ## 2026-12-05 (night): Wi-Fi hotspot ported
 

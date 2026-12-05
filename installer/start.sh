@@ -172,6 +172,16 @@ $cmd" || { say "Cancelled. It is needed:  $cmd"; return 1; }
 Wait until it finishes, then start this again.
 
 დაელოდეთ, სანამ მეორე ინსტალაცია/განახლება დასრულდება, და ისევ გაუშვით."
+  elif [ "$pm" = pacman ] && grep -qiE "conflicting files|could not satisfy dependencies|breaks dependency|failed retrieving file" "$log.install" 2>/dev/null; then
+    # Arch / Manjaro: the package lists are newer than the system. Installing one package then cannot work, and a whole
+    # system upgrade is the user's decision, so it is explained and not run from here.
+    say "The installation did not work: this system has to be updated first (Arch and Manjaro do not support installing a package onto a system that is behind).
+
+ჯერ სისტემა უნდა განახლდეს: Arch-სა და Manjaro-ზე განუახლებელ სისტემაზე ცალკე პაკეტის დაყენება არ მუშაობს.
+
+$(tail -n 5 "$log.install" 2>/dev/null)
+
+Run in a terminal, then start this again:  sudo pacman -Syu --needed python tk"
   else
     say "The installation did not work.
 

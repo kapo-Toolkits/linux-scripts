@@ -50,6 +50,14 @@ class Common(unittest.TestCase):
 
 
 class TkinterPrompt(unittest.TestCase):
+    def test_a_system_behind_its_package_lists_is_told_to_update(self):
+        import lscommon
+        conflict = "error: failed to commit transaction (conflicting files)\nopenssl-3: /usr/lib/libssl.so.3 exists"
+        self.assertIn("sudo pacman -Syu --needed tk", lscommon.upgrade_hint("pacman", conflict, "tk"))
+        self.assertIn("pacman -Syu", lscommon.upgrade_hint("pacman", "", "tk"))             # terminal: not captured
+        self.assertEqual(lscommon.upgrade_hint("pacman", "error: you cannot perform this operation", "tk"), "")
+        self.assertEqual(lscommon.upgrade_hint("apt-get", conflict, "python3-tk"), "")
+
     def test_prompt_is_bilingual_only_where_it_can_be_shown(self):
         import lscommon
         both = lscommon.tk_prompt("python3-tk", True)
