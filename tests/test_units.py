@@ -605,6 +605,8 @@ class InstallToolkit2(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(p, "share/icons/hicolor/scalable/apps/linux-toolkit.svg")))
             with open(os.path.join(p, "share", "applications", "linux-toolkit.desktop")) as f:
                 self.assertIn(f"Exec={p}/bin/linux-toolkit\n", f.read())
+            with open(os.path.join(app, "install-source")) as f:                  # what updating from the window needs
+                self.assertEqual(f.read().split("\n")[:2], [ROOT, p])
             self.assertEqual(self.install(d).returncode, 0)                       # again, over itself
             r = self.install(d, "--uninstall")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

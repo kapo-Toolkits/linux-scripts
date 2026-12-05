@@ -9,10 +9,10 @@ from .texts import t
 from .widgets import badge, button, label
 
 # plan detail -> text key; the order they are shown in
-_DETAILS = (("packages", "confirm.packages"), ("fallback", "confirm.fallback"), ("version", "confirm.version"),
+_DETAILS = (("folder", "confirm.folder"), ("branch", "confirm.branch"), ("packages", "confirm.packages"), ("fallback", "confirm.fallback"), ("version", "confirm.version"),
             ("file", "confirm.file"), ("mb", "confirm.size"), ("source", "confirm.from"), ("repo", "confirm.url"),
             ("url", "confirm.url"), ("sha256", "confirm.sha256"), ("fingerprint", "confirm.fingerprint"),
-            ("repository", "confirm.repository"), ("notes", "confirm.notes"), ("app_notes", "confirm.notes"))
+            ("repository", "confirm.repository"), ("notes", "confirm.notes"), ("app_notes", "confirm.notes"), ("changes", "confirm.changes"))
 
 
 def _mono(text: str) -> QPlainTextEdit:

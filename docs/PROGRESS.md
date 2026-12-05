@@ -2,6 +2,16 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05: update from inside the V2 window
+
+**Done:** *Settings ▸ Linux Toolkit itself* (`integrations/selfupdate.py`, `pages/update_card.py`). `install.sh` writes
+`install-source` (folder, prefix, commit, branch) into the installed copy. Looking fetches only; updating merges exactly
+the shown commit (fast-forward) and runs that folder's `install.sh` as the user; then offers a restart. Checked with real
+git repositories (`tests/v2/test_selfupdate.py`) and, installed for real, in `tests/real_v2_install_test.sh` (its local
+repository stands for GitHub). Not tried: the button on a real desktop, the restart there.
+
+**Next:** the owner tries it on the real desktop; then decide about DevOps Toolbox and removing the other v1 windows.
+
 ## 2026-12-05 (after #71): `main` merged again
 
 #71 (Manjaro bootstrap message) was merged into `main` on the owner's word, and `main` into this branch. Nothing waits on

@@ -30,12 +30,12 @@ def clean_environment(extra: tuple = (), base: Optional[dict] = None) -> dict:
     return env
 
 
-def capture(argv: list, timeout: int = 60, run: Callable = subprocess.run, locale: str = "C") -> tuple:
+def capture(argv: list, timeout: int = 60, run: Callable = subprocess.run, locale: str = "C", env: tuple = ()) -> tuple:
     """A read-only question to the system -> (returncode, stdout). C locale so the answer can be parsed.
     127: the program is not there; 124: it did not answer in time."""
     try:
         done = run(list(argv), capture_output=True, text=True, errors="replace", timeout=timeout,
-                   stdin=subprocess.DEVNULL, env=clean_environment((("LC_ALL", locale), ("LANGUAGE", "C"))))
+                   stdin=subprocess.DEVNULL, env=clean_environment((("LC_ALL", locale), ("LANGUAGE", "C"), *env)))
     except FileNotFoundError:
         return 127, ""
     except subprocess.TimeoutExpired:

@@ -404,3 +404,44 @@ def test_phone_sharing_tab(window, monkeypatch):
     assert settle(window) and any("Office" in text and "631/tcp" in text for text in shown[0]) and not window.ran
     dialog = DebDialog(ps.DebReport("/a.deb", "0" * 64, True, "body"), "L1250", window)
     assert dialog.cancel.isDefault() and dialog.view.toPlainText() == "body"
+
+
+def test_updating_the_toolkit_itself(window, monkeypatch, tmp_path):
+    from linux_toolkit.core.errors import ToolkitError
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import selfupdate
+    copy = selfupdate.Copy("installed", tmp_path, tmp_path, tmp_path, "a" * 40, "main")
+    status = selfupdate.Status(copy, "available", "main", "b" * 40, True, 1, (("bbbbbbb", "<b>news</b>"),), ())
+    asked = []
+    monkeypatch.setattr(selfupdate, "running_copy", lambda: copy)
+    monkeypatch.setattr(selfupdate, "check", lambda c: status)
+    monkeypatch.setattr(selfupdate, "plan", lambda s: Plan("self_update", "Linux Toolkit", "git", [Step(("true",))]))
+    monkeypatch.setattr(window, "confirm", lambda plan, name: asked.append(plan) or False)
+    window.open_page("settings")
+    card = window.pages["settings"].update_card
+    assert not card.install.isEnabled()
+    card.look()
+    assert settle(window) and card.status is status
+    assert card.install.isEnabled() and "<b>news</b>" in card.changes.text()
+    card.update_now()
+    assert settle(window) and asked
+    assert not window.ctx.tasks.tasks                         # refused in the confirmation: nothing runs
+
+    started, questions = [], []
+    monkeypatch.setattr(window, "ask", lambda *a: questions.append(a) or False)
+    monkeypatch.setattr("linux_toolkit.core.runner.start_detached", lambda argv: started.append(argv))
+    card.updated()
+    assert questions and not started and not card.install.isEnabled()
+    monkeypatch.setattr(window, "ask", lambda *a: True)
+    monkeypatch.setattr(window, "close", lambda: True)
+    card.status = status
+    card.updated()
+    assert started == [[str(tmp_path / "bin" / "linux-toolkit")]]
+
+    def broken(c):
+        raise ToolkitError("update_fetch", status=128, path="/x")
+
+    monkeypatch.setattr(selfupdate, "check", broken)
+    card.look()
+    assert settle(window) and card.check.isEnabled()
+    assert "128" in card.result.text() and not card.install.isEnabled()

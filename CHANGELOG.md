@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** (Linux Toolkit 2.0) updating from its own window (*Settings*): shows what is new on the branch it was installed from, and after a confirmation fast-forwards that git folder and installs it again. Only the project's own repository; your changes and commits are never overwritten. An installed copy needs one install with this version before it can do this.
 - **Added** `./install.sh linux-toolkit`: installs Linux Toolkit 2.0 (development version) with a menu entry and icon, using the system's PySide6 or a private environment; also offered, not ticked, in the installer window.
 - **Added** (Linux Toolkit 2.0) *Add a printer* and *Phones* under System ▸ Printing: find the printer and a driver, add it without ever overwriting an existing one, test page, phone sharing. A downloaded driver `.deb` is shown first and installed only if the file is still the one that was checked.
 - **Added** (Linux Toolkit 2.0) Tetheron in the Software Center and the *Shortcuts* tab; its warnings are shown in the confirmation window.

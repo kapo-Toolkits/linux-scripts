@@ -9,6 +9,7 @@ from ...core.settings import LANGUAGES, THEMES
 from ..i18n import NAMES
 from ..texts import t
 from ..widgets import Card, Page, button
+from .update_card import UpdateCard
 
 
 class SettingsPage(Page):
@@ -32,6 +33,8 @@ class SettingsPage(Page):
         form.addRow(t("settings.language"), self.language)
         card.box.addLayout(form)
         self.body.addWidget(card)
+        self.update_card = UpdateCard(window)
+        self.body.addWidget(self.update_card)
         card = Card(t("settings.data"))
         card.text(t("settings.log", path=paths.state_dir() / "linux-toolkit.log"), "muted")
         card.row(button(t("settings.open_log"), lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.state_dir())))),

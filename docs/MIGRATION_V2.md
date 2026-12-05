@@ -15,10 +15,10 @@ v1 stays recoverable: tag **`v1.0.0`**.
 | usb-eject, autostart and desktop shortcuts in V2 (System page) | done; USB eject not yet tried with a real drive |
 | Wi-Fi hotspot in V2 (System page) | done; not yet tried with a real adapter |
 | printer-setup in V2 (System ▸ Printing) | done; tried against a real cupsd in a container, not with a real printer or phone |
-| Port DevOps Toolbox, updater | **not done** |
+| Port DevOps Toolbox | **not done**: stays a separate program for now |
 | Remove the v1 windows | **not done**: waits for the ports above |
 | `install.sh linux-toolkit` and the installer window install V2 | done; not part of `all`. `get.sh` downloads `main`, so it offers V2 only after the merge |
-| Update from inside the V2 window | **not done** |
+| Update from inside the V2 window | done (Settings); from the git folder it was installed from, not for copies without one |
 
 The v1 programs keep working exactly as before; removing them now would lose functionality.
 

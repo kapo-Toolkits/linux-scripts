@@ -15,7 +15,7 @@ git switch feat/linux-toolkit-v2      # until it is merged
 ```
 
 Without `--prefix` it goes to `/usr/local` for everyone and asks for `sudo`. The program is copied to
-`<prefix>/lib/linux-toolkit`, so the checkout may be removed afterwards. When the system has no PySide6 a private
+`<prefix>/lib/linux-toolkit`, so the checkout may be removed afterwards (updating from the window needs it). When the system has no PySide6 a private
 environment is downloaded from PyPI (about 250 MB). The installer window (`sh installer/start.sh`) offers the same as
 *Linux Toolkit 2.0*.
 
@@ -29,7 +29,12 @@ sh scripts/setup-v2.sh                # private .venv with PySide6, ~250 MB, no 
 scripts/linux-toolkit
 ```
 
-**Update:** pull the newer version and run the same install command again; the environment is kept.
+**Update:** in the program, *Settings ▸ Linux Toolkit itself ▸ Look for a new version*. It asks the project's GitHub
+repository about the branch of the folder you installed from, shows the new changes, and after your confirmation
+fast-forwards that folder and runs its `install.sh` again. Keep the folder for this (and `git` installed). It does not
+update a folder where you changed files or made commits of your own, or one that points to another repository. A copy
+under `/usr/local` is not updated from the window: it shows the command to run in a terminal. By hand: pull the newer
+version and run the same install command again; the environment is kept.
 
 **Remove:** the same command with `--uninstall`; your settings (`~/.config/linux-toolkit`) and history
 (`~/.local/state/linux-toolkit`) stay until you delete them.

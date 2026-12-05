@@ -206,6 +206,13 @@ linux_toolkit_extra() {
     for folder in "${V2_FOLDERS[@]}"; do $SUDO cp -R "$here/$folder" "$top/app.new/$folder"; done
     $SUDO cp "$here/LICENSE" "$top/app.new/LICENSE"
     clean_copy "$top/app.new"
+    # where this copy came from, so that its own window can update it: folder, prefix, commit, branch (one per line)
+    local commit="" branch=""
+    if [ -e "$here/.git" ] && command -v git >/dev/null 2>&1; then
+      commit="$(git -C "$here" rev-parse HEAD 2>/dev/null || true)"
+      branch="$(git -C "$here" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+    fi
+    printf '%s\n' "$here" "$PREFIX" "$commit" "$branch" | $SUDO tee "$top/app.new/install-source" >/dev/null
     $SUDO chmod -R u+w,a+rX "$top/app.new"
     if python3 -c "$V2_HAS_DEPS" 2>/dev/null; then
       echo "PySide6 and jsonschema found on the system - no private environment needed"

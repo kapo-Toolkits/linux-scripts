@@ -1,7 +1,7 @@
 """The window: sidebar, pages, and the one path every change takes (plan -> confirmation -> task)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QByteArray
+from PySide6.QtCore import QByteArray, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget, QWidget
 
@@ -192,6 +192,8 @@ class MainWindow(QMainWindow):
             self.notify(t("notify." + task.state, name=task.title))
             for page in self.pages.values():
                 page.system_changed()
+            if task.plan.operation == "self_update" and task.state == "succeeded":
+                QTimer.singleShot(0, lambda: self.pages["settings"].update_card.updated())
 
     # ----- leaving
     def closeEvent(self, event):

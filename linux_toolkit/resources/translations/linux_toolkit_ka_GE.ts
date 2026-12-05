@@ -1390,6 +1390,124 @@ iPhone / iPad: გაზიარება → ბეჭდვა → პრი�
         <translation>ეს წაკითხვადი .deb პაკეტი არ არის.</translation>
     </message>
     <message>
+        <source>Folder</source>
+        <translation>საქაღალდე</translation>
+    </message>
+    <message>
+        <source>Branch</source>
+        <translation>ტოტი</translation>
+    </message>
+    <message>
+        <source>What is new</source>
+        <translation>რა არის ახალი</translation>
+    </message>
+    <message>
+        <source>Linux Toolkit itself</source>
+        <translation>თვითონ Linux Toolkit</translation>
+    </message>
+    <message>
+        <source>Version {version}</source>
+        <translation>ვერსია {version}</translation>
+    </message>
+    <message>
+        <source>Updates come from the git folder this copy was made from. Nothing is looked up until you ask.</source>
+        <translation>განახლება იმ git საქაღალდიდან მოდის, საიდანაც ეს ასლი დაყენდა. თქვენი მოთხოვნის გარეშე არაფერი მოწმდება.</translation>
+    </message>
+    <message>
+        <source>Look for a new version</source>
+        <translation>ახალი ვერსიის ძებნა</translation>
+    </message>
+    <message>
+        <source>Update Linux Toolkit</source>
+        <translation>Linux Toolkit-ის განახლება</translation>
+    </message>
+    <message>
+        <source>Asking GitHub…</source>
+        <translation>GitHub-ს ვეკითხები…</translation>
+    </message>
+    <message>
+        <source>This is the newest version of the branch “{branch}”.</source>
+        <translation>ეს ტოტის „{branch}“ უახლესი ვერსიაა.</translation>
+    </message>
+    <message>
+        <source>A new version is on GitHub (branch “{branch}”). New changes: {count}.</source>
+        <translation>GitHub-ზე ახალი ვერსიაა (ტოტი „{branch}“). ახალი ცვლილებები: {count}.</translation>
+    </message>
+    <message>
+        <source>The folder holds a different version than the one running (branch “{branch}”). It can be installed from there.</source>
+        <translation>საქაღალდეში გაშვებულისგან განსხვავებული ვერსიაა (ტოტი „{branch}“). შეიძლება იქიდან დაყენება.</translation>
+    </message>
+    <message>
+        <source>It is not recorded which version is running. It can be installed again from the folder (branch “{branch}”).</source>
+        <translation>არ არის ჩაწერილი, რომელი ვერსიაა გაშვებული. შეიძლება საქაღალდიდან თავიდან დაყენება (ტოტი „{branch}“).</translation>
+    </message>
+    <message>
+        <source>You changed files in the folder; those changes get installed too: {files}</source>
+        <translation>საქაღალდეში ფაილები შეცვლილი გაქვთ; ეს ცვლილებებიც დაყენდება: {files}</translation>
+    </message>
+    <message>
+        <source>The new files come from the project’s own repository on GitHub. Updating runs the commands below as you, including that folder’s install script.</source>
+        <translation>ახალი ფაილები პროექტის საკუთარი GitHub რეპოზიტორიიდან მოდის. განახლება ქვემოთ ჩამოთვლილ ბრძანებებს თქვენი სახელით უშვებს, მათ შორის ამ საქაღალდის საინსტალაციო სკრიპტს.</translation>
+    </message>
+    <message>
+        <source>Linux Toolkit was updated. Restart it now to use the new version?</source>
+        <translation>Linux Toolkit განახლდა. გადაიტვირთოს ახლა, რომ ახალი ვერსია გამოიყენოს?</translation>
+    </message>
+    <message>
+        <source>Updated. The new version is used after a restart.</source>
+        <translation>განახლდა. ახალი ვერსია პროგრამის ხელახლა გაშვების შემდეგ ამოქმედდება.</translation>
+    </message>
+    <message>
+        <source>git is not installed, so Linux Toolkit cannot update itself.</source>
+        <translation>git დაყენებული არ არის, ამიტომ Linux Toolkit თავს ვერ განაახლებს.</translation>
+    </message>
+    <message>
+        <source>This copy does not know where it came from. Update the folder you installed it from and run: ./install.sh linux-toolkit</source>
+        <translation>ამ ასლმა არ იცის, საიდან მოვიდა. განაახლეთ საქაღალდე, საიდანაც დააყენეთ, და გაუშვით: ./install.sh linux-toolkit</translation>
+    </message>
+    <message>
+        <source>The folder this copy was installed from is not there any more: {path}</source>
+        <translation>საქაღალდე, საიდანაც ეს ასლი დაყენდა, აღარ არსებობს: {path}</translation>
+    </message>
+    <message>
+        <source>{path} is not a git folder, so there is nothing to compare with GitHub.</source>
+        <translation>{path} git საქაღალდე არ არის, ამიტომ GitHub-თან შესადარებელი არაფერია.</translation>
+    </message>
+    <message>
+        <source>{path} is not on a branch. Switch to a branch first.</source>
+        <translation>{path} არცერთ ტოტზე არ არის. ჯერ ტოტზე გადადით.</translation>
+    </message>
+    <message>
+        <source>{path} was switched from the branch “{expected}” to “{actual}”. Switch it back, or install again from there.</source>
+        <translation>{path} ტოტიდან „{expected}“ გადართულია ტოტზე „{actual}“. დააბრუნეთ, ან იქიდან თავიდან დააყენეთ.</translation>
+    </message>
+    <message>
+        <source>Updates are taken only from the project’s own repository. This folder points to: {url}</source>
+        <translation>განახლება მხოლოდ პროექტის საკუთარი რეპოზიტორიიდან მიიღება. ეს საქაღალდე უთითებს: {url}</translation>
+    </message>
+    <message>
+        <source>GitHub could not be asked (git ended with code {status}). Check the network; the folder is {path}</source>
+        <translation>GitHub-ს ვერ ვკითხე (git დასრულდა კოდით {status}). შეამოწმეთ ქსელი; საქაღალდე: {path}</translation>
+    </message>
+    <message>
+        <source>{path} has its own commits and GitHub has others. Merge them yourself first.</source>
+        <translation>{path}-ს საკუთარი კომიტები აქვს, GitHub-ს კი სხვა. ჯერ თავად გააერთიანეთ.</translation>
+    </message>
+    <message>
+        <source>You changed files in {path}, so it is not updated: {files}</source>
+        <translation>{path}-ში ფაილები შეცვლილი გაქვთ, ამიტომ არ განახლდება: {files}</translation>
+    </message>
+    <message>
+        <source>This copy is installed where only an administrator may write. Run in a terminal:
+{command}</source>
+        <translation>ეს ასლი ისეთ ადგილას დგას, სადაც მხოლოდ ადმინისტრატორი წერს. გაუშვით ტერმინალში:
+{command}</translation>
+    </message>
+    <message>
+        <source>There is nothing to update.</source>
+        <translation>განსაახლებელი არაფერია.</translation>
+    </message>
+    <message>
         <source>Error: {code}</source>
         <translation>შეცდომა: {code}</translation>
     </message>
