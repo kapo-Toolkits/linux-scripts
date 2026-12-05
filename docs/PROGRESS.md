@@ -2,6 +2,17 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05 (evening): desktop shortcuts ported
+
+**Done:** System page tab *Shortcuts* (`integrations/shortcuts.py`); the list and file handling moved to
+`common/lsshortcuts.py`, shared with the v1 window. CI of pull request #70 was green on b293297 before this.
+
+**Waiting on `main`:** #71 (Manjaro bootstrap message) and #72 (Tetheron in the installer). After they are merged:
+merge `main` here, move #72's shortcut entry into `common/lsshortcuts.py`, add Tetheron to the V2 catalog and
+recipes, and show a program's `notes` in the V2 confirmation.
+
+**Next:** `wifi-hotspot`, then `printer-setup`.
+
 ## 2026-12-05 (later): first two v1 tools ported
 
 **Done:** System page tabs *Autostart* and *USB drives* (`integrations/autostart.py`, `integrations/usb.py`); the disk

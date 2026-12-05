@@ -5,7 +5,7 @@ linux_toolkit/
   app/            PySide6 interface: window, navigation, pages/, dialogs, theme, texts, i18n, worker
   core/           no Qt: platform detection, plans, runner, catalog, application manager, tasks, history, settings, logs
   providers/      apt, dnf, pacman, zypper, apk, flatpak, snap, appimage behind one interface
-  integrations/   v1 recipes (allowlist), QGIS, PrintHub / printers, USB eject, autostart, the tools not ported yet
+  integrations/   v1 recipes (allowlist), QGIS, PrintHub / printers, USB eject, autostart, shortcuts, the tools not ported yet
   catalog/        applications.json, categories.json, schema.json (JSON Schema)
   resources/      translations (.ts / .qm)
 ```

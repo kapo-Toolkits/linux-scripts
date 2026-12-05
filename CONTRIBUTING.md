@@ -12,7 +12,7 @@ file managers, general settings panels). When in doubt, open an issue first and 
 
 ```
 <tool>/            one folder per tool: its script(s), .desktop file and README (English first, Georgian lines next to it)
-common/            code several tools share (lscommon.py: tkinter bootstrap, runner, language; lsnet.py, lsqr.py, lsdisks.py)
+common/            code several tools share (lscommon.py: tkinter bootstrap, runner, language; lsnet.py, lsqr.py, lsdisks.py, lsshortcuts.py)
 installer/         the installer window, programs.json (the catalogue), extras.py (how each program is installed), updater.py
 install.sh         installs / uninstalls the tools (commands, menu entries, shared code) — keep its options working
 tests/             offline unit tests, window tests (Xvfb), container tests (docker)

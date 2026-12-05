@@ -6,7 +6,7 @@ import pytest
 from conftest import FakeCapture
 
 from linux_toolkit.core.errors import ToolkitError
-from linux_toolkit.integrations import autostart, usb
+from linux_toolkit.integrations import autostart, shortcuts, usb
 
 
 def lsblk(*disks):
@@ -122,3 +122,25 @@ def test_start_passes_an_argument_list(desk):
     started = []
     autostart.start({"exec": "nm-applet --indicator %U"}, started.append)
     assert started == [["nm-applet", "--indicator"]]
+
+
+@pytest.fixture
+def nothing_installed(tmp_path):
+    return {"which": lambda c: None, "home": str(tmp_path / "h"), "bin_dirs": [str(tmp_path / "nobin")]}
+
+
+def test_shortcuts_are_added_and_removed_and_foreign_files_are_left_alone(tmp_path, nothing_installed):
+    desk = str(tmp_path / "Desktop")
+    before = {s.id: s for s in shortcuts.listing("ka", desk, **nothing_installed)}
+    assert (before["usb-eject"].source, before["usb-eject"].on_desktop) == ("folder", False)
+    assert before["discord"].source == "missing"
+    assert [r[1] for r in shortcuts.add(["usb-eject", "discord"], desk, **nothing_installed)] == ["added", "missing"]
+    assert {s.id for s in shortcuts.listing("en", desk, **nothing_installed) if s.on_desktop} == {"usb-eject"}
+    assert shortcuts.remove(["usb-eject"], desk)[0][1] == "removed"
+    foreign = tmp_path / "Desktop" / "usb-eject-gui.desktop"
+    foreign.write_text("[Desktop Entry]\nExec=/opt/other\n")
+    assert shortcuts.add(["usb-eject"], desk, **nothing_installed)[0][1] == "foreign"
+    assert shortcuts.remove(["usb-eject"], desk)[0][1] == "foreign"
+    assert foreign.read_text().endswith("Exec=/opt/other\n")
+    with pytest.raises(ToolkitError):
+        shortcuts.add(["nope"], desk)

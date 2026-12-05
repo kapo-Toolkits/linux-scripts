@@ -3,6 +3,7 @@ import sys
 
 import pytest
 from conftest import ROOT, FakeCapture, FakeRecipes
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import QApplication, QPushButton
 
@@ -228,3 +229,23 @@ def test_adding_a_program_from_the_dialog(app):
     assert dialog.chosen() is None and not dialog.add.isEnabled()
     command = CommandDialog()
     assert command.delay.maximum() == 600
+
+
+def test_shortcuts_tab_puts_only_the_ticked_ones(window, tmp_path, monkeypatch):
+    from linux_toolkit.integrations import shortcuts
+    desk = tmp_path / "Desktop"
+    monkeypatch.setattr(shortcuts, "folder", lambda: str(desk))
+    page = show(window, "system")
+    tab = page.shortcuts
+    page.tabs.setCurrentWidget(tab)
+    assert settle(window)
+    assert tab.table.rowCount() > 5 and not tab.add.isEnabled()
+    row = [i.id for i in tab.items].index("usb-eject")
+    tab.table.item(row, 0).setCheckState(Qt.CheckState.Checked)
+    assert tab.add.isEnabled() and tab.checked() == ["usb-eject"]
+    tab.add.click()
+    assert settle(window)
+    assert [p.name for p in desk.iterdir()] == ["usb-eject-gui.desktop"] and tab.checked() == ["usb-eject"]
+    tab.remove.click()
+    assert settle(window)
+    assert list(desk.iterdir()) == [] and not window.errors

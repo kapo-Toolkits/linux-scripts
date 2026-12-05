@@ -6,6 +6,7 @@ from ...integrations import printhub, system_tools
 from ..texts import t
 from ..widgets import Card, Page, badge, button, clear, label
 from .autostart_tab import AutostartTab
+from .shortcuts_tab import ShortcutsTab
 from .usb_tab import UsbTab
 
 _STATE = {"idle": "ok", "printing": "warn", "disabled": "bad", "unknown": "off"}
@@ -57,6 +58,8 @@ class SystemPage(Page):
         self.tabs.addTab(self.autostart, t("system.autostart"))
         self.usb = UsbTab(window)
         self.tabs.addTab(self.usb, t("system.usb"))
+        self.shortcuts = ShortcutsTab(window)
+        self.tabs.addTab(self.shortcuts, t("system.shortcuts"))
 
         widget, box = _tab()
         box.addWidget(label(t("tool.note"), "muted"))
@@ -74,7 +77,7 @@ class SystemPage(Page):
 
     def _tab_shown(self):
         current = self.tabs.currentWidget()
-        if current in (self.autostart, self.usb):
+        if current in (self.autostart, self.usb, self.shortcuts):
             current.shown()
 
     def shown(self):
@@ -83,9 +86,9 @@ class SystemPage(Page):
         self._tab_shown()
 
     def system_changed(self):
-        self.usb.stale = True
-        if self.window_.current is self and self.tabs.currentWidget() is self.usb:
-            self.usb.reload()
+        self.usb.stale = self.shortcuts.stale = True                  # drives and installed programs may differ now
+        if self.window_.current is self:
+            self._tab_shown()
 
     def reload(self):
         self.stale = False

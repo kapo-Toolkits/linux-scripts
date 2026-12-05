@@ -12,8 +12,8 @@ v1 stays recoverable: tag **`v1.0.0`**.
 | QGIS: detect, install, launch, remove | done; nightlies, plugin dependencies, offline copy, doctor stay in the QGIS Installer |
 | PrintHub | started from V2; not rewritten |
 | OpenGeos removed | done |
-| usb-eject and autostart in V2 (System page) | done; not yet tried on a real desktop with a real drive |
-| Port hotspot, printer-setup, DevOps Toolbox, shortcuts, updater | **not done** |
+| usb-eject, autostart and desktop shortcuts in V2 (System page) | done; USB eject not yet tried with a real drive |
+| Port hotspot, printer-setup, DevOps Toolbox, updater | **not done** |
 | Remove the v1 windows | **not done**: waits for the ports above |
 | `install.sh` / `get.sh` installing V2 | **not done**: use `scripts/setup-v2.sh` |
 

@@ -416,10 +416,6 @@
         <translation>QGIS ინსტალერი</translation>
     </message>
     <message>
-        <source>Desktop shortcuts</source>
-        <translation>იარლიყები სამუშაო მაგიდაზე</translation>
-    </message>
-    <message>
         <source>These tools still open in their own windows.</source>
         <translation>ეს ხელსაწყოები ჯერ კიდევ საკუთარ ფანჯრებში იხსნება.</translation>
     </message>
@@ -966,6 +962,82 @@
     <message>
         <source>A script written inside the command (such as sh -c) is not accepted here. Save it as a file and start that.</source>
         <translation>ბრძანებაში ჩაწერილი სკრიპტი (მაგალითად sh -c) აქ არ მიიღება. შეინახეთ ფაილად და ის გაუშვით.</translation>
+    </message>
+    <message>
+        <source>Shortcuts</source>
+        <translation>იარლიყები</translation>
+    </message>
+    <message>
+        <source>Only launchers made by this toolkit are replaced or removed; nothing else on the Desktop is touched. If the desktop calls a launcher untrusted, right-click it and allow launching.</source>
+        <translation>იცვლება ან იშლება მხოლოდ ამ ხელსაწყოების მიერ შექმნილი იარლიყები; სამუშაო მაგიდაზე სხვა არაფერს ეხება. თუ სამუშაო მაგიდა იარლიყს უნდობელს უწოდებს, დააჭირეთ მარჯვენა ღილაკით და დართეთ გაშვების ნება.</translation>
+    </message>
+    <message>
+        <source>Desktop folder: {path}</source>
+        <translation>სამუშაო მაგიდის საქაღალდე: {path}</translation>
+    </message>
+    <message>
+        <source>Available as</source>
+        <translation>ხელმისაწვდომია</translation>
+    </message>
+    <message>
+        <source>On the Desktop</source>
+        <translation>სამუშაო მაგიდაზე</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>დაყენებულია</translation>
+    </message>
+    <message>
+        <source>from this folder</source>
+        <translation>ამ საქაღალდიდან</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>არ არის ხელმისაწვდომი</translation>
+    </message>
+    <message>
+        <source>Put on the Desktop</source>
+        <translation>სამუშაო მაგიდაზე დადება</translation>
+    </message>
+    <message>
+        <source>Remove from the Desktop</source>
+        <translation>სამუშაო მაგიდიდან მოხსნა</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>ყველას მონიშვნა</translation>
+    </message>
+    <message>
+        <source>Select none</source>
+        <translation>მონიშვნის მოხსნა</translation>
+    </message>
+    <message>
+        <source>Open the folder</source>
+        <translation>საქაღალდის გახსნა</translation>
+    </message>
+    <message>
+        <source>{name}: the shortcut is on the Desktop.</source>
+        <translation>{name}: იარლიყი სამუშაო მაგიდაზეა.</translation>
+    </message>
+    <message>
+        <source>{name}: not available here, install it first.</source>
+        <translation>{name}: აქ არ არის ხელმისაწვდომი, ჯერ დააყენეთ.</translation>
+    </message>
+    <message>
+        <source>{name}: left alone, {path} is not a launcher of this toolkit.</source>
+        <translation>{name}: ხელუხლებელია, {path} ამ ხელსაწყოების იარლიყი არ არის.</translation>
+    </message>
+    <message>
+        <source>{name}: removed from the Desktop.</source>
+        <translation>{name}: სამუშაო მაგიდიდან მოიხსნა.</translation>
+    </message>
+    <message>
+        <source>{name}: there was no shortcut.</source>
+        <translation>{name}: იარლიყი არ იყო.</translation>
+    </message>
+    <message>
+        <source>The shortcut could not be changed: {reason}</source>
+        <translation>იარლიყი ვერ შეიცვალა: {reason}</translation>
     </message>
     <message>
         <source>Error: {code}</source>
