@@ -241,6 +241,35 @@
    ]
   },
   {
+   "id": "tetheron",
+   "group": "net",
+   "kind": "github",
+   "name": {
+    "en": "Tetheron",
+    "ka": "Tetheron"
+   },
+   "info": {
+    "en": "Android phone on the Linux desktop: notifications, SMS, calls, files, screen (very new project); .deb for Ubuntu 24.04+ / Mint 22+ / Debian 13+, SHA-256 checked",
+    "ka": "Android ტელეფონი Linux-ის სამუშაო მაგიდაზე: შეტყობინებები, SMS, ზარები, ფაილები, ეკრანი (ძალიან ახალი პროექტი); .deb Ubuntu 24.04+ / Mint 22+ / Debian 13+, SHA-256 მოწმდება"
+   },
+   "display": "Tetheron",
+   "repo": "tetheron/tetheron",
+   "package": "tether",
+   "cmd": "tether",
+   "asset": {
+    "x86": "tether_{v}-1_amd64.deb"
+   },
+   "notes": {
+    "en": "Very new project (first published December 2026). Its package makes a background service start at login for every user; it listens on your network (port 7360). If the ufw firewall is on: sudo ufw allow Tether. To start it without logging out: systemctl --user daemon-reload && systemctl --user start tetherd.service. The phone needs Android 14+ and the app from the same release page.",
+    "ka": "ძალიან ახალი პროექტია (პირველად 2026 წლის დეკემბერში გამოქვეყნდა). მისი პაკეტი ფონურ სერვისს ყველა მომხმარებლისთვის შესვლისას გაშვებაზე აყენებს; ის თქვენს ქსელში უსმენს (პორტი 7360). თუ ufw ფაიერვოლი ჩართულია: sudo ufw allow Tether. გასვლის გარეშე გასაშვებად: systemctl --user daemon-reload && systemctl --user start tetherd.service. ტელეფონს სჭირდება Android 14+ და აპი იმავე რელიზის გვერდიდან."
+   },
+   "data": [
+    "~/.config/tether",
+    "~/.local/share/tether",
+    "~/.cache/tether"
+   ]
+  },
+  {
    "id": "brave",
    "group": "net",
    "kind": "brave",
