@@ -1,10 +1,11 @@
 """Main window: open/drop a file, preview it, and print with native settings."""
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 
-from PySide6.QtCore import Qt, QSettings, QTimer
+from PySide6.QtCore import QMarginsF, QSizeF, Qt, QSettings, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QPageLayout, QPageSize
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtPdfWidgets import QPdfView
@@ -31,6 +32,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMainWindow,
     QMessageBox,
+    QPushButton,
     QScrollArea,
     QSpinBox,
     QSplitter,
@@ -40,6 +42,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from . import driveropts, jobsettings
 from .convert import (
     IMAGE_EXTS,
     SCALE_ACTUAL,
@@ -48,6 +51,7 @@ from .convert import (
     to_pdf,
 )
 from .i18n import I18n, initial_language, share_language
+from .jobsettings import JobSettings, arrange_pages
 from .photo import (
     ACTUAL, CENTER, FILL, FIT, PRESETS_CM, SIZE, TOP_LEFT,
     PhotoLeaf, PhotoSettings, photo_to_pdf, quality,
@@ -58,6 +62,7 @@ from .printing import (
     render_leaves_to_printer,
     render_pdf_to_printer,
 )
+from .propsdialog import PropsDialog
 from .theme import apply_theme
 
 # Combo entries as (i18n-key, data). Labels are translated at build/retranslate.
@@ -103,6 +108,17 @@ _OPEN_FILTER = (
 )
 
 
+def _reverse_files(leaves: list) -> list:
+    """The files of a batch in reverse order, the pages inside each as they are."""
+    groups: list = []
+    for leaf in leaves:
+        key = leaf.path if isinstance(leaf, PhotoLeaf) else id(leaf[0])
+        if not groups or groups[-1][0] != key:
+            groups.append((key, []))
+        groups[-1][1].append(leaf)
+    return [leaf for _, g in reversed(groups) for leaf in g]
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -120,6 +136,14 @@ class MainWindow(QMainWindow):
         self._form_labels: dict[str, QLabel] = {}
         # Duplex modes the selected printer supports (None = show all).
         self._duplex_supported = None
+        # The driver's own settings of the selected printer (CUPS) and the paper names it knows.
+        self._driver_options: list = []
+        self._driver_papers: tuple = ()
+        try:
+            saved = json.loads(self._settings.value("job", "{}"))
+        except (TypeError, ValueError):
+            saved = {}
+        self._job = JobSettings.from_dict(saved)
 
         # Temp workspace for converted PDFs; cleaned up on exit.
         # ignore_cleanup_errors: on Windows a still-open PDF handle must not
@@ -373,6 +397,15 @@ class MainWindow(QMainWindow):
         v.setContentsMargins(0, 0, 0, 0)
         v.addWidget(self._panel_title)
         v.addLayout(form)
+        self.driver_btn = QPushButton()
+        self.driver_btn.clicked.connect(self.edit_properties)
+        self.driver_info = QLabel()
+        self.driver_info.setWordWrap(True)
+        dv = QVBoxLayout()
+        dv.setContentsMargins(12, 0, 12, 8)
+        dv.addWidget(self.driver_btn)
+        dv.addWidget(self.driver_info)
+        v.addLayout(dv)
         v.addWidget(self.photo_box)
         v.addStretch(1)
 
@@ -408,11 +441,15 @@ class MainWindow(QMainWindow):
         self.act_print_all = QAction(self)
         self.act_print_all.triggered.connect(self.print_all)
 
+        self.act_pdf = QAction(self)
+        self.act_pdf.triggered.connect(lambda: self.save_pdf())
+
         tb.addAction(self.act_open)
         tb.addSeparator()
         tb.addAction(self.act_preview)
         tb.addAction(self.act_print)
         tb.addAction(self.act_print_all)
+        tb.addAction(self.act_pdf)
 
     def _build_menu(self) -> None:
         self._menu_view = self.menuBar().addMenu("")
@@ -489,6 +526,124 @@ class MainWindow(QMainWindow):
         self._duplex_supported = set(info.supportedDuplexModes()) if info else None
         self._rebuild_duplex()
 
+        self._driver_options, self._driver_papers = driveropts.load(self.printer_combo.currentData())
+        self._update_driver_ui()
+
+    # -------------------------------------------------- the driver's own settings
+    def _driver_key(self) -> str:
+        return "driver/" + (self.printer_combo.currentData() or "")
+
+    def _driver_values(self) -> dict:
+        """The saved settings of this printer that differ from the driver's defaults."""
+        try:
+            saved = json.loads(self._settings.value(self._driver_key(), "{}"))
+        except (TypeError, ValueError):
+            saved = {}
+        return driveropts.changed(self._driver_options, saved if isinstance(saved, dict) else {})
+
+    def _driver_summary(self) -> list[str]:
+        values = self._driver_values()
+        return [f"{o.label}: {dict(o.choices)[values[o.key]]}" for o in self._driver_options if o.key in values]
+
+    def _job_summary(self) -> list[str]:
+        t, s, usual = self.i18n.t, self._job, JobSettings()
+        out = []
+        if s.custom_paper:
+            out.append(f"{t('custom_paper')}: {s.paper_w:g} × {s.paper_h:g} mm")
+        if s.own_margins:
+            out.append(f"{t('own_margins')}: {s.margin_left:g} / {s.margin_top:g} / {s.margin_right:g} / {s.margin_bottom:g} mm")
+        if s.order != usual.order:
+            out.append(f"{t('page_order')}: {t('order_' + s.order)}")
+        if s.page_set != "all":
+            out.append(f"{t('page_set')}: {t('set_' + s.page_set)}")
+        if s.reverse:
+            out.append(t("reverse"))
+        if s.hold != "now":
+            out.append(f"{t('scheduled')}: {t('hold_' + s.hold)}" + (f" {s.hold_time}" if s.hold == "time" else ""))
+        if s.billing:
+            out.append(f"{t('billing')}: {s.billing}")
+        if s.priority != usual.priority:
+            out.append(f"{t('priority')}: {s.priority}")
+        if s.banner_start != "none" or s.banner_end != "none":
+            out.append(f"{t('banners')}: {t('banner_' + s.banner_start)} / {t('banner_' + s.banner_end)}")
+        return out
+
+    def _update_driver_ui(self) -> None:
+        self.driver_btn.setText(self.i18n.t("props_button"))
+        self.driver_btn.setToolTip(self.i18n.t("tt_props" if self._driver_options else "driver_none"))
+        self.driver_info.setText("\n".join(self._job_summary() + self._driver_summary()))
+        self.driver_info.setVisible(bool(self.driver_info.text()))
+
+    def edit_properties(self) -> None:
+        dlg = PropsDialog(self.i18n, self.printer_combo.currentData(), self._driver_options, self._driver_values(), self._job,
+                          driveropts.available() and bool(self.printer_combo.currentData()), self)
+        if dlg.exec() == PropsDialog.DialogCode.Accepted:
+            self.apply_properties(dlg.job(), dlg.values())
+
+    def apply_properties(self, job: JobSettings, values: dict) -> None:
+        paper_changed = (job.custom_paper, job.paper_w, job.paper_h) != (self._job.custom_paper, self._job.paper_w, self._job.paper_h)
+        self._job = job
+        self._settings.setValue("job", json.dumps(job.saved()))
+        if self._driver_options:
+            self._settings.setValue(self._driver_key(), json.dumps(values))
+        if paper_changed:
+            self._populate_from_printer()
+            if self._photo_job():
+                self.load(self.current_source)
+        self._update_driver_ui()
+
+    def _needs_lp(self) -> bool:
+        """Some settings cannot travel through Qt's print dialog."""
+        return driveropts.available() and bool(self.printer_combo.currentData()) and (bool(self._driver_values()) or self._job.needs_lp())
+
+    def _confirm_driver_print(self, text: str) -> bool:
+        return QMessageBox.question(self, self.i18n.t("print").rstrip("… "), text) == QMessageBox.StandardButton.Yes
+
+    def _lp_paper(self) -> str:
+        paper = self.papersize_combo.currentData()
+        if not isinstance(paper, QPageSize):
+            return ""
+        if self._job.custom_paper and self.papersize_combo.currentIndex() == self.papersize_combo.count() - 1:
+            return jobsettings.custom_paper(self._job)
+        return paper.key()
+
+    def _print_with_driver(self, paint, done: str) -> None:
+        """Changed driver settings cannot travel through Qt's print dialog: render the job to a PDF and hand it to lp
+        with the settings. `paint(printer)` draws the job; `done` is the status text when CUPS took it."""
+        t = self.i18n.t
+        name = self.printer_combo.currentData()
+        copies = self.copies_spin.value()
+        paper = self.papersize_combo.currentData()
+        text = t("driver_confirm", printer=name, c=copies, paper=paper.name() if isinstance(paper, QPageSize) else "-",
+                 settings="\n".join(self._job_summary() + self._driver_summary()))
+        if not self._confirm_driver_print(text):
+            return
+        native = self._make_printer()                      # only asked for the page layout (paper and hardware margins)
+        self._configure_printer(native, with_copies=False)
+        out = os.path.join(self._tmp.name, "job.pdf")
+        pdf = self._make_printer()
+        pdf.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
+        pdf.setOutputFileName(out)
+        pdf.setResolution(int(self.resolution_combo.currentData() or 600))
+        pdf.setPageLayout(native.pageLayout())
+        pdf.setColorMode(self.color_combo.currentData())
+        if not paint(pdf):
+            self.statusBar().showMessage(t("print_failed"))
+            return
+        duplex = {QPrinter.DuplexMode.DuplexLongSide: "two-sided-long-edge",
+                  QPrinter.DuplexMode.DuplexShortSide: "two-sided-short-edge"}
+        cmd = driveropts.lp_command(
+            name, out, self._driver_options, self._driver_values(), copies=copies, collate=self.collate_check.isChecked(),
+            paper=self._lp_paper(), papers=self._driver_papers, job=tuple(jobsettings.lp_options(self._job)),
+            sides=duplex.get(self.duplex_combo.currentData(), "one-sided"),
+            gray=self.color_combo.currentData() == QPrinter.ColorMode.GrayScale)
+        ok, said = driveropts.send(cmd)
+        if ok:
+            self.statusBar().showMessage(done)
+        else:
+            self.statusBar().showMessage(t("print_failed"))
+            QMessageBox.critical(self, t("print_failed"), said or t("print_failed"))
+
     def _rebuild_paper(self, sizes) -> None:
         prev = self.papersize_combo.currentData()
         prev_name = prev.name() if isinstance(prev, QPageSize) else None
@@ -497,9 +652,13 @@ class MainWindow(QMainWindow):
         for ps in sizes:
             self.papersize_combo.addItem(ps.name(), ps)
         target = prev_name or "A4"
+        if self._job.custom_paper:
+            target = "{:g} × {:g} mm".format(self._job.paper_w, self._job.paper_h)
+            self.papersize_combo.addItem(target, QPageSize(QSizeF(self._job.paper_w, self._job.paper_h), QPageSize.Unit.Millimeter,
+                                                           target, QPageSize.SizeMatchPolicy.ExactMatch))
         idx = next(
             (i for i in range(self.papersize_combo.count())
-             if self.papersize_combo.itemData(i).name() == target), 0
+             if self.papersize_combo.itemText(i) == target), 0
         )
         self.papersize_combo.setCurrentIndex(idx)
         self.papersize_combo.blockSignals(False)
@@ -556,6 +715,7 @@ class MainWindow(QMainWindow):
         self.act_preview.setText(t("preview"))
         self.act_print.setText(t("print"))
         self.act_print_all.setText(t("print_all"))
+        self.act_pdf.setText(t("save_pdf"))
         self.act_print_all.setToolTip(t("tt_print_all"))
 
         self._menu_view.setTitle(t("menu_view"))
@@ -581,6 +741,7 @@ class MainWindow(QMainWindow):
         self.photo_rotate.setToolTip(t("tt_photo_rotate"))
         self.photo_crop.setToolTip(t("tt_photo_crop"))
         self.photo_repeat.setToolTip(t("tt_photo_repeat"))
+        self._update_driver_ui()
         self.collate_check.setText(t("collate"))
         self.collate_check.setToolTip(t("tt_collate"))
         self.pages_edit.setPlaceholderText(t("ph_all"))
@@ -608,6 +769,7 @@ class MainWindow(QMainWindow):
     def _set_print_enabled(self, on: bool) -> None:
         self.act_preview.setEnabled(on)
         self.act_print.setEnabled(on)
+        self.act_pdf.setEnabled(on)
         for w in (
             self.printer_combo, self.pages_edit, self.copies_spin,
             self.collate_check, self.papersize_combo, self.orient_combo,
@@ -759,6 +921,9 @@ class MainWindow(QMainWindow):
         if res:
             printer.setResolution(int(res))
         printer.setPageOrientation(self.orient_combo.currentData())
+        if self._job.own_margins:
+            s = self._job
+            printer.setPageMargins(QMarginsF(s.margin_left, s.margin_top, s.margin_right, s.margin_bottom), QPageLayout.Unit.Millimeter)
         printer.setColorMode(self.color_combo.currentData())
         printer.setDuplex(self.duplex_combo.currentData())
         if with_copies:
@@ -773,6 +938,7 @@ class MainWindow(QMainWindow):
         except ValueError:
             QMessageBox.warning(self, t("bad_range_title"), t("bad_range_msg"))
             return None
+        pages = arrange_pages(pages, self._job.page_set, self._job.reverse)
         if not pages:
             QMessageBox.warning(
                 self, t("no_pages_title"), t("no_pages_msg", n=self.doc.pageCount())
@@ -794,6 +960,11 @@ class MainWindow(QMainWindow):
             return
 
         nup = self.nup_combo.currentData()
+        if self._needs_lp():
+            n = self.copies_spin.value()
+            cw = self.i18n.t("copy_word" if n == 1 else "copies_word")
+            return self._print_with_driver(lambda p: render_pdf_to_printer(self.doc, p, pages, nup, self._job.order),
+                                           self.i18n.t("sent", p=len(pages), nup=nup, c=n, cw=cw))
         printer = self._make_printer()
         self._configure_printer(printer)
 
@@ -803,7 +974,7 @@ class MainWindow(QMainWindow):
         dlg.setOption(QAbstractPrintDialog.PrintDialogOption.PrintPageRange, False)
         if dlg.exec() == QPrintDialog.DialogCode.Accepted:
             self.copies_spin.setValue(printer.copyCount())  # reflect dialog change
-            ok = render_pdf_to_printer(self.doc, printer, pages, nup)
+            ok = render_pdf_to_printer(self.doc, printer, pages, nup, self._job.order)
             n = printer.copyCount()
             cw = self.i18n.t("copy_word" if n == 1 else "copies_word")
             self.statusBar().showMessage(
@@ -812,6 +983,10 @@ class MainWindow(QMainWindow):
             )
 
     def _print_photo(self) -> None:
+        if self._needs_lp():
+            leaves, ps = [PhotoLeaf(self.current_source)], self._photo_settings()
+            return self._print_with_driver(lambda p: render_leaves_to_printer(leaves, p, 1, ps),
+                                           self.i18n.t("sent_photo", c=self.copies_spin.value()))
         printer = self._make_printer()
         self._configure_printer(printer)
         dlg = QPrintDialog(printer, self)
@@ -824,6 +999,35 @@ class MainWindow(QMainWindow):
             n = printer.copyCount()
             self.statusBar().showMessage(
                 self.i18n.t("sent_photo", c=n) if ok else self.i18n.t("print_failed"))
+
+    def save_pdf(self, out: str | None = None) -> None:
+        """What would be printed, as a PDF file (the print dialog's "output file")."""
+        if not self.current_pdf:
+            return
+        t = self.i18n.t
+        photo = self._photo_job()
+        pages = None if photo else self._resolve_pages()
+        if not photo and pages is None:
+            return
+        if out is None:
+            base = os.path.splitext(self.current_source)[0] + "-print.pdf"
+            out = QFileDialog.getSaveFileName(self, t("save_pdf").rstrip("… "), base, "PDF (*.pdf)")[0]
+        if not out:
+            return
+        if os.path.abspath(out) == os.path.abspath(self.current_source):
+            QMessageBox.warning(self, t("print_failed"), t("pdf_same"))
+            return
+        printer = self._make_printer()
+        self._configure_printer(printer, with_copies=False)
+        layout = printer.pageLayout()
+        printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
+        printer.setOutputFileName(out)
+        printer.setPageLayout(layout)
+        if photo:
+            ok = render_leaves_to_printer([PhotoLeaf(self.current_source)], printer, 1, self._photo_settings())
+        else:
+            ok = render_pdf_to_printer(self.doc, printer, pages, self.nup_combo.currentData(), self._job.order)
+        self.statusBar().showMessage(t("pdf_saved", path=out) if ok else t("print_failed"))
 
     def print_preview(self) -> None:
         if not self.current_pdf:
@@ -844,7 +1048,7 @@ class MainWindow(QMainWindow):
         self._configure_printer(printer, with_copies=False)
         dlg = QPrintPreviewDialog(printer, self)
         dlg.paintRequested.connect(
-            lambda p: render_pdf_to_printer(self.doc, p, pages, nup)
+            lambda p: render_pdf_to_printer(self.doc, p, pages, nup, self._job.order)
         )
         dlg.exec()
 
@@ -873,8 +1077,10 @@ class MainWindow(QMainWindow):
                 d.close()
                 continue
             docs.append(d)
-            for p in parse_page_range(page_text, d.pageCount()):
+            for p in arrange_pages(parse_page_range(page_text, d.pageCount()), self._job.page_set, self._job.reverse):
                 leaves.append((d, p))
+        if self._job.reverse:                      # the queue backwards too (each file's pages already are)
+            leaves = _reverse_files(leaves)
         return docs, leaves
 
     def print_all(self) -> None:
@@ -895,6 +1101,15 @@ class MainWindow(QMainWindow):
                 d.close()
             return
 
+        if self._needs_lp():
+            try:
+                self._print_with_driver(lambda p: render_leaves_to_printer(leaves, p, nup, self._photo_settings(), self._job.order),
+                                        t("sent_batch", f=len(self.queue), p=len(leaves)))
+            finally:
+                for d in docs:
+                    d.close()
+            return
+
         printer = self._make_printer()
         self._configure_printer(printer)
         dlg = QPrintDialog(printer, self)
@@ -902,7 +1117,7 @@ class MainWindow(QMainWindow):
         dlg.setOption(QAbstractPrintDialog.PrintDialogOption.PrintPageRange, False)
         try:
             if dlg.exec() == QPrintDialog.DialogCode.Accepted:
-                ok = render_leaves_to_printer(leaves, printer, nup, self._photo_settings())
+                ok = render_leaves_to_printer(leaves, printer, nup, self._photo_settings(), self._job.order)
                 self.statusBar().showMessage(
                     t("sent_batch", f=len(self.queue), p=len(leaves))
                     if ok else t("print_failed")

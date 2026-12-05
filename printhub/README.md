@@ -43,6 +43,17 @@ Dark). Defaults are English and light; both choices persist via `QSettings`.
 Translations live in a plain dict in `printhub/i18n.py` — no `.ts/.qm`
 toolchain needed to add a language.
 
+## Print properties · ბეჭდვის პარამეტრები
+
+The button in the right panel opens three tabs: **Page** (custom paper size, margins, order on a sheet, odd / even / reverse),
+**Job options** (print now / hold / at a time, priority, billing, banner pages) and **Driver (advanced)** — whatever the selected
+printer's driver offers (paper type, quality, borderless, watermark, colour adjustment …; Linux / macOS with a PPD).
+With driver or job settings changed, *Print* asks for a confirmation and sends the job through `lp` instead of Qt's print dialog.
+*Save as PDF…* writes what would be printed.
+
+მარჯვენა პანელის ღილაკი სამ ჩანართს ხსნის: **გვერდი**, **დავალება** და **დრაივერი (დამატებითი)**. შეცვლილი პარამეტრები პანელზე ჩანს;
+დრაივერის ან დავალების პარამეტრებით ბეჭდვამდე პროგრამა დასტურს ითხოვს.
+
 ## Photo mode
 
 ![Photo mode: two 10×15 prints on an A4 sheet, with the panel](docs/photo_mode.png)
