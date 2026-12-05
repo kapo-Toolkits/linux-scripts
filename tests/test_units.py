@@ -1405,6 +1405,18 @@ class VendorPrograms(unittest.TestCase):
             rel = self.release(app_id, self.ex.GITHUB_APPS[app_id]["asset"].values())
             self.assertEqual(bool(self.ex.github_steps(app_id, rel, "apt-get", "aarch64")[0]), ok, app_id)
 
+    def test_tetheron_deb_and_its_warning(self):
+        app = self.ex.GITHUB_APPS["tetheron"]
+        rel = self.release("tetheron", app["asset"].values())
+        steps, info = self.ex.github_steps("tetheron", rel, "apt-get", "x86_64")
+        self.assertEqual(info["file"], "tether_9.9.9-1_amd64.deb")
+        self.assertEqual([x["root"] for x in steps], [False, True, False])
+        self.assertIn("7360", info["app_notes"]["en"])
+        self.assertIn("7360", info["app_notes"]["ka"])
+        for pm, cpu in (("apt-get", "aarch64"), ("dnf", "x86_64"), ("pacman", "x86_64")):
+            self.assertEqual(self.ex.github_steps("tetheron", rel, pm, cpu)[0], [], (pm, cpu))
+        self.assertIn("apt-get purge -y tether", self.ex.github_remove_steps("tether", "apt-get")[0]["sh"])
+
     def test_release_lookup_reads_digests(self):
         data = {"tag_name": "v1.2", "assets": [{"name": "a.deb", "browser_download_url": "https://h/a.deb", "size": 3,
                                                   "digest": "sha256:" + "cd" * 32}, {"name": "b", "browser_download_url": "u"}]}

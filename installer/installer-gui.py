@@ -1647,8 +1647,11 @@ class App(tk.Tk):
         if not steps:
             messagebox.showinfo(t("title"), t("gh_manual", name=app["name"], url=info["manual"]))
             return None
-        if not messagebox.askyesno(t("title"), t("gh_ask", name=app["name"], version=info["version"], file=info["file"],
-                                                  mb=info["mb"], source=info["source"], sha=info["sha256"])):
+        ask = t("gh_ask", name=app["name"], version=info["version"], file=info["file"], mb=info["mb"], source=info["source"],
+                sha=info["sha256"])
+        if info["app_notes"]:                      # what is particular to this program, from programs.json
+            ask += "\n\n" + (info["app_notes"].get(LANG) or info["app_notes"]["en"])
+        if not messagebox.askyesno(t("title"), ask):
             return None
         return self.steps_to_jobs(steps)
 
