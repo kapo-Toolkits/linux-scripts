@@ -4,7 +4,6 @@
 საჭიროა: python3 + tkinter (Debian/Ubuntu: python3-tk, Fedora: python3-tkinter,
 Arch: tk) და udisks2 (udisksctl) — თითქმის ყველა დესკტოპ-დისტროზე უკვე არის.
 """
-import json
 import os
 import sys
 import threading
@@ -15,25 +14,12 @@ for _p in reversed((os.path.join(_here, "..", "common"), os.path.join(_here, "..
     if os.path.isdir(_p):
         sys.path.insert(0, _p)
 from lscommon import ensure_tkinter, load_lang, run, save_lang, warn_missing  # noqa: E402
+from lsdisks import find_blockers, list_usb_disks, mountpoints  # noqa: E402,F401
 
 ensure_tkinter()
 
 import tkinter as tk  # noqa: E402
 from tkinter import ttk, messagebox  # noqa: E402
-
-
-
-
-def mountpoints(node):
-    mps = node.get("mountpoints") or [node.get("mountpoint")]
-    return [m for m in mps if m]
-
-
-def walk(node):
-    yield node
-    for ch in node.get("children") or []:
-        yield from walk(ch)
-
 
 LANG = load_lang()
 
@@ -52,6 +38,7 @@ STR = {
         "busy_none": "\n\nNo process visible (other users' processes need administrator rights).",
         "busy_more": "(+{n} more)",
         "ok": "The drive was safely ejected. You can unplug it now.",
+        "system_disk": "The running system is on this drive. It cannot be ejected.",
     },
     "ka": {
         "title": "USB უსაფრთხო გამორთვა",
@@ -67,79 +54,13 @@ STR = {
         "busy_none": "\n\nპროცესი არ ჩანს (სხვა მომხმარებლის პროცესებისთვის ადმინისტრატორის უფლება სჭირდება).",
         "busy_more": "(+{n} სხვა)",
         "ok": "დისკი უსაფრთხოდ გამოირთო. კაბელის გამოძვრა შეიძლება.",
+        "system_disk": "ამ დისკზე გაშვებული სისტემაა. მისი გამორთვა არ შეიძლება.",
     },
 }
 
 
 def t(key, **kw):
     return STR[LANG][key].format(**kw)
-
-
-def list_usb_disks():
-    """Removable/USB disks: [{path, label, size, parts:[(path, mounts)]}]"""
-    cols = "NAME,SIZE,MODEL,TRAN,HOTPLUG,TYPE,LABEL,MOUNTPOINTS"
-    rc, out = run(["lsblk", "-J", "-o", cols])
-    if rc != 0:  # old lsblk has no MOUNTPOINTS
-        rc, out = run(["lsblk", "-J", "-o", cols.replace("MOUNTPOINTS", "MOUNTPOINT")])
-    if rc != 0:
-        raise RuntimeError(out)
-    disks = []
-    for d in json.loads(out)["blockdevices"]:
-        if d.get("type") != "disk":
-            continue
-        hotplug = str(d.get("hotplug")).lower() in ("1", "true")
-        if d.get("tran") != "usb" and not hotplug:
-            continue
-        parts = [("/dev/" + n["name"], mountpoints(n)) for n in walk(d)
-                 if n is not d or mountpoints(n)]
-        label = " ".join((d.get("model") or "").split())  # empty -> translated at display time
-        disks.append({"path": "/dev/" + d["name"], "label": label,
-                      "size": d.get("size", ""), "parts": parts})
-    return disks
-
-
-def find_blockers(mps):
-    """Processes with their cwd, an open file or their executable inside the given mount points.
-    Reads /proc, so no extra tools are needed; without root only your own processes are visible.
-    -> [(pid, name, user, what, path)]"""
-    import pwd
-    pre = [m.rstrip("/") for m in mps if m]
-
-    def inside(p):
-        return any(p == m or p.startswith(m + "/") for m in pre)
-    out = []
-    for pid in (d for d in os.listdir("/proc") if d.isdigit()):
-        base = f"/proc/{pid}"
-        hit = None
-        for what, link in (("cwd", base + "/cwd"), ("exe", base + "/exe")):
-            try:
-                tgt = os.readlink(link)
-            except OSError:
-                continue
-            if inside(tgt):
-                hit = (what, tgt)
-                break
-        if not hit:
-            try:
-                for fd in os.listdir(base + "/fd"):
-                    try:
-                        tgt = os.readlink(f"{base}/fd/{fd}")
-                    except OSError:
-                        continue
-                    if inside(tgt):
-                        hit = ("open", tgt)
-                        break
-            except OSError:
-                pass
-        if hit:
-            try:
-                with open(base + "/comm") as fh:
-                    name = fh.read().strip()
-                user = pwd.getpwuid(os.stat(base).st_uid).pw_name
-            except (OSError, KeyError):
-                name, user = "?", "?"
-            out.append((int(pid), name, user, hit[0], hit[1]))
-    return sorted(out)
 
 
 def describe_blockers(mps, limit=8):
@@ -154,6 +75,8 @@ def describe_blockers(mps, limit=8):
 
 def eject(disk):
     """unmount all -> sync -> power-off. Returns (ok, message) in the current language."""
+    if disk.get("system"):
+        return False, t("system_disk")
     for part, mps in disk["parts"]:
         if not mps:
             continue

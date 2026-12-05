@@ -1,4 +1,4 @@
-"""The toolkit's other tools. They are still their own (Tk) programs; V2 finds and starts them."""
+"""The toolkit's tools that are not ported yet. They are still their own (Tk) programs; V2 finds and starts them."""
 from __future__ import annotations
 
 import shutil
@@ -18,10 +18,8 @@ class Tool:
 
 
 TOOLS = (
-    Tool("usb-eject", "usb-eject-gui", "usb-eject/usb-eject-gui.py"),
     Tool("wifi-hotspot", "hotspot-gui", "wifi-hotspot/hotspot-gui.py"),
     Tool("printer-setup", "printer-setup", "printer-setup/printer-setup-gui.py"),
-    Tool("autostart", "autostart-manager", "autostart/autostart-gui.py"),
     Tool("devops-toolbox", "devops-toolbox", "devops-toolbox/devops-toolbox-gui.py"),
     Tool("qgis-installer", "qgis-installer", "qgis-installer/qgis-installer-gui.py"),
     Tool("shortcuts", "toolkit-shortcuts", "shortcuts/shortcuts-gui.py"),

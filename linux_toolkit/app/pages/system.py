@@ -5,6 +5,8 @@ from PySide6.QtWidgets import QFormLayout, QTabWidget, QVBoxLayout, QWidget
 from ...integrations import printhub, system_tools
 from ..texts import t
 from ..widgets import Card, Page, badge, button, clear, label
+from .autostart_tab import AutostartTab
+from .usb_tab import UsbTab
 
 _STATE = {"idle": "ok", "printing": "warn", "disabled": "bad", "unknown": "off"}
 
@@ -51,6 +53,11 @@ class SystemPage(Page):
         box.addStretch(1)
         self.tabs.addTab(widget, t("system.printing"))
 
+        self.autostart = AutostartTab(window)
+        self.tabs.addTab(self.autostart, t("system.autostart"))
+        self.usb = UsbTab(window)
+        self.tabs.addTab(self.usb, t("system.usb"))
+
         widget, box = _tab()
         box.addWidget(label(t("tool.note"), "muted"))
         for tool in system_tools.TOOLS:
@@ -63,10 +70,22 @@ class SystemPage(Page):
         box.addStretch(1)
         self.tabs.addTab(widget, t("system.tools"))
         self.stale = True
+        self.tabs.currentChanged.connect(lambda *_: self._tab_shown())
+
+    def _tab_shown(self):
+        current = self.tabs.currentWidget()
+        if current in (self.autostart, self.usb):
+            current.shown()
 
     def shown(self):
         if self.stale:
             self.reload()
+        self._tab_shown()
+
+    def system_changed(self):
+        self.usb.stale = True
+        if self.window_.current is self and self.tabs.currentWidget() is self.usb:
+            self.usb.reload()
 
     def reload(self):
         self.stale = False

@@ -164,3 +164,67 @@ def test_errors_are_shown_not_swallowed(window):
 def test_translations_are_complete():
     done = subprocess.run([sys.executable, str(ROOT / "scripts" / "translations.py"), "--check"], capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_usb_tab_ejects_only_after_a_yes_and_never_the_system_disk(window, monkeypatch):
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import usb
+    disks = [usb.Disk("/dev/sdb", "Stick", "15G", False, (("/dev/sdb1", ("/media/s",)),)),
+             usb.Disk("/dev/sda", "", "500G", True, (("/dev/sda1", ("/",)),))]
+    monkeypatch.setattr(usb, "disks", lambda: disks)
+    monkeypatch.setattr(usb, "eject_plan",
+                        lambda path: Plan("eject", path, "udisks", [Step(("udisksctl", "power-off", "-b", path))]))
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.usb)
+    assert settle(window)
+    buttons = [b for b in page.usb.findChildren(QPushButton) if b.text() == t("usb.eject")]
+    assert [b.isEnabled() for b in buttons] == [True, False]
+    asked = []
+    window.confirm = lambda plan, name: asked.append(plan) or False
+    buttons[0].click()
+    assert settle(window)
+    assert len(asked) == 1 and not window.ran
+    window.confirm = lambda plan, name: True
+    buttons[0].click()
+    assert settle(window)
+    window.ctx.tasks.shutdown(5)
+    assert [p.operation for p in window.ran] == ["eject"] and not window.errors
+
+
+def test_autostart_tab_changes_only_after_the_right_questions(window, tmp_path, monkeypatch):
+    system = tmp_path / "etc" / "autostart"
+    system.mkdir(parents=True)
+    (system / "polkit-agent.desktop").write_text("[Desktop Entry]\nName=PolicyKit\nExec=/usr/lib/polkit-agent\n")
+    monkeypatch.setenv("XDG_CONFIG_DIRS", str(tmp_path / "etc"))
+    mine = tmp_path / "xdg_config_home" / "autostart" / "polkit-agent.desktop"
+    page = show(window, "system")
+    tab = page.autostart
+    page.tabs.setCurrentWidget(tab)
+    assert settle(window)
+    assert tab.table.rowCount() == 1 and not tab.toggle.isEnabled()
+    tab.table.selectRow(0)
+    assert tab.toggle.text() == t("autostart.turn_off") and not tab.remove.isEnabled()
+    questions = []
+    window.ask = lambda title, text: questions.append(text) and False
+    tab.toggle.click()                                   # part of the desktop: asks, and "no" changes nothing
+    assert len(questions) == 1 and not mine.exists()
+    window.ask = lambda title, text: True
+    tab.toggle.click()
+    assert settle(window)
+    assert mine.exists() and tab.selected()["scope"] == "changed"
+    assert tab.toggle.text() == t("autostart.turn_on") and tab.remove.text() == t("autostart.reset")
+    tab.remove.click()
+    assert settle(window)
+    assert not mine.exists() and not window.errors
+
+
+def test_adding_a_program_from_the_dialog(app):
+    from linux_toolkit.app.pages.autostart_tab import ApplicationDialog, CommandDialog
+    dialog = ApplicationDialog([("Alpha", "/a.desktop"), ("Beta", "/b.desktop")])
+    assert dialog.chosen() is None and not dialog.add.isEnabled()
+    dialog.list.setCurrentRow(1)
+    assert dialog.chosen() == ("Beta", "/b.desktop")
+    dialog.search.setText("alp")                         # a hidden line cannot be added
+    assert dialog.chosen() is None and not dialog.add.isEnabled()
+    command = CommandDialog()
+    assert command.delay.maximum() == 600

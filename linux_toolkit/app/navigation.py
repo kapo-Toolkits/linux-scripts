@@ -24,7 +24,7 @@ class Sidebar(QWidget):
     def __init__(self, window):
         super().__init__()
         self.setObjectName("sidebar")
-        self.setFixedWidth(235)
+        self.setFixedWidth(265)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         box = QVBoxLayout(self)
         box.setContentsMargins(4, 14, 4, 10)

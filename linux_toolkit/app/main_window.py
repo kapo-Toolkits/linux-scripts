@@ -113,6 +113,12 @@ class MainWindow(QMainWindow):
     def show_error(self, error):
         message(self, QMessageBox.Icon.Warning, t("error.title"), error_text(error))
 
+    def inform(self, title: str, text: str):
+        message(self, QMessageBox.Icon.Information, title, text)
+
+    def ask(self, title: str, text: str) -> bool:
+        return ask(self, title, text)
+
     def act(self, function, name: str):
         """A quick action (start a program): say that it happens, or why it cannot."""
         try:

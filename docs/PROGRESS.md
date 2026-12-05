@@ -2,6 +2,17 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-05 (later): first two v1 tools ported
+
+**Done:** System page tabs *Autostart* and *USB drives* (`integrations/autostart.py`, `integrations/usb.py`); the disk
+logic moved to `common/lsdisks.py`, shared with the v1 window; both refuse to eject the drive the system runs from.
+PR #70 CI was green on e0aecb6 before this.
+
+**Tests run locally:** see the commit / PR checks. Fake `lsblk` answers and a temporary autostart folder only: no real
+drive was ejected and the real autostart folder was not touched.
+
+**Next:** release checklist on a real desktop; port `shortcuts`, then `wifi-hotspot` and `printer-setup`.
+
 ## 2026-12-05: phases 1-6 (first working version), part of 7
 
 **Done:** audit and documents; tag `v1.0.0`; `linux_toolkit` package (core, 8 providers, catalog of 92 entries,
@@ -20,5 +31,4 @@ removal on Debian 13, Ubuntu 24.04, Fedora, Arch, openSUSE Tumbleweed, Alpine co
 removed; no AUR route; no end-user installer for V2; privileged flow not tried on a real desktop; repository package search
 and AppImage are in the providers but have no page.
 
-**Next:** get CI green; try the release checklist items on a
-real desktop; port `autostart` and `usb-eject` first (smallest).
+**Next (then):** CI green, then the port above.

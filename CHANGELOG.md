@@ -4,6 +4,8 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** (Linux Toolkit 2.0) *Autostart* and *USB drives* tabs on the System page. USB eject goes through the usual confirmation and task list and shows who is using a drive.
+- **Fixed** usb-eject window: the drive the running system is on (a system started from USB) is no longer offered for ejecting; encrypted and LVM volumes are unmounted by their `/dev/mapper` name.
 - **Added** (development version) **Linux Toolkit 2.0**, a PySide6 software and system center in `linux_toolkit/`: providers for apt, dnf, pacman, zypper, apk, Flatpak, Snap and AppImage; a schema-checked catalog of the installer and GIS programs; confirmed, logged background tasks; QGIS page, printers and PrintHub; Dark / Light / System themes; English / Georgian. Run with `sh scripts/setup-v2.sh` and `scripts/linux-toolkit`. The v1 tools are unchanged and stay (tag `v1.0.0`).
 - **Removed** the OpenGeos card browser from the installer window and its catalogue file; the other GIS programs stay.
 - **Added** PrintHub *Print properties* window: the printer driver's own settings as the driver groups them (paper type, quality, borderless, reduce / enlarge, poster, watermark, colour adjustment …, remembered per printer), custom paper size, own margins, order of pages on a sheet, odd / even / reverse, job hold / time, priority, billing, banner pages, and *Save as PDF*. Jobs with driver or job settings are rendered to a PDF and handed to `lp` after a confirmation. Options checked against a real cupsd (held job); nothing was printed on paper.

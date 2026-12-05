@@ -12,7 +12,8 @@ v1 stays recoverable: tag **`v1.0.0`**.
 | QGIS: detect, install, launch, remove | done; nightlies, plugin dependencies, offline copy, doctor stay in the QGIS Installer |
 | PrintHub | started from V2; not rewritten |
 | OpenGeos removed | done |
-| Port usb-eject, hotspot, printer-setup, autostart, DevOps Toolbox, shortcuts, updater | **not done** |
+| usb-eject and autostart in V2 (System page) | done; not yet tried on a real desktop with a real drive |
+| Port hotspot, printer-setup, DevOps Toolbox, shortcuts, updater | **not done** |
 | Remove the v1 windows | **not done**: waits for the ports above |
 | `install.sh` / `get.sh` installing V2 | **not done**: use `scripts/setup-v2.sh` |
 
@@ -28,3 +29,7 @@ Your data stays where it was. V2 adds `~/.config/linux-toolkit/settings.json` an
 * Removing a package uses `apt-get remove` (v1 used `purge` for the "other programs" packages; recipes keep their own).
 * `apt-get install` runs with `--no-remove`.
 * AUR packages are not offered by V2 yet.
+* USB eject: V2 does not fall back to `pkexec umount` when udisks refuses; it shows the failure and, on request, who
+  is using the drive. The drive the system runs from is never offered (the v1 window now refuses it too).
+* Autostart: a new command typed in V2 may not contain an inline script (`sh -c '…'`, `python3 -c …`); the v1 window
+  still accepts it. Existing entries are shown and managed the same way.

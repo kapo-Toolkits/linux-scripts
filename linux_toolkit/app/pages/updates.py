@@ -23,7 +23,9 @@ def fill(widget: QTableWidget, rows: list) -> None:
     widget.setRowCount(len(rows))
     for r, row in enumerate(rows):
         for c, value in enumerate(row):
-            widget.setItem(r, c, QTableWidgetItem(str(value)))
+            item = QTableWidgetItem(str(value))
+            item.setToolTip(str(value))               # long commands and paths do not fit
+            widget.setItem(r, c, item)
 
 
 class UpdatesPage(Page):

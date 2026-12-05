@@ -45,8 +45,8 @@ QPushButton#primary { background: $accent; color: $accent_text; border-color: $a
 QPushButton#primary:hover { background: $accent_hover; }
 QPushButton#primary:focus { border: 2px solid $text; }
 QPushButton#primary:disabled { background: $border; color: $disabled; border-color: $border; }
-QLineEdit, QComboBox, QPlainTextEdit, QTableWidget { background: $field; border: 1px solid $border; border-radius: 7px; padding: 4px 8px; selection-background-color: $selected; selection-color: $text; }
-QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus, QTableWidget:focus { border: 2px solid $accent; padding: 3px 7px; }
+QLineEdit, QComboBox, QPlainTextEdit, QTableWidget, QDialog QListWidget, QSpinBox { background: $field; border: 1px solid $border; border-radius: 7px; padding: 4px 8px; selection-background-color: $selected; selection-color: $text; }
+QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus, QTableWidget:focus, QDialog QListWidget:focus, QSpinBox:focus { border: 2px solid $accent; padding: 3px 7px; }
 QComboBox QAbstractItemView { background: $surface; selection-background-color: $selected; selection-color: $text; }
 QPlainTextEdit { font-family: monospace; font-size: 9pt; }
 QTableWidget { gridline-color: $border; padding: 0; }

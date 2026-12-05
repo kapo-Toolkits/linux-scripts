@@ -400,20 +400,12 @@
         <translation>PrintHub არ არის დაყენებული. გაუშვით: ./install.sh printhub</translation>
     </message>
     <message>
-        <source>USB eject: safely power off USB drives</source>
-        <translation>USB დისკის უსაფრთხო გამორთვა</translation>
-    </message>
-    <message>
         <source>Wi-Fi hotspot</source>
         <translation>Wi-Fi hotspot</translation>
     </message>
     <message>
         <source>Printer setup and phone printing</source>
         <translation>პრინტერის გამართვა და ბეჭდვა ტელეფონიდან</translation>
-    </message>
-    <message>
-        <source>Programs that start at login</source>
-        <translation>პროგრამების ავტოგაშვება</translation>
     </message>
     <message>
         <source>DevOps Toolbox</source>
@@ -762,6 +754,218 @@
     <message>
         <source>That way of installing QGIS is not available here.</source>
         <translation>QGIS-ის დაყენების ეს გზა აქ ხელმისაწვდომი არ არის.</translation>
+    </message>
+    <message>
+        <source>Autostart</source>
+        <translation>ავტოგაშვება</translation>
+    </message>
+    <message>
+        <source>USB drives</source>
+        <translation>USB დისკები</translation>
+    </message>
+    <message>
+        <source>Ejecting unmounts the drive, writes out what is still waiting and powers it off.</source>
+        <translation>გამორთვა დისკს გამოამაუნთებს, დაელოდება მონაცემების ჩაწერას და დისკს კვებას გაუთიშავს.</translation>
+    </message>
+    <message>
+        <source>No USB drive found.</source>
+        <translation>USB დისკი ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>USB drive</source>
+        <translation>USB დისკი</translation>
+    </message>
+    <message>
+        <source>not mounted</source>
+        <translation>არ არის მიმაუნთებული</translation>
+    </message>
+    <message>
+        <source>The running system is on this drive. It cannot be ejected.</source>
+        <translation>ამ დისკზე გაშვებული სისტემაა. მისი გამორთვა არ შეიძლება.</translation>
+    </message>
+    <message>
+        <source>Safely eject</source>
+        <translation>უსაფრთხო გამორთვა</translation>
+    </message>
+    <message>
+        <source>What is using it?</source>
+        <translation>რა იყენებს?</translation>
+    </message>
+    <message>
+        <source>{name} (process {pid}, {user}): {path}</source>
+        <translation>{name} (პროცესი {pid}, {user}): {path}</translation>
+    </message>
+    <message>
+        <source>…and {count} more.</source>
+        <translation>…და კიდევ {count}.</translation>
+    </message>
+    <message>
+        <source>No program of yours is using it. Other users’ programs are only visible to an administrator.</source>
+        <translation>თქვენი არცერთი პროგრამა არ იყენებს. სხვა მომხმარებლების პროგრამებს მხოლოდ ადმინისტრატორი ხედავს.</translation>
+    </message>
+    <message>
+        <source>Changes apply from your next login. System entries are never edited: your own copy in ~/.config/autostart turns them on or off.</source>
+        <translation>ცვლილებები მოქმედებს შემდეგი შესვლიდან. სისტემის ჩანაწერები არასოდეს იცვლება: მათ ჩართავს ან გამორთავს თქვენი ასლი ~/.config/autostart-ში.</translation>
+    </message>
+    <message>
+        <source>Add program…</source>
+        <translation>პროგრამის დამატება…</translation>
+    </message>
+    <message>
+        <source>Add command…</source>
+        <translation>ბრძანების დამატება…</translation>
+    </message>
+    <message>
+        <source>Show entries of other desktops</source>
+        <translation>სხვა დესკტოპების ჩანაწერების ჩვენება</translation>
+    </message>
+    <message>
+        <source>Starts</source>
+        <translation>ეშვება</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>პროგრამა</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>სად</translation>
+    </message>
+    <message>
+        <source>Running now</source>
+        <translation>ახლა მუშაობს</translation>
+    </message>
+    <message>
+        <source>Command</source>
+        <translation>ბრძანება</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>კი</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>გამორთულია</translation>
+    </message>
+    <message>
+        <source>not for this desktop</source>
+        <translation>ამ დესკტოპისთვის არ არის</translation>
+    </message>
+    <message>
+        <source>program not installed</source>
+        <translation>პროგრამა არ არის დაყენებული</translation>
+    </message>
+    <message>
+        <source>yours</source>
+        <translation>თქვენი</translation>
+    </message>
+    <message>
+        <source>system</source>
+        <translation>სისტემის</translation>
+    </message>
+    <message>
+        <source>system (changed by you)</source>
+        <translation>სისტემის (თქვენ შეცვალეთ)</translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation>ჩართვა</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>გამორთვა</translation>
+    </message>
+    <message>
+        <source>Start now</source>
+        <translation>ახლავე გაშვება</translation>
+    </message>
+    <message>
+        <source>Stop now</source>
+        <translation>ახლავე გათიშვა</translation>
+    </message>
+    <message>
+        <source>Remove from autostart</source>
+        <translation>ავტოგაშვებიდან წაშლა</translation>
+    </message>
+    <message>
+        <source>Reset to system</source>
+        <translation>სისტემისაზე დაბრუნება</translation>
+    </message>
+    <message>
+        <source>“{name}” is part of the desktop itself (passwords, sign-in, sound, power or settings). Turning it off can break things after your next login. Turn it off anyway?</source>
+        <translation>„{name}“ თავად დესკტოპის ნაწილია (პაროლები, შესვლა, ხმა, კვება ან პარამეტრები). მისმა გამორთვამ შემდეგი შესვლის შემდეგ შეიძლება რაღაც გააფუჭოს. მაინც გამოვრთო?</translation>
+    </message>
+    <message>
+        <source>Remove “{name}” from autostart? The program itself stays installed.</source>
+        <translation>წავშალო „{name}“ ავტოგაშვებიდან? თავად პროგრამა დაყენებული რჩება.</translation>
+    </message>
+    <message>
+        <source>Undo your change to “{name}”? It goes back to the system’s setting.</source>
+        <translation>გავაუქმო თქვენი ცვლილება „{name}“-ზე? დაუბრუნდება სისტემის პარამეტრს.</translation>
+    </message>
+    <message>
+        <source>Start this now, as you?
+
+{command}</source>
+        <translation>გავუშვა ახლავე, თქვენი სახელით?
+
+{command}</translation>
+    </message>
+    <message>
+        <source>Stop {count} running processes of “{name}” now? Unsaved work in them is lost.</source>
+        <translation>გავთიშო „{name}“-ის {count} გაშვებული პროცესი ახლავე? შეუნახავი სამუშაო დაიკარგება.</translation>
+    </message>
+    <message>
+        <source>“{name}” is not running.</source>
+        <translation>„{name}“ არ მუშაობს.</translation>
+    </message>
+    <message>
+        <source>“{name}” will start at your next login.</source>
+        <translation>„{name}“ შემდეგ შესვლაზე გაეშვება.</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>დამატება</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>სახელი</translation>
+    </message>
+    <message>
+        <source>Delay (seconds)</source>
+        <translation>დაყოვნება (წამი)</translation>
+    </message>
+    <message>
+        <source>A program and its options. It runs without a shell: pipes and ; do not work, and inline scripts are not accepted.</source>
+        <translation>პროგრამა და მისი პარამეტრები. ეშვება shell-ის გარეშე: | და ; არ მუშაობს, ჩაშენებული სკრიპტი არ მიიღება.</translation>
+    </message>
+    <message>
+        <source>Could not read the drives: {reason}</source>
+        <translation>დისკების წაკითხვა ვერ მოხერხდა: {reason}</translation>
+    </message>
+    <message>
+        <source>{name} is no longer plugged in.</source>
+        <translation>{name} აღარ არის შეერთებული.</translation>
+    </message>
+    <message>
+        <source>The running system is on {name}. It cannot be ejected.</source>
+        <translation>{name} დისკზე გაშვებული სისტემაა. მისი გამორთვა არ შეიძლება.</translation>
+    </message>
+    <message>
+        <source>The autostart entry could not be changed: {reason}</source>
+        <translation>ავტოგაშვების ჩანაწერი ვერ შეიცვალა: {reason}</translation>
+    </message>
+    <message>
+        <source>“{name}” is a system entry: it cannot be removed, but you can turn it off.</source>
+        <translation>„{name}“ სისტემის ჩანაწერია: ვერ წაიშლება, მაგრამ შეგიძლიათ გამორთოთ.</translation>
+    </message>
+    <message>
+        <source>Write a name and a command, one line each.</source>
+        <translation>დაწერეთ სახელი და ბრძანება, თითო ხაზზე.</translation>
+    </message>
+    <message>
+        <source>A script written inside the command (such as sh -c) is not accepted here. Save it as a file and start that.</source>
+        <translation>ბრძანებაში ჩაწერილი სკრიპტი (მაგალითად sh -c) აქ არ მიიღება. შეინახეთ ფაილად და ის გაუშვით.</translation>
     </message>
     <message>
         <source>Error: {code}</source>

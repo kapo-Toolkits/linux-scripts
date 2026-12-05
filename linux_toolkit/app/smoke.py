@@ -25,8 +25,12 @@ def visit_all(window) -> int:
         window.set_theme(choice)
         for key in list(window.pages):
             window.open_page(key)
-            if not settle(window):
-                errors.append(f"{key}: still loading")
+            tabs = getattr(window.current, "tabs", None)
+            for index in range(tabs.count() if tabs else 1):
+                if tabs:
+                    tabs.setCurrentIndex(index)
+                if not settle(window):
+                    errors.append(f"{key}: still loading")
     for error in errors:
         print("smoke:", error)
     window.background.shutdown()
