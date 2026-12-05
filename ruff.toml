@@ -1,6 +1,6 @@
 # Lint for the whole repository (CI: lint-and-unit). Kept small on purpose: real errors and the dangerous calls only.
 target-version = "py38"
-extend-exclude = ["printhub/packaging"]
+extend-exclude = ["printhub/packaging", ".venv", "build"]
 
 [lint]
 select = [
