@@ -94,6 +94,21 @@ def lock_hint(output):
     return ""
 
 
+def upgrade_hint(manager, output, packages):
+    """Arch / Manjaro: package lists newer than the system. Installing one package then cannot work; the whole-system
+    upgrade is the user's decision, so it is only explained. Without captured output (a terminal) pacman's own
+    message is already on screen and the hint is phrased as a condition."""
+    if manager != "pacman":
+        return ""
+    low = (output or "").lower()
+    signs = ("conflicting files", "could not satisfy dependencies", "breaks dependency", "failed retrieving file")
+    if low and not any(s in low for s in signs):
+        return ""
+    return ("If pacman reports conflicting files or dependencies, this system has to be updated first. "
+            "Run, then start this again:  sudo pacman -Syu --needed " + packages + "\n"
+            "თუ pacman ფაილების ან დამოკიდებულებების კონფლიქტს წერს, ჯერ სისტემა უნდა განახლდეს (ბრძანება ზემოთ).")
+
+
 def ensure_tkinter():
     """If tkinter is missing, ask (in a window when started from a menu / icon), install it with the system package
     manager and restart the program. A failure is shown in a window too, not only on the invisible stderr."""
@@ -142,7 +157,8 @@ def ensure_tkinter():
         out += (r.stdout or "") + (r.stderr or "")
         ok = r.returncode == 0
     if not ok:
-        msg = f"Could not install {pkg}." + ("\n" + lock_hint(out) if lock_hint(out) else "")
+        hint = lock_hint(out) or upgrade_hint(mgr, out, pkg)
+        msg = f"Could not install {pkg}." + ("\n" + hint if hint else "")
         if gui:
             _zenity("error", msg + "\n\n" + out[-600:])
         sys.exit(msg)
