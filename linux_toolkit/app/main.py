@@ -19,7 +19,7 @@ def parse(argv):
 def main(argv=None) -> int:
     argv = sys.argv if argv is None else argv
     args = parse(argv[1:])
-    from PySide6.QtGui import QIcon
+    from PySide6.QtGui import QGuiApplication, QIcon
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     from ..core import logs
@@ -30,10 +30,12 @@ def main(argv=None) -> int:
     from .main_window import MainWindow
     from .texts import error_text, t
 
+    # Named before the application exists: Qt tells the desktop portal who it is while starting, and a second name
+    # afterwards is refused with a warning. The name is the menu entry's, so the panel shows its icon.
+    QGuiApplication.setApplicationName("linux-toolkit")
+    QGuiApplication.setDesktopFileName("linux-toolkit")
     app = QApplication.instance() or QApplication(argv[:1])
-    app.setApplicationName("linux-toolkit")
     app.setApplicationVersion(__version__)
-    app.setDesktopFileName("linux-toolkit")                      # the dock then shows the menu entry's icon
     app.setWindowIcon(QIcon(str(PACKAGE_ROOT / "resources" / "icons" / "linux-toolkit.svg")))
     language = Language(app)
     try:
