@@ -84,6 +84,7 @@ jobs:
   printhub:
     # PrintHub (Qt) offscreen tests, and install.sh printhub into a temp prefix (private venv with PySide6)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Qt runtime libraries
@@ -99,7 +100,9 @@ jobs:
         working-directory: printhub
         run: |
           for t in tests/smoke.py tests/test_pages.py tests/test_nup.py tests/test_scale.py tests/test_batch.py tests/test_settings.py tests/test_i18n.py tests/test_photo.py tests/test_photo_ui.py tests/test_driveropts.py; do
-            QT_QPA_PLATFORM=offscreen "$PY" "$t" && echo "PASS $t"
+            # a test that opens a dialog would wait for ever: stop it and say which one
+            QT_QPA_PLATFORM=offscreen timeout 180 "$PY" -u "$t"
+            echo "PASS $t"
           done
       - name: uninstall leaves nothing
         run: |

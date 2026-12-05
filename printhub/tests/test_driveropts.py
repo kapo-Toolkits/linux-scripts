@@ -112,6 +112,7 @@ def main() -> int:
     img.save(photo, "PNG")
 
     driveropts.load = lambda name: (opts, papers)            # a printer with a driver, whatever this machine has
+    driveropts.available = lambda: True                      # ... and lp: without it the window would open Qt's dialog and wait
     sent = []
 
     def send(cmd):
