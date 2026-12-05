@@ -24,7 +24,7 @@ Audited commit: `aa37e2c` (tagged `v1.0.0`), 2026-12-05.
    keeps every v1 id present in v2.
 4. PySide6 is not packaged by every supported distribution; V2 uses a private virtual environment (~250 MB).
 5. CI depends on third-party services (GitHub API rate limits, qgis.org, mirrors) and has failed for that reason.
-6. Unmerged work: pull request #68 (PrintHub print properties) is independent of V2 and should be merged first.
+6. Pull request #68 (PrintHub print properties) was open during the audit; it has since been merged into `main` and this branch.
 
 ## OpenGeos
 

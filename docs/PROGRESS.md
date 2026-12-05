@@ -14,11 +14,11 @@ Python 3.10 image); `ruff`; `mypy` (core, providers, integrations); translation 
 removal on Debian 13, Ubuntu 24.04, Fedora, Arch, openSUSE Tumbleweed, Alpine containers; v1 `test_units.py` (263),
 `test_qgis_installer.py` (239), `test_devops_toolbox.py` (39), `test_installer_window.py` (15, in a container).
 
-**CI:** see the pull request; not claimed here.
+**CI:** pull request #70. Later the same day `main` with PR #68 (PrintHub print properties) was merged into this branch.
 
 **Known problems / not done:** see `MIGRATION_V2.md` and `RELEASE.md`. In short: v1 tools not ported and v1 windows not
 removed; no AUR route; no end-user installer for V2; privileged flow not tried on a real desktop; repository package search
 and AppImage are in the providers but have no page.
 
-**Next:** get CI green; merge PR #68 (PrintHub) and merge `main` into this branch; try the release checklist items on a
+**Next:** get CI green; try the release checklist items on a
 real desktop; port `autostart` and `usb-eject` first (smallest).
