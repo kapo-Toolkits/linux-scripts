@@ -127,3 +127,18 @@ def test_a_github_program_brings_its_notes_to_the_confirmation(make_system, monk
     assert recipes.update("tetheron").operation == "update"
     assert "apt-get purge -y tether" in recipes.uninstall("tetheron").preview()
     assert not Recipes(make_system("fedora")).available("tetheron")
+
+
+def test_bruno_comes_from_the_projects_release_with_the_right_package_for_the_system(make_system, monkeypatch):
+    from linux_toolkit.integrations.recipes import extras
+    x = extras()
+    names = ("bruno_9.9_amd64_linux.deb", "bruno_9.9_arm64_linux.deb", "bruno_9.9_x86_64_linux.rpm", "bruno_9.9_aarch64_linux.rpm")
+    release = {"version": "9.9", "assets": {n: {"url": "https://github.com/usebruno/bruno/releases/download/v9.9/" + n,
+                                                "sha256": "0" * 64, "size": 5 * 1048576} for n in names}}
+    monkeypatch.setattr(x, "github_release", lambda app: release)          # no network
+    for distro, expected in (("mint", ("apt-get install -y", "bruno_9.9_amd64_linux.deb")),
+                             ("fedora", ("dnf install -y", "bruno_9.9_x86_64_linux.rpm"))):
+        plan = Recipes(make_system(distro)).install("bruno")
+        assert all(word in plan.preview() for word in expected) and plan.details["sha256"] == "0" * 64
+    assert "apt-get purge -y bruno" in Recipes(make_system("mint")).uninstall("bruno").preview()
+    assert not Recipes(make_system("arch")).available("bruno")             # no checked package there: Flathub only

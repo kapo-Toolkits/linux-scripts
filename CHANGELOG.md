@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** [Bruno](https://www.usebruno.com/) and [Postman](https://www.postman.com/) (*Development*, Linux Toolkit 2.0). Bruno: the `.deb` / `.rpm` from the project's GitHub release, SHA-256 checked, or Flathub (verified by Bruno); it is also in the v1 installer window. Postman: Flathub or the Snap Store (Postman, Inc. is the verified publisher); Postman publishes no checksum for its own download, so none is fetched by hand.
 - **Removed** (Linux Toolkit 2.0) the GIS programs and libraries other than QGIS from the catalog (GDAL, GRASS, PostGIS, SAGA … and the entries that only linked to a website). Nothing installed on a computer is touched; the v1 installer window still lists them.
 - **Added** (Linux Toolkit 2.0) updating from its own window (*Settings*): shows what is new on the branch it was installed from, and after a confirmation fast-forwards that git folder and installs it again. Only the project's own repository; your changes and commits are never overwritten. An installed copy needs one install with this version before it can do this.
 - **Added** `./install.sh linux-toolkit`: installs Linux Toolkit 2.0 (development version) with a menu entry and icon, using the system's PySide6 or a private environment; also offered, not ticked, in the installer window.

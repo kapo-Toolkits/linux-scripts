@@ -107,3 +107,13 @@ def test_wrong_processor(make_system, full):
     system = make_system("mint", arch="aarch64")
     m = ApplicationManager(system, full, create_providers(system), FakeRecipes(IDS))
     assert m.unavailable_reason(full.get("virtualbox")) == "wrong_architecture"
+
+
+def test_api_clients(make_providers, full):
+    m, _ = manager(make_providers, full, "mint", extra=["flatpak", "snap"])
+    postman = full.get("postman")
+    assert [(s.provider, s.names) for s in m.sources(postman)] == [("flatpak", ("com.getpostman.Postman",)), ("snap", ("postman",))]
+    assert not any(s["type"] == "recipe" for s in postman.sources)        # no checksum is published: nothing is downloaded by hand
+    assert m.plan("install", postman, "snap").steps[0].argv[:3] == ("snap", "install", "postman")
+    m, _ = manager(make_providers, full, "fedora", extra=["flatpak"])
+    assert [s.provider for s in m.sources(full.get("bruno"))] == ["flatpak"]    # the recipe needs the real release lookup

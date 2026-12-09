@@ -1564,6 +1564,99 @@
     "user"
    ],
    "user_data": []
+  },
+  {
+   "icon": "",
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "documentation": "",
+   "dependencies": [],
+   "permissions": [
+    "admin"
+   ],
+   "id": "bruno",
+   "name": {
+    "en": "Bruno",
+    "ka": "Bruno"
+   },
+   "description": {
+    "en": "API client (alternative to Postman; your collections are plain files); .deb / .rpm from the project's GitHub release, SHA-256 checked",
+    "ka": "API კლიენტი (Postman-ის ალტერნატივა; თქვენი კოლექციები უბრალო ფაილებია); .deb / .rpm პროექტის GitHub-იდან, SHA-256 მოწმდება"
+   },
+   "category": "dev",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "bruno"
+    },
+    {
+     "type": "flatpak",
+     "ref": "com.usebruno.Bruno"
+    }
+   ],
+   "launch_command": [
+    "bruno"
+   ],
+   "website": "https://www.usebruno.com/",
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "user_data": [
+    "~/.config/bruno"
+   ]
+  },
+  {
+   "icon": "",
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "documentation": "",
+   "dependencies": [],
+   "permissions": [
+    "admin"
+   ],
+   "id": "postman",
+   "name": {
+    "en": "Postman",
+    "ka": "Postman"
+   },
+   "description": {
+    "en": "API platform (account sign-in needed); from Flathub (not verified by Postman) or from the Snap Store, where Postman, Inc. is the verified publisher. Postman publishes no checksum for its own download, so there is no direct download here",
+    "ka": "API პლატფორმა (საჭიროა ანგარიშით შესვლა); Flathub-იდან (Postman-ის მიერ დადასტურებული არ არის) ან Snap Store-დან, სადაც Postman, Inc. დადასტურებული გამომცემელია. Postman საკუთარ გადმოწერაზე კონტროლურ ჯამს არ აქვეყნებს, ამიტომ პირდაპირი გადმოწერა აქ არ არის"
+   },
+   "category": "dev",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "flatpak",
+     "ref": "com.getpostman.Postman"
+    },
+    {
+     "type": "snap",
+     "name": "postman"
+    }
+   ],
+   "launch_command": [
+    "postman"
+   ],
+   "website": "https://www.postman.com/downloads/",
+   "architecture": [
+    "x86_64"
+   ],
+   "user_data": [
+    "~/.config/Postman"
+   ]
   }
  ]
 }
