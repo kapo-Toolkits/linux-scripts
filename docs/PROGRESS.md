@@ -2,6 +2,12 @@
 
 Branch `feat/linux-toolkit-v2`. Resume from here and the Git history.
 
+## 2026-12-10: Bluetooth back in the toolkit
+
+**Done:** *System ▸ Bluetooth* (`common/lsbluetooth.py`, `integrations/bluetooth.py`, `pages/bluetooth_tab.py`), from
+the repository `kapo-Toolkits/bluetooth-setup`; its fixtures are in `tests/fixtures/`. Not tried with a real adapter
+(the owner's computer had none plugged in). Whether that repository is deleted or archived is the owner's decision.
+
 ## 2026-12-05: only QGIS left of the GIS catalogue
 
 Owner's decision: the V2 catalog keeps the three QGIS entries; the other GIS entries (from `installer/gis.json`) are gone

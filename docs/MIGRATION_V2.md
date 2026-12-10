@@ -15,6 +15,7 @@ v1 stays recoverable: tag **`v1.0.0`**.
 | OpenGeos removed | done |
 | usb-eject, autostart and desktop shortcuts in V2 (System page) | done; USB eject not yet tried with a real drive |
 | Wi-Fi hotspot in V2 (System page) | done; not yet tried with a real adapter |
+| Bluetooth in V2 (System page), from the `bluetooth-setup` repository | done; not yet tried with a real adapter or device |
 | printer-setup in V2 (System ▸ Printing) | done; tried against a real cupsd in a container, not with a real printer or phone |
 | Port DevOps Toolbox | **not done**: stays a separate program for now |
 | Remove the v1 windows | **not done**: waits for the ports above |

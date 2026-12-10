@@ -96,6 +96,7 @@ class MainWindow(QMainWindow):
         self.ctx.settings.set("language", code)
         self.language.apply(code)
         key = self.current.key
+        self.pages["system"].bluetooth.close_session()
         old = self.takeCentralWidget()
         old.hide()
         old.deleteLater()
@@ -200,6 +201,7 @@ class MainWindow(QMainWindow):
         if tasks.busy and not ask(self, t("app.name"), t("close.tasks")):
             event.ignore()
             return
+        self.pages["system"].bluetooth.close_session()
         tasks.shutdown(10)
         self.background.shutdown()
         self.ctx.settings.values["geometry"] = bytes(self.saveGeometry().toBase64()).decode()

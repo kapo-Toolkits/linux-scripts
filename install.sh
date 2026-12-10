@@ -422,10 +422,10 @@ if [ "$DRY" = 0 ]; then
     rm -f "$mf"
   fi
 fi
-# bluetooth-setup moved to its own repository; a copy installed by an earlier version is not touched
+# bluetooth-setup is now part of Linux Toolkit 2.0; a copy installed by an earlier version is not touched
 if [ "$ACTION" = uninstall ] && [ -e "$PREFIX/bin/bluetooth-setup" ]; then
-  echo "note: $PREFIX/bin/bluetooth-setup was installed by an older version and is left in place; the tool now lives at"
-  echo "      https://github.com/kapo-Toolkits/bluetooth-setup  (remove the old copy with: $SUDO rm -f $PREFIX/bin/bluetooth-setup $PREFIX/share/applications/bluetooth-setup.desktop)"
+  echo "note: $PREFIX/bin/bluetooth-setup was installed by an older version and is left in place; Bluetooth is now in"
+  echo "      Linux Toolkit 2.0, System > Bluetooth  (remove the old copy with: $SUDO rm -f $PREFIX/bin/bluetooth-setup $PREFIX/share/applications/bluetooth-setup.desktop)"
 fi
 [ "$DRY" = 1 ] || { command -v update-desktop-database >/dev/null && $SUDO update-desktop-database -q "$PREFIX/share/applications" 2>/dev/null || true; }
 [ "$DRY" = 1 ] && echo "Preview only - nothing was changed." || echo "Done."

@@ -45,7 +45,7 @@ desktop. [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTUR
 | [shortcuts](shortcuts/) | Put the toolkit's launchers on the Desktop (or take them off) | ხელსაწყოების იარლიყები სამუშაო მაგიდაზე | `toolkit-shortcuts` | tkinter |
 | [devops-toolbox](devops-toolbox/) | The commands of the MyDevOps notes as click-based, allowlisted operations (146 in 14 themes: network, firewall/UFW, SSH, services, nginx, Docker, Git, users, updates, disk, monitoring, security, database, backups). Preview → confirm → execute; window **and** loopback-only web page; light/dark | MyDevOps-ის ბრძანებები ერთი დაჭერით (146 ოპერაცია 14 თემაში); ფანჯარა და ლოკალური ვებ გვერდი | `devops-toolbox`, `devops-toolbox-web` | `pkexec` (polkit) + the programs an operation uses |
 
-[bluetooth-setup](https://github.com/kapo-Toolkits/bluetooth-setup) moved to its own repository (history kept).
+Bluetooth (which adapter works, pairing, sound output) is in Linux Toolkit 2.0: *System ▸ Bluetooth*.
 
 ## Supported systems · რაზე მუშაობს
 

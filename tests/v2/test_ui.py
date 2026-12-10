@@ -445,3 +445,47 @@ def test_updating_the_toolkit_itself(window, monkeypatch, tmp_path):
     card.look()
     assert settle(window) and card.check.isEnabled()
     assert "128" in card.result.text() and not card.install.isEnabled()
+
+
+def test_bluetooth_tab_pairs_and_asks_before_forgetting(window, monkeypatch):
+    from linux_toolkit.integrations import bluetooth
+    address = "5C:FB:7C:12:34:56"
+    adapter = bluetooth.Adapter("hci0", "00:15:83:0C:BF:EB", "4.0", ("BR/EDR", "LE", "SSP"), "0a12:0001", "", True, True, "", False, 0)
+    monkeypatch.setattr(bluetooth, "adapters", lambda: [adapter])
+    monkeypatch.setattr(bluetooth, "devices", lambda: [bluetooth.Device(address, "JBL <b>", "audio")])
+    sent = []
+
+    class FakeBt:
+        def __init__(self, on_line, env=None):
+            pass
+
+        def send(self, command):
+            sent.append(command)
+
+        def close(self):
+            sent.append("closed")
+
+    real = bluetooth.Session
+    monkeypatch.setattr(bluetooth, "Session", lambda on_line: real(on_line, FakeBt))
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.bluetooth)
+    assert settle(window)
+    tab = page.bluetooth
+    assert tab.table.rowCount() == 1 and tab.scan_button.isEnabled() and not sent       # looking starts nothing
+    tab.pair()
+    assert not sent                                                  # nothing chosen yet
+    tab.table.selectRow(0)
+    tab.pair()
+    assert f"pair {address}" in sent and f"connect {address}" in sent
+    asked = []
+    monkeypatch.setattr(window, "ask", lambda title, text: asked.append(text) or False)
+    tab.on_line("[agent] Confirm passkey 123456 (yes/no): ")
+    assert "123456" in asked[-1] and sent[-1] == "no"
+    tab.forget()
+    assert f"remove {address}" not in sent
+    monkeypatch.setattr(window, "ask", lambda title, text: True)
+    tab.forget()
+    assert f"remove {address}" in sent and tab.table.rowCount() == 0
+    tab.close_session()
+    assert sent[-1] == "closed" and tab.session is None
+    assert not window.errors

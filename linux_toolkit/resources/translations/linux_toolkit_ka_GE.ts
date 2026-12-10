@@ -1500,6 +1500,214 @@ iPhone / iPad: გაზიარება → ბეჭდვა → პრი�
         <translation>განსაახლებელი არაფერია.</translation>
     </message>
     <message>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <source>Re-plug the adapter</source>
+        <translation>ადაპტერის ხელახლა ჩართვა</translation>
+    </message>
+    <message>
+        <source>Which Bluetooth adapter works and what it can do; find devices, pair and connect them.</source>
+        <translation>რომელი Bluetooth ადაპტერი მუშაობს და რა შეუძლია; მოწყობილობების ძებნა, დაწყვილება და დაკავშირება.</translation>
+    </message>
+    <message>
+        <source>No Bluetooth adapter found. Plug in a dongle, or switch Bluetooth on in the firmware settings.</source>
+        <translation>Bluetooth ადაპტერი ვერ მოიძებნა. შეაერთეთ დონგლი ან ჩართეთ Bluetooth ფირმვერის პარამეტრებში.</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>მუშაობს</translation>
+    </message>
+    <message>
+        <source>Powered off</source>
+        <translation>გამორთულია</translation>
+    </message>
+    <message>
+        <source>Did not start</source>
+        <translation>ვერ ჩაირთო</translation>
+    </message>
+    <message>
+        <source>Classic + Low Energy: works with speakers, headsets, keyboards and mice.</source>
+        <translation>Classic + Low Energy: მუშაობს დინამიკებთან, ყურსასმენებთან, კლავიატურებთან და მაუსებთან.</translation>
+    </message>
+    <message>
+        <source>Classic only (no Low Energy): fine for speakers and headsets; most newer keyboards and mice cannot connect to it.</source>
+        <translation>მხოლოდ Classic (Low Energy-ის გარეშე): დინამიკებისა და ყურსასმენებისთვის კარგია; ახალი კლავიატურებისა და მაუსების უმეტესობა ვერ დაუკავშირდება.</translation>
+    </message>
+    <message>
+        <source>No Secure Simple Pairing: some modern devices will refuse to pair.</source>
+        <translation>Secure Simple Pairing არ აქვს: ზოგი თანამედროვე მოწყობილობა დაწყვილებაზე უარს იტყვის.</translation>
+    </message>
+    <message>
+        <source>The adapter did not start. The system log says: {why}. Try a USB port directly on the computer (no hub), then re-plug. If it keeps failing, the dongle is probably faulty.</source>
+        <translation>ადაპტერი ვერ ჩაირთო. სისტემის ჟურნალი წერს: {why}. სცადეთ USB პორტი უშუალოდ კომპიუტერზე (ჰაბის გარეშე), შემდეგ ხელახლა ჩართეთ. თუ ისევ ვერ ჩაირთო, დონგლი სავარაუდოდ დეფექტურია.</translation>
+    </message>
+    <message>
+        <source>USB errors in the system log: {count}. Bad contact, hub or port: seat the dongle firmly in a direct port.</source>
+        <translation>USB შეცდომები სისტემის ჟურნალში: {count}. ცუდი კონტაქტი, ჰაბი ან პორტი: ჩასვით დონგლი მაგრად, უშუალო პორტში.</translation>
+    </message>
+    <message>
+        <source>This is an unbranded copy of a CSR chip: it works, with limits.</source>
+        <translation>ეს CSR ჩიპის უბრენდო ასლია: მუშაობს, შეზღუდვებით.</translation>
+    </message>
+    <message>
+        <source>Re-plug by software</source>
+        <translation>პროგრამული ამოღება/ჩადება</translation>
+    </message>
+    <message>
+        <source>The USB adapter {name} is switched off and on again, as if you unplugged it. Bluetooth devices on it disconnect for a moment.</source>
+        <translation>USB ადაპტერი {name} გამოირთვება და ისევ ჩაირთვება, თითქოს ამოიღეთ. მასზე დაკავშირებული მოწყობილობები წამით გაითიშება.</translation>
+    </message>
+    <message>
+        <source>Devices</source>
+        <translation>მოწყობილობები</translation>
+    </message>
+    <message>
+        <source>Adapter to use:</source>
+        <translation>გამოსაყენებელი ადაპტერი:</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>ტიპი</translation>
+    </message>
+    <message>
+        <source>Paired</source>
+        <translation>დაწყვ.</translation>
+    </message>
+    <message>
+        <source>Connected now</source>
+        <translation>კავშირი</translation>
+    </message>
+    <message>
+        <source>Speaker / headset</source>
+        <translation>დინამიკი</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>კლავიატურა</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>მაუსი</translation>
+    </message>
+    <message>
+        <source>Phone</source>
+        <translation>ტელეფონი</translation>
+    </message>
+    <message>
+        <source>Search (15 s)</source>
+        <translation>ძებნა (15 წმ)</translation>
+    </message>
+    <message>
+        <source>Pair and connect</source>
+        <translation>დაწყვილება და დაკავშირება</translation>
+    </message>
+    <message>
+        <source>Play sound here</source>
+        <translation>ხმა აქ გამოვიდეს</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>დაკავშირება</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>გათიშვა</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>დავიწყება</translation>
+    </message>
+    <message>
+        <source>Choose a device in the list first.</source>
+        <translation>ჯერ სიიდან აირჩიეთ მოწყობილობა.</translation>
+    </message>
+    <message>
+        <source>Searching… put the device in pairing mode (its light blinks).</source>
+        <translation>ვეძებ… გადაიყვანეთ მოწყობილობა დაწყვილების რეჟიმში (ნათურა ციმციმებს).</translation>
+    </message>
+    <message>
+        <source>The search is over.</source>
+        <translation>ძებნა დასრულდა.</translation>
+    </message>
+    <message>
+        <source>Pairing with {name}…</source>
+        <translation>ვაწყვილებ: {name}…</translation>
+    </message>
+    <message>
+        <source>{name} is paired.</source>
+        <translation>{name} დაწყვილდა.</translation>
+    </message>
+    <message>
+        <source>{name} is connected.</source>
+        <translation>{name} დაკავშირდა.</translation>
+    </message>
+    <message>
+        <source>Pairing with {name} failed: {reason}</source>
+        <translation>{name}: დაწყვილება ვერ მოხერხდა: {reason}</translation>
+    </message>
+    <message>
+        <source>Connecting to {name} failed: {reason}</source>
+        <translation>{name}: დაკავშირება ვერ მოხერხდა: {reason}</translation>
+    </message>
+    <message>
+        <source>Forget {name}? You will have to pair it again.</source>
+        <translation>დავივიწყო {name}? თავიდან მოგიწევთ დაწყვილება.</translation>
+    </message>
+    <message>
+        <source>Does this code match the one shown on {name}?
+
+{code}</source>
+        <translation>ემთხვევა ეს კოდი {name}-ზე ნაჩვენებს?
+
+{code}</translation>
+    </message>
+    <message>
+        <source>Allow {name} to use a service of this computer?</source>
+        <translation>ნება დართოთ {name}-ს ამ კომპიუტერის სერვისის გამოყენებაზე?</translation>
+    </message>
+    <message>
+        <source>Type this code on {name}, then press Enter:
+
+{code}</source>
+        <translation>აკრიფეთ ეს კოდი {name}-ზე და დააჭირეთ Enter-ს:
+
+{code}</translation>
+    </message>
+    <message>
+        <source>Enter the PIN of {name} (often 0000 or 1234):</source>
+        <translation>შეიყვანეთ {name}-ის PIN (ხშირად 0000 ან 1234):</translation>
+    </message>
+    <message>
+        <source>Sound now plays on {name}.</source>
+        <translation>ხმა ახლა გამოდის აქ: {name}.</translation>
+    </message>
+    <message>
+        <source>{name} offers no sound output. Connect it first (speakers and headsets only).</source>
+        <translation>{name} ხმის გამოსავალს არ გვთავაზობს. ჯერ დააკავშირეთ (მხოლოდ დინამიკები და ყურსასმენები).</translation>
+    </message>
+    <message>
+        <source>Put the device in pairing mode first, then search. A keyboard may show a code to type on it. Old adapters (Bluetooth 2.0) cannot reach Low Energy devices.</source>
+        <translation>ჯერ მოწყობილობა დაწყვილების რეჟიმში გადაიყვანეთ, შემდეგ მოძებნეთ. კლავიატურამ შეიძლება კოდი გაჩვენოთ, რომელიც მასზევე უნდა აკრიფოთ. ძველი ადაპტერი (Bluetooth 2.0) Low Energy მოწყობილობებს ვერ ხედავს.</translation>
+    </message>
+    <message>
+        <source>The Bluetooth tools (BlueZ, bluetoothctl) are not installed.</source>
+        <translation>Bluetooth-ის ხელსაწყოები (BlueZ, bluetoothctl) დაყენებული არ არის.</translation>
+    </message>
+    <message>
+        <source>pactl is not installed, so the sound output cannot be switched from here.</source>
+        <translation>pactl დაყენებული არ არის, ამიტომ ხმის გამოსავალი აქედან ვერ გადაირთვება.</translation>
+    </message>
+    <message>
+        <source>Not a Bluetooth address: {value}</source>
+        <translation>ეს Bluetooth მისამართი არ არის: {value}</translation>
+    </message>
+    <message>
+        <source>{name} is not a USB adapter, so it cannot be re-plugged by software.</source>
+        <translation>{name} USB ადაპტერი არ არის, ამიტომ პროგრამულად ვერ ამოიღებთ.</translation>
+    </message>
+    <message>
         <source>Error: {code}</source>
         <translation>შეცდომა: {code}</translation>
     </message>
