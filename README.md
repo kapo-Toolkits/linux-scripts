@@ -6,6 +6,31 @@ Most have a small window (English / ქართული) **and** a command lin
 პრაქტიკული Linux ხელსაწყოები კონკრეტული ამოცანებისთვის: თითო საქაღალდე, თითო README, თითოეული დამოუკიდებლად მუშაობს.
 უმეტესს აქვს პატარა ფანჯარა (EN/ქართული) და ბრძანების ხაზიც.
 
+## Linux Toolkit 2.0 (in development · მუშავდება)
+
+One desktop application (PySide6) to find, install, update, open and remove software, with a QGIS page, printers,
+background tasks, Dark / Light themes and English / Georgian. **Linux first**; other systems are not supported.
+ერთი აპლიკაცია პროგრამების საძებნად, დასაყენებლად, გასაახლებლად და წასაშლელად; QGIS, პრინტერები, მუქი / ღია თემა,
+ქართული / ინგლისური.
+
+![Home, light, English](docs/images/home-light-en_US.png)
+![Software Center, dark, Georgian](docs/images/software-dark-ka_GE.png)
+
+```bash
+sh scripts/setup-v2.sh        # private Python environment with PySide6 (~250 MB), no sudo
+scripts/linux-toolkit
+```
+
+Or install it with a menu entry: `./install.sh --prefix "$HOME/.local" linux-toolkit`
+([details](docs/INSTALLATION.md)).
+
+Tested engine (containers): Debian 13, Ubuntu 24.04, Fedora, Arch, openSUSE Tumbleweed, Alpine (engine only). What is
+tested and what is not: [docs/DISTRIBUTIONS.md](docs/DISTRIBUTIONS.md). **Known limitations:** the other tools below still
+open in their own windows, no AUR route yet, no update from inside the window yet, and the password flow has not been tried on a real
+desktop. [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) ·
+[Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Migration](docs/MIGRATION_V2.md) ·
+[Progress](docs/PROGRESS.md)
+
 ## The tools · ხელსაწყოები
 
 | Tool | What it does | რას აკეთებს | Commands | Needs |
@@ -20,7 +45,7 @@ Most have a small window (English / ქართული) **and** a command lin
 | [shortcuts](shortcuts/) | Put the toolkit's launchers on the Desktop (or take them off) | ხელსაწყოების იარლიყები სამუშაო მაგიდაზე | `toolkit-shortcuts` | tkinter |
 | [devops-toolbox](devops-toolbox/) | The commands of the MyDevOps notes as click-based, allowlisted operations (146 in 14 themes: network, firewall/UFW, SSH, services, nginx, Docker, Git, users, updates, disk, monitoring, security, database, backups). Preview → confirm → execute; window **and** loopback-only web page; light/dark | MyDevOps-ის ბრძანებები ერთი დაჭერით (146 ოპერაცია 14 თემაში); ფანჯარა და ლოკალური ვებ გვერდი | `devops-toolbox`, `devops-toolbox-web` | `pkexec` (polkit) + the programs an operation uses |
 
-[bluetooth-setup](https://github.com/kapo-Toolkits/bluetooth-setup) moved to its own repository (history kept).
+Bluetooth (which adapter works, pairing, sound output) is in Linux Toolkit 2.0: *System ▸ Bluetooth*.
 
 ## Supported systems · რაზე მუშაობს
 

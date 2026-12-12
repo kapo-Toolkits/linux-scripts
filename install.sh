@@ -23,6 +23,7 @@ declare -A FILES=(
   [devops-toolbox]="devops-toolbox/devops-toolbox-gui.py|devops-toolbox devops-toolbox/devops-toolbox-web.py|devops-toolbox-web"
   [autostart]="autostart/autostart-gui.py|autostart-manager"
   [printhub]="printhub/printhub-launcher.sh|printhub"   # not part of "all": the app + PySide6 are installed too
+  [linux-toolkit]="scripts/linux-toolkit-launcher.sh|linux-toolkit"   # 2.0, development version; not part of "all"
 )
 declare -A GUISCRIPT=(
   [usb-eject]=usb-eject/usb-eject-gui.py
@@ -33,6 +34,7 @@ declare -A GUISCRIPT=(
   [devops-toolbox]=devops-toolbox/devops-toolbox-gui.py
   [autostart]=autostart/autostart-gui.py
   [printhub]=printhub/run.py
+  [linux-toolkit]=scripts/run-v2.py
 )
 declare -A DESKTOP=(
   [usb-eject]=usb-eject/usb-eject-gui.desktop
@@ -43,6 +45,7 @@ declare -A DESKTOP=(
   [devops-toolbox]=devops-toolbox/devops-toolbox.desktop
   [autostart]=autostart/autostart-manager.desktop
   [printhub]=printhub/packaging/linux/printhub.desktop
+  [linux-toolkit]=scripts/linux-toolkit.desktop
 )
 ALL=(usb-eject wifi-hotspot printer-setup qgis-installer shortcuts devops-toolbox autostart)
 
@@ -51,6 +54,7 @@ usage() {
 Usage: ./install.sh [--prefix DIR] [--uninstall] TOOL...|all
 Tools: ${ALL[*]}
        printhub   (print front-end; not part of 'all' - needs PySide6, ~200 MB when the system has none)
+       linux-toolkit (Linux Toolkit 2.0, development version; not part of 'all' - Python 3.10+, ~250 MB when PySide6 is missing)
   --prefix DIR   install under DIR instead of /usr/local
   --desktop      also put a clickable launcher on your Desktop
   --folders      also put a double-click launcher inside each tool's folder here
@@ -155,6 +159,98 @@ ours_to_touch() {
   return 1
 }
 
+# Take what belongs to this checkout only out of a copy. (Plain bash: a minimal openSUSE has no find.)
+clean_copy() {
+  # shellcheck disable=SC2016
+  $SUDO bash -c 'shopt -s globstar nullglob dotglob; rm -rf -- "$1"/**/__pycache__ "$1"/**/.venv "$1"/**/start-*.desktop' bash "$1"
+}
+
+# A private Python environment in DIR with the given packages (PySide6 and friends), downloaded from PyPI.
+make_venv() {
+  local dir="$1"; shift
+  $SUDO rm -rf "$dir"
+  if $SUDO python3 -m venv "$dir" >/dev/null 2>&1; then
+    $SUDO "$dir/bin/pip" install --quiet --disable-pip-version-check "$@"
+  else
+    # no python3-venv (Debian/Ubuntu split it out): make the environment without pip and let the system's pip fill it
+    $SUDO rm -rf "$dir"
+    if $SUDO python3 -m venv --without-pip "$dir" >/dev/null 2>&1 && python3 -m pip --version >/dev/null 2>&1; then
+      $SUDO python3 -m pip --python "$dir/bin/python" install --quiet --disable-pip-version-check "$@"
+    else
+      $SUDO rm -rf "$dir"
+      echo "Cannot create the environment: install python3-venv (Debian/Ubuntu: sudo apt install python3-venv) or python3-pip, or PySide6 itself"
+      return 1
+    fi
+  fi
+}
+
+# Linux Toolkit 2.0 reuses the other tools' own code, so the installed copy keeps the same folders side by side.
+V2_FOLDERS=(linux_toolkit common installer qgis-installer printhub autostart shortcuts usb-eject wifi-hotspot devops-toolbox printer-setup scripts)
+V2_HAS_DEPS='import PySide6, sys; from jsonschema import Draft202012Validator; sys.exit(tuple(int(x) for x in PySide6.__version__.split(".")[:2]) < (6, 6))'
+
+linux_toolkit_extra() {
+  local top="$PREFIX/lib/linux-toolkit" icon="$PREFIX/share/icons/hicolor/scalable/apps/linux-toolkit.svg"
+  if [ "$DRY" = 1 ]; then
+    echo "[dry-run] Linux Toolkit 2.0: ${ACTION} $top (and its icon)$([ "$ACTION" = install ] && echo "; a private PySide6 environment is created when the system has none (~250 MB)")"
+    return 0
+  fi
+  if [ "$ACTION" = install ]; then
+    if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+      echo "Linux Toolkit 2.0 needs Python 3.10 or newer"; exit 1
+    fi
+    if [ -e "$top" ] && [ "$FORCE" != 1 ] && ! is_ours "$top" && [ ! -d "$top/app/linux_toolkit" ]; then
+      echo "refusing to overwrite $top: it is not from this toolkit (--force replaces it)"; exit 1
+    fi
+    $SUDO mkdir -p "$top"; $SUDO rm -rf "$top/app.new"; $SUDO mkdir -p "$top/app.new"
+    local folder
+    for folder in "${V2_FOLDERS[@]}"; do $SUDO cp -R "$here/$folder" "$top/app.new/$folder"; done
+    $SUDO cp "$here/LICENSE" "$top/app.new/LICENSE"
+    clean_copy "$top/app.new"
+    # where this copy came from, so that its own window can update it: folder, prefix, commit, branch (one per line)
+    local commit="" branch=""
+    if [ -e "$here/.git" ] && command -v git >/dev/null 2>&1; then
+      commit="$(git -C "$here" rev-parse HEAD 2>/dev/null || true)"
+      branch="$(git -C "$here" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+    fi
+    printf '%s\n' "$here" "$PREFIX" "$commit" "$branch" | $SUDO tee "$top/app.new/install-source" >/dev/null
+    $SUDO chmod -R u+w,a+rX "$top/app.new"
+    if python3 -c "$V2_HAS_DEPS" 2>/dev/null; then
+      echo "PySide6 and jsonschema found on the system - no private environment needed"
+      $SUDO rm -rf "$top/venv"
+    elif [ -x "$top/venv/bin/python" ] && "$top/venv/bin/python" -c "$V2_HAS_DEPS" 2>/dev/null; then
+      echo "the private Python environment is already there"
+    else
+      echo "Creating a private Python environment with PySide6 (downloads about 250 MB)..."
+      make_venv "$top/venv" "PySide6-Essentials>=6.6,<7" "jsonschema>=4.10" || { $SUDO rm -rf "$top/app.new"; exit 1; }
+    fi
+    # the new copy takes the old one's place only when everything it needs is there
+    $SUDO rm -rf "$top/app"; $SUDO mv "$top/app.new" "$top/app"
+    $SUDO install -D -m 644 "$here/linux_toolkit/resources/icons/linux-toolkit.svg" "$icon"
+    echo "installed Linux Toolkit 2.0 into $top"
+    qt_libraries_note "$top"
+    NEWPATHS+=("$top" "$icon")
+  else
+    if [ -d "$top" ] && [ "$FORCE" != 1 ] && ! is_ours "$top" && [ ! -d "$top/app/linux_toolkit" ]; then
+      echo "kept $top (not installed by this toolkit; --force removes it)"
+    else
+      $SUDO rm -rf "$top"; $SUDO rm -f "$icon"; echo "removed $top (your settings in ~/.config/linux-toolkit stay)"; GONEPATHS+=("$top" "$icon")
+    fi
+  fi
+}
+
+# The PySide6 wheel does not bring the system libraries its X11 part needs (libxcb-cursor0 is often missing): say so now,
+# instead of a window that never appears.
+qt_libraries_note() {
+  local plugin missing
+  command -v ldd >/dev/null && [ -d "$1/venv" ] || return 0          # the system's own PySide6 has its libraries
+  for plugin in "$1"/venv/lib/python*/site-packages/PySide6/Qt/plugins/platforms/libqxcb.so; do break; done
+  [ -f "$plugin" ] || return 0
+  missing="$(ldd "$plugin" 2>/dev/null | sed -n 's/^[[:space:]]*\([^ ]*\) => not found.*/\1/p' | sort -u | grep -v '^libQt6' | tr '\n' ' ' || true)"
+  [ -n "$missing" ] || return 0
+  echo "note: on an X11 desktop the window needs these system libraries, which are missing: $missing"
+  echo "      Debian / Ubuntu / Mint: sudo apt install libxcb-cursor0     Fedora: sudo dnf install xcb-util-cursor     Arch: sudo pacman -S xcb-util-cursor"
+}
+
 # PrintHub is an application, not a single script: copy the package, give it PySide6 (system one, else a private
 # venv), install the icon.  The launcher and the menu entry go through the generic loop below.
 printhub_extra() {
@@ -167,25 +263,12 @@ printhub_extra() {
     command -v python3 >/dev/null || { echo "python3 is required for PrintHub"; exit 1; }
     $SUDO rm -rf "$app/printhub"; $SUDO mkdir -p "$app"
     $SUDO cp -r "$here/printhub/printhub" "$app/printhub"
-    $SUDO find "$app/printhub" -name __pycache__ -prune -exec rm -rf {} +
+    clean_copy "$app/printhub"
     if python3 -c 'import PySide6' 2>/dev/null; then
       echo "PySide6 found on the system - no private environment needed"
     else
       echo "Creating a private Python environment with PySide6 (downloads about 200 MB)..."
-      $SUDO rm -rf "$app/venv"
-      if $SUDO python3 -m venv "$app/venv" >/dev/null 2>&1; then
-        $SUDO "$app/venv/bin/pip" install --quiet --disable-pip-version-check "PySide6>=6.6"
-      else
-        # no python3-venv (Debian/Ubuntu split it out): make the environment without pip and let the system's pip fill it
-        $SUDO rm -rf "$app/venv"
-        if $SUDO python3 -m venv --without-pip "$app/venv" >/dev/null 2>&1 && python3 -m pip --version >/dev/null 2>&1; then
-          $SUDO python3 -m pip --python "$app/venv/bin/python" install --quiet --disable-pip-version-check "PySide6>=6.6"
-        else
-          $SUDO rm -rf "$app/venv"
-          echo "Cannot create the environment: install python3-venv (Debian/Ubuntu: sudo apt install python3-venv) or python3-pip, or PySide6 itself"
-          exit 1
-        fi
-      fi
+      make_venv "$app/venv" "PySide6>=6.6"
     fi
     $SUDO install -D -m 644 "$here/printhub/packaging/assets/printhub.png" "$icon"
     echo "installed PrintHub into $app"
@@ -215,6 +298,7 @@ fi
 
 for tool in "${TOOLS[@]}"; do
   [ "$tool" = printhub ] && printhub_extra
+  [ "$tool" = linux-toolkit ] && linux_toolkit_extra
   for pair in $(echo "${FILES[$tool]}" | tr ' ' '\n' | sed 's/|/,/'); do
     src="${pair%%,*}"; cmd="${pair##*,}"
     if [ "$ACTION" = install ]; then
@@ -273,7 +357,7 @@ if [ "$ACTION" = install ] && [ "$(id -u)" != 0 ] && [ "$DRY" = 0 ]; then
   mkdir -p "$HOME/.config/linux-scripts" && printf '%s\n' "$here" > "$HOME/.config/linux-scripts/root"
 fi
 if [ "$ACTION" = install ]; then
-  for m in lscommon lsqr lsnet; do
+  for m in lscommon lsqr lsnet lsdisks lsshortcuts lshotspot lsprinter; do
     act $SUDO install -D -m 644 "$here/common/$m.py" "$PREFIX/lib/linux-scripts/$m.py"
   done
   # the hotspot's "which network to share" helper (the window runs it with administrator rights when you choose a network)
@@ -338,10 +422,10 @@ if [ "$DRY" = 0 ]; then
     rm -f "$mf"
   fi
 fi
-# bluetooth-setup moved to its own repository; a copy installed by an earlier version is not touched
+# bluetooth-setup is now part of Linux Toolkit 2.0; a copy installed by an earlier version is not touched
 if [ "$ACTION" = uninstall ] && [ -e "$PREFIX/bin/bluetooth-setup" ]; then
-  echo "note: $PREFIX/bin/bluetooth-setup was installed by an older version and is left in place; the tool now lives at"
-  echo "      https://github.com/kapo-Toolkits/bluetooth-setup  (remove the old copy with: $SUDO rm -f $PREFIX/bin/bluetooth-setup $PREFIX/share/applications/bluetooth-setup.desktop)"
+  echo "note: $PREFIX/bin/bluetooth-setup was installed by an older version and is left in place; Bluetooth is now in"
+  echo "      Linux Toolkit 2.0, System > Bluetooth  (remove the old copy with: $SUDO rm -f $PREFIX/bin/bluetooth-setup $PREFIX/share/applications/bluetooth-setup.desktop)"
 fi
 [ "$DRY" = 1 ] || { command -v update-desktop-database >/dev/null && $SUDO update-desktop-database -q "$PREFIX/share/applications" 2>/dev/null || true; }
 [ "$DRY" = 1 ] && echo "Preview only - nothing was changed." || echo "Done."

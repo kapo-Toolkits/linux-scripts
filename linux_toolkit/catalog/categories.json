@@ -1,0 +1,46 @@
+{
+ "categories": [
+  {
+   "id": "dev",
+   "name": {
+    "en": "Development",
+    "ka": "დეველოპმენტი"
+   }
+  },
+  {
+   "id": "net",
+   "name": {
+    "en": "Internet",
+    "ka": "ინტერნეტი"
+   }
+  },
+  {
+   "id": "disk",
+   "name": {
+    "en": "Disks and burning",
+    "ka": "დისკები და ჩაწერა"
+   }
+  },
+  {
+   "id": "tools",
+   "name": {
+    "en": "Tools",
+    "ka": "ხელსაწყოები"
+   }
+  },
+  {
+   "id": "more",
+   "name": {
+    "en": "More",
+    "ka": "სხვა"
+   }
+  },
+  {
+   "id": "gis",
+   "name": {
+    "en": "QGIS",
+    "ka": "QGIS"
+   }
+  }
+ ]
+}

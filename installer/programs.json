@@ -197,6 +197,33 @@
       },
       "data": ["~/.config/electerm"]
     },
+  {
+   "id": "bruno",
+   "group": "dev",
+   "kind": "github",
+   "name": {
+    "en": "Bruno",
+    "ka": "Bruno"
+   },
+   "info": {
+    "en": "API client (alternative to Postman; your collections are plain files); .deb / .rpm from the project's GitHub release, SHA-256 checked",
+    "ka": "API კლიენტი (Postman-ის ალტერნატივა; თქვენი კოლექციები უბრალო ფაილებია); .deb / .rpm პროექტის GitHub-იდან, SHA-256 მოწმდება"
+   },
+   "display": "Bruno",
+   "repo": "usebruno/bruno",
+   "package": "bruno",
+   "cmd": "bruno",
+   "asset": {
+    "x86": "bruno_{v}_amd64_linux.deb",
+    "arm": "bruno_{v}_arm64_linux.deb",
+    "rpm_x86": "bruno_{v}_x86_64_linux.rpm",
+    "rpm_arm": "bruno_{v}_aarch64_linux.rpm"
+   },
+   "flatpak": "com.usebruno.Bruno",
+   "data": [
+    "~/.config/bruno"
+   ]
+  },
     {
    "id": "discord",
    "group": "net",

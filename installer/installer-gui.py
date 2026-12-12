@@ -59,6 +59,10 @@ TOOLS = [
     {"id": "printhub", "cmds": ["printhub"], "heavy": True,
      "name": {"en": "PrintHub", "ka": "PrintHub"},
      "info": {"en": "print PDFs, images, Office files (downloads ~200 MB)", "ka": "PDF, სურათები, Office ფაილები (ჩამოტვირთავს ~200 MB)"}},
+    {"id": "linux-toolkit", "cmds": ["linux-toolkit"], "heavy": True,
+     "name": {"en": "Linux Toolkit 2.0", "ka": "Linux Toolkit 2.0"},
+     "info": {"en": "software and system center, development version (downloads ~250 MB)",
+              "ka": "პროგრამებისა და სისტემის ცენტრი, სამუშაო ვერსია (ჩამოტვირთავს ~250 MB)"}},
 ]
 
 GROUP_TEXT = {"dev": "g_dev", "net": "g_net", "disk": "g_disk", "tools": "g_tools", "more": "g_more"}
@@ -86,8 +90,8 @@ STR = {
  "cmd": "Command:", "log": "Log", "nothing": "Tick at least one program first.",
  "running": "Working… do not close the window.", "done_ok": "Finished successfully.", "done_fail": "Failed (exit code {rc}). See the log.",
  "confirm_un": "Remove the selected programs ({where})?\n\n{names}", "no_pkexec": "pkexec is not available. Run this in a terminal instead:\n\n{cmd}",
- "venv": "PrintHub needs the Python ‘venv’ package (or pip), and neither is installed.\n\nInstall it first:\n\n  sudo apt install python3-venv\n\nthen click Install again.",
- "heavy": "PrintHub downloads about 200 MB (PySide6). Continue?",
+ "venv": "PrintHub and Linux Toolkit need the Python ‘venv’ package (or pip), and neither is installed.\n\nInstall it first:\n\n  sudo apt install python3-venv\n\nthen click Install again.",
+ "heavy": "{names}: PySide6 may have to be downloaded (about 200–250 MB). Continue?",
  "c_other": "Other programs (from their publishers)", "looking": "Looking up the latest version…",
  "lookup_fail": "Could not look up the latest version (no internet, or GitHub is unreachable):\n{e}",
  "etcher_ask": "Install balenaEtcher {version}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nChecked with SHA-256 before installing:\n{sha}\n\nThen installed with the system package manager (administrator password).",
@@ -130,7 +134,6 @@ STR = {
  "gis_broken": "The GIS list could not be read:\n{e}",
  "gis_ask_install": "Install with {pm}?\n\n{list}\n\n(administrator password)",
  "gis_ask_uninstall": "Remove with {pm}?\n\n{list}",
- "og_readme": "README ↗", "og_all": "All categories", "og_nodesc": "(no description)", "og_count": "{n} projects",
  "vbox_ask": "Install VirtualBox 7.2?\n\nAdds Oracle's apt repository for your release. The signing key is downloaded over HTTPS and its fingerprint must be\n{fpr}\notherwise nothing is installed. Then apt installs virtualbox-7.2 with dkms and the kernel headers (a few hundred MB), and you are added to the vboxusers group (administrator password).\n\n{notes}",
  "filee_ask": "Install Filee {version}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nChecked with SHA-256 before anything runs:\n{sha}\n\nThen Filee's own install.sh runs as YOU (no administrator password): the app goes to ~/.local/share/filee, the filee command to ~/.local/bin, a launcher to your applications menu; on GNOME it also adds Filee's Shell extension.\n\n{notes}",
  "astudio_ask": "Install {title}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nChecked with the SHA-256 that Google prints on its download page, before anything is unpacked:\n{sha}\n\nInstalled for you only, no administrator password: the program goes to ~/.local/share/android-studio, the android-studio command to ~/.local/bin and a launcher to your applications menu. Disk space: about {free} GB must be free.\n\nAndroid Studio is Google's software: by choosing Yes you accept its terms and conditions ({terms}).\n\n{notes}",
@@ -166,8 +169,8 @@ STR = {
  "aur_fail": "Could not get the AUR package:\n{e}", "aur_root": "Run the window as your normal user: AUR packages are never built as root.",
  "pkg_ask": "Install {name} from your distribution's repositories?\n\nPackage: {pkg}  ({pm})\n(administrator password)",
  "pkg_unknown": "No known {name} package for this system's package manager ({pm}).",
- "prereq_ask": "PrintHub needs Python's venv / pip, which this computer does not have yet.\n\nInstall it now, then PrintHub, and start PrintHub?\n(asks for the administrator password; command: {cmd})",
- "prereq_run": "Installing what PrintHub needs…", "launching": "Starting PrintHub…",
+ "prereq_ask": "Python's venv / pip is needed first, and this computer does not have it yet.\n\nInstall it now, then continue?\n(asks for the administrator password; command: {cmd})",
+ "prereq_run": "Installing what is needed first…", "launching": "Starting PrintHub…",
  "note": "This window only runs ./install.sh for you — the command is shown above the buttons.",
 },
 "ka": {
@@ -183,8 +186,8 @@ STR = {
  "running": "მუშაობს… ფანჯარა არ დახუროთ.", "done_ok": "წარმატებით დასრულდა.", "done_fail": "ვერ მოხერხდა (კოდი {rc}). იხილეთ ლოგი.",
  "confirm_un": "წავშალო მონიშნული პროგრამები ({where})?\n\n{names}".replace("\\\n", "\n"),
  "no_pkexec": "pkexec არ არის. გაუშვით ტერმინალში:\n\n{cmd}".replace("\\\n", "\n"),
- "venv": "PrintHub-ს სჭირდება Python-ის ‘venv’ პაკეტი (ან pip), მაგრამ არცერთი არ არის დაყენებული.\n\nჯერ დააყენეთ:\n\n  sudo apt install python3-venv\n\nმერე ისევ დააჭირეთ „დაყენებას“.".replace("\\\n", "\n"),
- "heavy": "PrintHub-ი დაახლოებით 200 MB-ს ჩამოტვირთავს (PySide6). გავაგრძელო?",
+ "venv": "PrintHub-სა და Linux Toolkit-ს სჭირდება Python-ის ‘venv’ პაკეტი (ან pip), მაგრამ არცერთი არ არის დაყენებული.\n\nჯერ დააყენეთ:\n\n  sudo apt install python3-venv\n\nმერე ისევ დააჭირეთ „დაყენებას“.".replace("\\\n", "\n"),
+ "heavy": "{names}: შეიძლება PySide6-ის ჩამოტვირთვა დასჭირდეს (დაახლოებით 200–250 MB). გავაგრძელო?",
  "c_other": "სხვა პროგრამები (გამომცემლისგან)", "looking": "ვეძებ უახლეს ვერსიას…",
  "lookup_fail": "უახლესი ვერსიის მოძებნა ვერ მოხერხდა (ინტერნეტი არ არის ან GitHub მიუწვდომელია):\n{e}",
  "etcher_ask": "დავაყენო balenaEtcher {version}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nდაყენებამდე შემოწმდება SHA-256-ით:\n{sha}\n\nმერე დაყენდება სისტემის პაკეტ-მენეჯერით (ადმინისტრატორის პაროლი).",
@@ -227,7 +230,6 @@ STR = {
  "gis_broken": "GIS სიის წაკითხვა ვერ მოხერხდა:\n{e}",
  "gis_ask_install": "დავაყენო {pm}-ით?\n\n{list}\n\n(ადმინისტრატორის პაროლი)",
  "gis_ask_uninstall": "წავშალო {pm}-ით?\n\n{list}",
- "og_readme": "README ↗", "og_all": "ყველა კატეგორია", "og_nodesc": "(აღწერა არ არის)", "og_count": "{n} პროექტი",
  "vbox_ask": "დავაყენო VirtualBox 7.2?\n\nემატება Oracle-ის apt რეპოზიტორია თქვენი გამოშვებისთვის. ხელმოწერის გასაღები ჩამოიტვირთება HTTPS-ით და მისი თითის ანაბეჭდი უნდა იყოს\n{fpr}\nსაწინააღმდეგო შემთხვევაში არაფერი დაყენდება. მერე apt დააყენებს virtualbox-7.2-ს dkms-თან და ბირთვის ჰედერებთან ერთად (რამდენიმე ასეული MB) და თქვენ დაგამატებთ vboxusers ჯგუფში (ადმინისტრატორის პაროლი).\n\n{notes}",
  "filee_ask": "დავაყენო Filee {version}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nსანამ რამე გაეშვება, შემოწმდება SHA-256-ით:\n{sha}\n\nმერე Filee-ს საკუთარი install.sh გაეშვება თქვენი სახელით (ადმინისტრატორის პაროლის გარეშე): აპლიკაცია ~/.local/share/filee-ში მოხვდება, ბრძანება filee — ~/.local/bin-ში, გამშვები — თქვენს აპლიკაციების მენიუში; GNOME-ზე დაემატება Filee-ს Shell გაფართოებაც.\n\n{notes}",
  "astudio_ask": "დავაყენო {title}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nსანამ რამე გაიხსნება, მოწმდება SHA-256, რომელსაც Google თავის ჩამოტვირთვის გვერდზე აქვეყნებს:\n{sha}\n\nდაყენდება მხოლოდ თქვენთვის, ადმინისტრატორის პაროლის გარეშე: პროგრამა ~/.local/share/android-studio-ში, ბრძანება android-studio ~/.local/bin-ში, გამშვები კი აპლიკაციების მენიუში. ადგილი დისკზე: დაახლოებით {free} GB უნდა იყოს თავისუფალი.\n\nAndroid Studio Google-ის პროგრამაა: „კი“-ს არჩევით ეთანხმებით მის პირობებს ({terms}).\n\n{notes}",
@@ -263,8 +265,8 @@ STR = {
  "aur_fail": "AUR-ის პაკეტის მიღება ვერ მოხერხდა:\n{e}", "aur_root": "გახსენით ფანჯარა ჩვეულებრივი მომხმარებლით: AUR-ის პაკეტებს root-ით არასოდეს ვაგებთ.",
  "pkg_ask": "დავაყენო {name} თქვენი დისტრიბუციის რეპოზიტორიიდან?\n\nპაკეტი: {pkg}  ({pm})\n(ადმინისტრატორის პაროლი)",
  "pkg_unknown": "ამ სისტემის პაკეტ-მენეჯერისთვის ({pm}) {name}-ის ცნობილი პაკეტი არ არის.",
- "prereq_ask": "PrintHub-ს სჭირდება Python-ის venv / pip, რაც ამ კომპიუტერზე ჯერ არ არის.\n\nდავაყენო ახლა, მერე PrintHub და გავუშვა PrintHub?\n(ადმინისტრატორის პაროლს მოითხოვს; ბრძანება: {cmd})",
- "prereq_run": "ვაყენებ იმას, რაც PrintHub-ს სჭირდება…", "launching": "ვუშვებ PrintHub-ს…",
+ "prereq_ask": "ჯერ Python-ის venv / pip არის საჭირო, რაც ამ კომპიუტერზე ჯერ არ არის.\n\nდავაყენო ახლა და გავაგრძელო?\n(ადმინისტრატორის პაროლს მოითხოვს; ბრძანება: {cmd})",
+ "prereq_run": "ვაყენებ იმას, რაც ჯერ საჭიროა…", "launching": "ვუშვებ PrintHub-ს…",
  "note": "ეს ფანჯარა მხოლოდ ./install.sh-ს უშვებს თქვენთვის — ბრძანება ღილაკების ზემოთ ჩანს.",
 },
 }
@@ -527,8 +529,6 @@ class App(tk.Tk):
         self.btn_set.pack(side="right", padx=(0, 6))
         self.btn_gis = ttk.Button(top, command=self.open_gis)
         self.btn_gis.pack(side="right", padx=(0, 6))
-        self.btn_og = ttk.Button(top, text="OpenGeos", command=self.open_opengeos)
-        self.btn_og.pack(side="right", padx=(0, 6))
         self.gis_vars = {}
         self.top = top
         self.banner = ttk.Frame(self)                           # shown only when GitHub has something new (see start_quiet_check)
@@ -860,7 +860,8 @@ class App(tk.Tk):
                 t("title"), t("confirm_un", where=t("w_sys" if system else "w_user").split("\n")[0], names=names)):
             return
         prereq = None
-        if action == "install" and "printhub" in ids:
+        heavy = [x["name"][LANG] for x in TOOLS if x.get("heavy") and x["id"] in ids]     # these bring PySide6
+        if action == "install" and heavy:
             if not venv_ready():
                 pc = prereq_command(detect_pm())
                 if pc is None:
@@ -870,7 +871,7 @@ class App(tk.Tk):
                 prereq = elevate(pc)
                 if prereq is None:
                     return messagebox.showwarning(t("title"), t("no_pkexec", cmd="sudo " + shell_line(pc)))
-            elif not messagebox.askyesno(t("title"), t("heavy")):
+            elif not messagebox.askyesno(t("title"), t("heavy", names=", ".join(heavy))):
                 return
         extra_jobs = []
         for ex_id in extra_ids:
@@ -1314,100 +1315,6 @@ class App(tk.Tk):
         b_now.config(command=do_now)
         do_check()
 
-    # ---- OpenGeos (installer/opengeos.json): the organisation's projects as cards
-    def open_opengeos(self):
-        """A window of its own: intro, search, category filter and the projects as cards (name, GitHub's description, link)."""
-        import webbrowser
-        try:
-            data = extras.load_opengeos()
-        except (OSError, ValueError) as e:
-            return messagebox.showwarning(t("title"), t("gis_broken", e=e))
-        win = tk.Toplevel(self)
-        win.title("OpenGeos")
-        win.geometry("940x640")
-        win.minsize(640, 420)
-        win.transient(self)
-        CARD_BG, CARD_BORDER, _, NAME_FG, DESC_FG, SEC_FG = "#ffffff", "#cfd6dd", "#222222", "#1a5fb4", "#555555", "#26323f"
-
-        def open_url(url):
-            try:
-                ok = webbrowser.open(url)
-            except Exception:  # noqa: BLE001
-                ok = False
-            if not ok:
-                messagebox.showinfo(t("title"), t("repo_url", url=url), parent=win)
-
-        head = ttk.Frame(win)
-        head.pack(fill="x", padx=14, pady=(12, 4))
-        ttk.Label(head, text="OpenGeos", font=("", 16, "bold")).pack(side="left")
-        ttk.Button(head, text=t("og_readme"), command=lambda: open_url(data["readme"])).pack(side="right")
-        ttk.Button(head, text="GitHub ↗", command=lambda: open_url(data["org"])).pack(side="right", padx=8)
-        ttk.Label(win, text=data["intro"][LANG], wraplength=900, justify="left", foreground="#555555").pack(anchor="w", padx=14)
-        tools = ttk.Frame(win)
-        tools.pack(fill="x", padx=14, pady=8)
-        ttk.Label(tools, text=t("search")).pack(side="left")
-        v_q = tk.StringVar()
-        ttk.Entry(tools, textvariable=v_q, width=28).pack(side="left", padx=(4, 14))
-        every = t("og_all")
-        titles = {sec["title"][LANG]: sec["id"] for sec in data["sections"]}
-        v_sec = tk.StringVar(value=every)
-        box = ttk.Combobox(tools, textvariable=v_sec, values=[every] + list(titles), state="readonly", width=28)
-        box.pack(side="left")
-        lbl_count = ttk.Label(tools, foreground="#777777")
-        lbl_count.pack(side="right")
-
-        body = ttk.Frame(win)
-        body.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        cv = tk.Canvas(body, highlightthickness=0)
-        sb = ttk.Scrollbar(body, orient="vertical", command=cv.yview)
-        cv.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
-        cv.pack(side="left", fill="both", expand=True)
-        inner = ttk.Frame(cv)
-        wid = cv.create_window((0, 0), window=inner, anchor="nw")
-        inner.bind("<Configure>", lambda e: cv.configure(scrollregion=cv.bbox("all")))
-        cv.bind("<Configure>", lambda e: cv.itemconfigure(wid, width=e.width))
-        inner.columnconfigure(0, weight=1, uniform="card")
-        inner.columnconfigure(1, weight=1, uniform="card")
-
-        def wheel(e, d=None):
-            cv.yview_scroll(d if d is not None else (-1 if e.delta > 0 else 1), "units")
-        for seq, d in (("<Button-4>", -1), ("<Button-5>", 1), ("<MouseWheel>", None)):
-            win.bind_all(seq, lambda e, d=d: wheel(e, d), add="+")
-
-        def card(parent, item, col, row):
-            c = tk.Frame(parent, bg=CARD_BG, highlightbackground=CARD_BORDER, highlightthickness=1, cursor="hand2")
-            c.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
-            tk.Label(c, text=item["name"], bg=CARD_BG, fg=NAME_FG, font=("", 10, "bold"), anchor="w").pack(fill="x", padx=10, pady=(8, 0))
-            d = item.get("description") or t("og_nodesc")
-            tk.Label(c, text=d, bg=CARD_BG, fg=DESC_FG, font=("", 9), anchor="nw", justify="left", wraplength=380).pack(
-                fill="x", expand=True, padx=10, pady=(2, 4))
-            link = item["url"].split("://", 1)[1].rstrip("/")
-            tk.Label(c, text=link, bg=CARD_BG, fg="#8a94a0", font=("", 8), anchor="w").pack(fill="x", padx=10, pady=(0, 8))
-            for w in (c,) + tuple(c.winfo_children()):
-                w.bind("<Button-1>", lambda e, u=item["url"]: open_url(u))
-
-        def rebuild(*_):
-            for w in inner.winfo_children():
-                w.destroy()
-            groups = extras.opengeos_filter(data, v_q.get(), titles.get(v_sec.get()))
-            row, total = 0, 0
-            for sec, items in groups:
-                tk.Label(inner, text=f"{sec['title'][LANG]}  ·  {len(items)}", fg=SEC_FG, font=("", 11, "bold"), anchor="w").grid(
-                    row=row, column=0, columnspan=2, sticky="w", padx=8, pady=(14, 2))
-                row += 1
-                for i, item in enumerate(items):
-                    card(inner, item, i % 2, row + i // 2)
-                row += (len(items) + 1) // 2
-                total += len(items)
-            if not total:
-                ttk.Label(inner, text=t("no_match")).grid(row=0, column=0, padx=10, pady=20)
-            lbl_count.config(text=t("og_count", n=total))
-            cv.yview_moveto(0)
-        v_q.trace_add("write", rebuild)
-        box.bind("<<ComboboxSelected>>", rebuild)
-        rebuild()
-
     # ---- GIS catalogue: OSGeo projects and community projects (installer/gis.json)
     def open_gis(self):
         """A window of its own: two tabs (OSGeo / Community), each grouped by category. Entries with a package for this system
@@ -1517,7 +1424,6 @@ class App(tk.Tk):
         ttk.Button(bar, text=t("gis_install"), command=lambda: self.gis_go("install", data, pm, win)).pack(side="left")
         ttk.Button(bar, text=t("gis_uninstall"), command=lambda: self.gis_go("uninstall", data, pm, win)).pack(side="left", padx=8)
         ttk.Button(bar, text=t("set_close"), command=win.destroy).pack(side="right")
-        ttk.Button(bar, text="OpenGeos →", command=self.open_opengeos).pack(side="right", padx=8)
 
     def gis_go(self, action, data, pm, win):
         """Install / remove the ticked GIS programs through the distribution's package manager (administrator password)."""

@@ -1,0 +1,1662 @@
+{
+ "schema_version": 1,
+ "applications": [
+  {
+   "id": "claude",
+   "name": {
+    "en": "Claude Desktop (beta)",
+    "ka": "Claude Desktop (ბეტა)"
+   },
+   "description": {
+    "en": "the Claude app: Chat, Cowork, Claude Code; Ubuntu / Debian / Mint; from Anthropic's apt repository",
+    "ka": "Claude-ის აპლიკაცია: Chat, Cowork, Claude Code; Ubuntu / Debian / Mint; Anthropic-ის apt რეპოზიტორიიდან"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "claude"
+    }
+   ],
+   "launch_command": [
+    "claude-desktop"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://code.claude.com/docs/en/desktop-linux",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/Claude",
+    "~/.cache/Claude"
+   ]
+  },
+  {
+   "id": "vscode",
+   "name": {
+    "en": "Visual Studio Code",
+    "ka": "Visual Studio Code"
+   },
+   "description": {
+    "en": "code editor; from Microsoft's apt repository (key fingerprint checked); updates via apt",
+    "ka": "კოდის რედაქტორი; Microsoft-ის apt რეპოზიტორიიდან (გასაღების თითის ანაბეჭდი მოწმდება); განახლება apt-ით"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "vscode"
+    },
+    {
+     "type": "flatpak",
+     "ref": "com.visualstudio.code"
+    }
+   ],
+   "launch_command": [
+    "code"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://code.visualstudio.com/docs/setup/linux",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/Code",
+    "~/.vscode",
+    "~/.vscode-shared",
+    "~/.cache/Code"
+   ]
+  },
+  {
+   "id": "virtualbox",
+   "name": {
+    "en": "VirtualBox 7.2",
+    "ka": "VirtualBox 7.2"
+   },
+   "description": {
+    "en": "virtual machines; from Oracle's apt repository (key fingerprint checked), adds you to vboxusers; Debian / Ubuntu / Mint",
+    "ka": "ვირტუალური მანქანები; Oracle-ის apt რეპოზიტორიიდან (გასაღების თითის ანაბეჭდი მოწმდება), გამატებთ vboxusers ჯგუფში; Debian / Ubuntu / Mint"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "virtualbox"
+    }
+   ],
+   "launch_command": [
+    "virtualbox"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://www.virtualbox.org/wiki/Linux_Downloads",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/VirtualBox",
+    "~/VirtualBox VMs"
+   ]
+  },
+  {
+   "id": "codex",
+   "name": {
+    "en": "Codex CLI (OpenAI)",
+    "ka": "Codex CLI (OpenAI)"
+   },
+   "description": {
+    "en": "OpenAI's coding agent for the terminal; one program from GitHub, SHA-256 checked, for you only (no password); sign-in happens inside Codex",
+    "ka": "OpenAI-ის კოდის აგენტი ტერმინალისთვის; ერთი პროგრამა GitHub-იდან, SHA-256 მოწმდება, მხოლოდ თქვენთვის (პაროლის გარეშე); ავტორიზაცია Codex-შივე ხდება"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "codex"
+    }
+   ],
+   "launch_command": null,
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/openai/codex#installing-and-running-codex-cli",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": [
+    "~/.codex"
+   ]
+  },
+  {
+   "id": "flutter",
+   "name": {
+    "en": "Flutter SDK (with Dart)",
+    "ka": "Flutter SDK (Dart-ით)"
+   },
+   "description": {
+    "en": "build apps for mobile, web and desktop; Google's release archive (~1.6 GB, SHA-256 checked) in ~/development/flutter, with the prerequisites from the docs; includes the Dart SDK",
+    "ka": "აპლიკაციები მობილურისთვის, ვებისთვის და დესკტოპისთვის; Google-ის ოფიციალური არქივი (~1.6 GB, SHA-256 მოწმდება) ~/development/flutter-ში, დოკუმენტაციის წინაპირობებით; შეიცავს Dart SDK-ს"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "flutter"
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://docs.flutter.dev/install/manual",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": [
+    "~/.pub-cache",
+    "~/.config/flutter",
+    "~/.config/dart"
+   ]
+  },
+  {
+   "id": "flutter-linux",
+   "name": {
+    "en": "Flutter: Linux desktop tools (optional)",
+    "ka": "Flutter: Linux დესკტოპის ხელსაწყოები (არასავალდებულო)"
+   },
+   "description": {
+    "en": "only to build Linux desktop apps (clang, cmake, ninja, pkg-config, GTK 3 and liblzma headers; ~300 MB from your distribution); not needed for web, Android or the Dart commands",
+    "ka": "მხოლოდ Linux დესკტოპ აპების ასაგებად (clang, cmake, ninja, pkg-config, GTK 3 და liblzma-ს header-ები; ~300 MB თქვენი დისტრიბუციიდან); ვებისთვის, Android-ისა და Dart-ის ბრძანებებისთვის საჭირო არაა"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "flutter-linux"
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://docs.flutter.dev/install/manual",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": []
+  },
+  {
+   "id": "dart",
+   "name": {
+    "en": "Dart SDK (standalone)",
+    "ka": "Dart SDK (ცალკე)"
+   },
+   "description": {
+    "en": "only if you want Dart without Flutter (Flutter already includes Dart); Google's apt repository, signing key checked; Debian / Ubuntu / Mint",
+    "ka": "მხოლოდ თუ Dart გინდათ Flutter-ის გარეშე (Flutter-ში Dart უკვე შედის); Google-ის apt რეპოზიტორია, ხელმოწერის გასაღები მოწმდება; Debian / Ubuntu / Mint"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "dart"
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://dart.dev/get-dart",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.pub-cache"
+   ]
+  },
+  {
+   "id": "android-studio",
+   "name": {
+    "en": "Android Studio",
+    "ka": "Android Studio"
+   },
+   "description": {
+    "en": "Google's IDE for Android apps (emulator, SDK manager); the tarball from developer.android.com (~1.6 GB, SHA-256 from Google's page checked) in ~/.local/share/android-studio, no administrator password; x86-64",
+    "ka": "Google-ის IDE Android აპლიკაციებისთვის (ემულატორი, SDK მენეჯერი); არქივი developer.android.com-იდან (~1.6 GB, Google-ის გვერდზე გამოქვეყნებული SHA-256 მოწმდება) ~/.local/share/android-studio-ში, ადმინისტრატორის პაროლის გარეშე; x86-64"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "android-studio"
+    }
+   ],
+   "launch_command": [
+    "android-studio"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://developer.android.com/studio",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": [
+    "~/Android",
+    "~/.android",
+    "~/.config/Google",
+    "~/.cache/Google",
+    "~/.local/share/Google"
+   ]
+  },
+  {
+   "id": "tabby",
+   "name": {
+    "en": "Tabby",
+    "ka": "Tabby"
+   },
+   "description": {
+    "en": "terminal with SSH / serial; .deb from GitHub, SHA-256 checked (~130 MB)",
+    "ka": "ტერმინალი SSH / serial-ით; .deb GitHub-იდან, SHA-256 მოწმდება (~130 MB)"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "tabby"
+    }
+   ],
+   "launch_command": [
+    "tabby"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/Eugeny/tabby",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/tabby"
+   ]
+  },
+  {
+   "id": "electerm",
+   "name": {
+    "en": "Electerm",
+    "ka": "Electerm"
+   },
+   "description": {
+    "en": "SSH / SFTP / telnet / serial client; .deb / .rpm from GitHub, SHA-256 checked (~100 MB)",
+    "ka": "SSH / SFTP / telnet / serial კლიენტი; .deb / .rpm GitHub-იდან, SHA-256 მოწმდება (~100 MB)"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "electerm"
+    }
+   ],
+   "launch_command": [
+    "electerm"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/electerm/electerm",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/electerm"
+   ]
+  },
+  {
+   "id": "discord",
+   "name": {
+    "en": "Discord",
+    "ka": "Discord"
+   },
+   "description": {
+    "en": "chat and voice; the publisher's own .deb (no checksum is published, only HTTPS)",
+    "ka": "ჩატი და ხმა; გამომცემლის საკუთარი .deb (კონტროლური ჯამი არ ქვეყნდება, მხოლოდ HTTPS)"
+   },
+   "category": "net",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "discord"
+    },
+    {
+     "type": "flatpak",
+     "ref": "com.discordapp.Discord"
+    }
+   ],
+   "launch_command": [
+    "discord"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://discord.com/download",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/discord"
+   ]
+  },
+  {
+   "id": "rustdesk",
+   "name": {
+    "en": "RustDesk",
+    "ka": "RustDesk"
+   },
+   "description": {
+    "en": "remote desktop; .deb from the project's GitHub release, SHA-256 checked",
+    "ka": "დისტანციური სამუშაო მაგიდა; .deb პროექტის GitHub-იდან, SHA-256 მოწმდება"
+   },
+   "category": "net",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "rustdesk"
+    },
+    {
+     "type": "flatpak",
+     "ref": "com.rustdesk.RustDesk"
+    }
+   ],
+   "launch_command": [
+    "rustdesk"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/rustdesk/rustdesk",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/rustdesk",
+    "~/.local/share/logs/RustDesk"
+   ]
+  },
+  {
+   "id": "tetheron",
+   "name": {
+    "en": "Tetheron",
+    "ka": "Tetheron"
+   },
+   "description": {
+    "en": "Android phone on the Linux desktop: notifications, SMS, calls, files, screen (very new project); .deb for Ubuntu 24.04+ / Mint 22+ / Debian 13+, SHA-256 checked",
+    "ka": "Android ტელეფონი Linux-ის სამუშაო მაგიდაზე: შეტყობინებები, SMS, ზარები, ფაილები, ეკრანი (ძალიან ახალი პროექტი); .deb Ubuntu 24.04+ / Mint 22+ / Debian 13+, SHA-256 მოწმდება"
+   },
+   "category": "net",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "tetheron"
+    }
+   ],
+   "launch_command": [
+    "tether"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/tetheron/tetheron",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/tether",
+    "~/.local/share/tether",
+    "~/.cache/tether"
+   ]
+  },
+  {
+   "id": "brave",
+   "name": {
+    "en": "Brave Browser",
+    "ka": "Brave Browser"
+   },
+   "description": {
+    "en": "web browser; runs Brave's own install script (you see it first), adds Brave's repository",
+    "ka": "ბრაუზერი; უშვებს Brave-ის საკუთარ ინსტალაციის სკრიპტს (წინასწარ ნახავთ), ამატებს Brave-ის რეპოზიტორიას"
+   },
+   "category": "net",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "brave"
+    },
+    {
+     "type": "flatpak",
+     "ref": "com.brave.Browser"
+    }
+   ],
+   "launch_command": [
+    "brave-browser"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://brave.com/linux/",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/BraveSoftware",
+    "~/.cache/BraveSoftware"
+   ]
+  },
+  {
+   "id": "etcher",
+   "name": {
+    "en": "balenaEtcher",
+    "ka": "balenaEtcher"
+   },
+   "description": {
+    "en": "write an OS image to a USB stick / SD card (downloads ~120 MB from the publisher)",
+    "ka": "OS-ის იმიჯის ჩაწერა USB ფლეშკაზე / SD ბარათზე (ჩამოტვირთავს ~120 MB გამომცემლისგან)"
+   },
+   "category": "disk",
+   "icon": "",
+   "supported_distributions": [
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "etcher"
+    }
+   ],
+   "launch_command": [
+    "balena-etcher"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://etcher.balena.io/#download-etcher",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/balenaEtcher"
+   ]
+  },
+  {
+   "id": "ventoy",
+   "name": {
+    "en": "Ventoy",
+    "ka": "Ventoy"
+   },
+   "description": {
+    "en": "make a USB stick bootable with many ISO files (just copy the ISOs); from the project's GitHub release, SHA-256 checked (~20 MB)",
+    "ka": "USB ფლეშკის ჩამტვირთავად გადაქცევა მრავალი ISO ფაილისთვის (ISO-ებს უბრალოდ აკოპირებთ); პროექტის GitHub-იდან, SHA-256 მოწმდება (~20 MB)"
+   },
+   "category": "disk",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "ventoy"
+    }
+   ],
+   "launch_command": [
+    "ventoy"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://www.ventoy.net/en/download.html",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": [
+    "~/.config/ventoy",
+    "~/.cache/ventoy"
+   ]
+  },
+  {
+   "id": "brasero",
+   "name": {
+    "en": "Brasero",
+    "ka": "Brasero"
+   },
+   "description": {
+    "en": "burn CDs and DVDs (from your distribution's repositories)",
+    "ka": "CD და DVD დისკების ჩაწერა (თქვენი დისტრიბუციის რეპოზიტორიიდან)"
+   },
+   "category": "disk",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "brasero"
+      ],
+      "dnf": [
+       "brasero"
+      ],
+      "pacman": [
+       "brasero"
+      ],
+      "zypper": [
+       "brasero"
+      ],
+      "apk": [
+       "brasero"
+      ]
+     }
+    }
+   ],
+   "launch_command": [
+    "brasero"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "command",
+    "value": "brasero"
+   },
+   "uninstall_method": "source",
+   "website": "https://gitlab.gnome.org/GNOME/brasero",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/brasero"
+   ]
+  },
+  {
+   "id": "xfburn",
+   "name": {
+    "en": "Xfburn",
+    "ka": "Xfburn"
+   },
+   "description": {
+    "en": "light CD/DVD burner (Xfce); from your distribution's repositories",
+    "ka": "მსუბუქი CD/DVD ჩამწერი (Xfce); თქვენი დისტრიბუციის რეპოზიტორიიდან"
+   },
+   "category": "disk",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "xfburn"
+      ],
+      "dnf": [
+       "xfburn"
+      ],
+      "pacman": [
+       "xfburn"
+      ],
+      "zypper": [
+       "xfburn"
+      ],
+      "apk": [
+       "xfburn"
+      ]
+     }
+    }
+   ],
+   "launch_command": [
+    "xfburn"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "command",
+    "value": "xfburn"
+   },
+   "uninstall_method": "source",
+   "website": "https://docs.xfce.org/apps/xfburn/start",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/xfburn"
+   ]
+  },
+  {
+   "id": "k3b",
+   "name": {
+    "en": "K3b",
+    "ka": "K3b"
+   },
+   "description": {
+    "en": "full CD/DVD/Blu-ray burner (KDE, brings many KDE libraries); from your distribution's repositories",
+    "ka": "სრული CD/DVD/Blu-ray ჩამწერი (KDE, ბევრ KDE ბიბლიოთეკას მოიტანს); თქვენი დისტრიბუციის რეპოზიტორიიდან"
+   },
+   "category": "disk",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "k3b"
+      ],
+      "dnf": [
+       "k3b"
+      ],
+      "pacman": [
+       "k3b"
+      ],
+      "zypper": [
+       "k3b"
+      ],
+      "apk": [
+       "k3b"
+      ]
+     }
+    }
+   ],
+   "launch_command": [
+    "k3b"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "command",
+    "value": "k3b"
+   },
+   "uninstall_method": "source",
+   "website": "https://apps.kde.org/k3b/",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/k3brc",
+    "~/.local/share/k3b"
+   ]
+  },
+  {
+   "id": "unrar",
+   "name": {
+    "en": "unrar",
+    "ka": "unrar"
+   },
+   "description": {
+    "en": "extract .rar archives (command line: unrar x file.rar); from your distribution's repositories (Debian: the free unrar-free)",
+    "ka": "RAR არქივების გახსნა (ბრძანება: unrar x file.rar); თქვენი დისტრიბუციის რეპოზიტორიიდან (Debian-ზე — თავისუფალი unrar-free)"
+   },
+   "category": "tools",
+   "icon": "",
+   "supported_distributions": [
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "unrar"
+      ],
+      "dnf": [
+       "unrar"
+      ],
+      "pacman": [
+       "unrar"
+      ],
+      "zypper": [
+       "unrar"
+      ]
+     },
+     "fallback": {
+      "apt": [
+       "unrar-free"
+      ]
+     }
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "command",
+    "value": "unrar"
+   },
+   "uninstall_method": "source",
+   "website": "https://www.rarlab.com",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": []
+  },
+  {
+   "id": "git",
+   "name": {
+    "en": "git",
+    "ka": "git"
+   },
+   "description": {
+    "en": "version control (command line: git); from your distribution's repositories",
+    "ka": "ვერსიების კონტროლი (ბრძანება: git); თქვენი დისტრიბუციის რეპოზიტორიიდან"
+   },
+   "category": "tools",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "git"
+      ],
+      "dnf": [
+       "git"
+      ],
+      "pacman": [
+       "git"
+      ],
+      "zypper": [
+       "git"
+      ],
+      "apk": [
+       "git"
+      ]
+     }
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "command",
+    "value": "git"
+   },
+   "uninstall_method": "source",
+   "website": "https://git-scm.com",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.gitconfig"
+   ]
+  },
+  {
+   "id": "curl",
+   "name": {
+    "en": "curl",
+    "ka": "curl"
+   },
+   "description": {
+    "en": "download and test URLs from the terminal (command line: curl); from your distribution's repositories",
+    "ka": "ფაილების ჩამოტვირთვა და URL-ების შემოწმება ტერმინალიდან (ბრძანება: curl); თქვენი დისტრიბუციის რეპოზიტორიიდან"
+   },
+   "category": "tools",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "curl"
+      ],
+      "dnf": [
+       "curl"
+      ],
+      "pacman": [
+       "curl"
+      ],
+      "zypper": [
+       "curl"
+      ],
+      "apk": [
+       "curl"
+      ]
+     }
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "command",
+    "value": "curl"
+   },
+   "uninstall_method": "source",
+   "website": "https://curl.se",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": []
+  },
+  {
+   "id": "vim",
+   "name": {
+    "en": "vim",
+    "ka": "vim"
+   },
+   "description": {
+    "en": "terminal text editor (command line: vim); from your distribution's repositories",
+    "ka": "ტექსტური რედაქტორი ტერმინალისთვის (ბრძანება: vim); თქვენი დისტრიბუციის რეპოზიტორიიდან"
+   },
+   "category": "tools",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "vim"
+      ],
+      "dnf": [
+       "vim-enhanced"
+      ],
+      "pacman": [
+       "vim"
+      ],
+      "zypper": [
+       "vim"
+      ],
+      "apk": [
+       "vim"
+      ]
+     }
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "command",
+    "value": "vim"
+   },
+   "uninstall_method": "source",
+   "website": "https://www.vim.org",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.vimrc",
+    "~/.vim"
+   ]
+  },
+  {
+   "id": "htop",
+   "name": {
+    "en": "htop",
+    "ka": "htop"
+   },
+   "description": {
+    "en": "interactive process and memory monitor (command line: htop); from your distribution's repositories",
+    "ka": "პროცესებისა და მეხსიერების ინტერაქტიური მონიტორი (ბრძანება: htop); თქვენი დისტრიბუციის რეპოზიტორიიდან"
+   },
+   "category": "tools",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "htop"
+      ],
+      "dnf": [
+       "htop"
+      ],
+      "pacman": [
+       "htop"
+      ],
+      "zypper": [
+       "htop"
+      ],
+      "apk": [
+       "htop"
+      ]
+     }
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "command",
+    "value": "htop"
+   },
+   "uninstall_method": "source",
+   "website": "https://htop.dev",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/htop"
+   ]
+  },
+  {
+   "id": "net-tools",
+   "name": {
+    "en": "net-tools",
+    "ka": "net-tools"
+   },
+   "description": {
+    "en": "classic network tools ifconfig, netstat, route (command line); from your distribution's repositories",
+    "ka": "კლასიკური ქსელის ხელსაწყოები ifconfig, netstat, route (ბრძანება); თქვენი დისტრიბუციის რეპოზიტორიიდან"
+   },
+   "category": "tools",
+   "icon": "",
+   "supported_distributions": [
+    "alpine",
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "net-tools"
+      ],
+      "dnf": [
+       "net-tools"
+      ],
+      "pacman": [
+       "net-tools"
+      ],
+      "zypper": [
+       "net-tools"
+      ],
+      "apk": [
+       "net-tools"
+      ]
+     }
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "command",
+    "value": "ifconfig"
+   },
+   "uninstall_method": "source",
+   "website": "https://net-tools.sourceforge.io",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": []
+  },
+  {
+   "id": "filee",
+   "name": {
+    "en": "Filee",
+    "ka": "Filee"
+   },
+   "description": {
+    "en": "file converter: drag files, drop on a format (images, PDF, Office, video, archives, 260+ formats, offline); for you only, no password",
+    "ka": "ფაილების გადამყვანი: გადაათრიეთ ფაილები ფორმატზე (სურათები, PDF, Office, ვიდეო, არქივები, 260+ ფორმატი, ინტერნეტის გარეშე); მხოლოდ თქვენთვის, პაროლის გარეშე"
+   },
+   "category": "tools",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "filee"
+    }
+   ],
+   "launch_command": null,
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/KnifeLemon/Filee",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": [
+    "~/.config/Filee",
+    "~/.local/share/Filee"
+   ]
+  },
+  {
+   "id": "winboat",
+   "name": {
+    "en": "WinBoat",
+    "ka": "WinBoat"
+   },
+   "description": {
+    "en": "run Windows apps on Linux (needs Docker + KVM); .deb from GitHub, SHA-256 checked (~120 MB)",
+    "ka": "Windows-ის აპების გაშვება Linux-ზე (სჭირდება Docker + KVM); .deb GitHub-იდან, SHA-256 მოწმდება (~120 MB)"
+   },
+   "category": "more",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "winboat"
+    }
+   ],
+   "launch_command": [
+    "winboat"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/TibixDev/winboat",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/winboat",
+    "~/.winboat"
+   ]
+  },
+  {
+   "id": "raven",
+   "name": {
+    "en": "Raven (experimental)",
+    "ka": "Raven (ექსპერიმენტული)"
+   },
+   "description": {
+    "en": "run Windows programs on Linux without Wine (nightly pre-release, x86_64); the project's archive, SHA-256 from its SHA256SUMS (~40 MB)",
+    "ka": "Windows-ის პროგრამების გაშვება Linux-ზე Wine-ის გარეშე (nightly pre-release, x86_64); პროექტის არქივი, SHA-256 მისი SHA256SUMS-იდან (~40 MB)"
+   },
+   "category": "more",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "raven"
+    }
+   ],
+   "launch_command": null,
+   "terminal": true,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://useraven.org",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": [
+    "~/.local/share/raven"
+   ]
+  },
+  {
+   "id": "artcraft",
+   "name": {
+    "en": "ArtCraft Launcher",
+    "ka": "ArtCraft Launcher"
+   },
+   "description": {
+    "en": "ArtCraft launcher; .deb from GitHub, SHA-256 checked",
+    "ka": "ArtCraft-ის გამშვები; .deb GitHub-იდან, SHA-256 მოწმდება"
+   },
+   "category": "more",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "artcraft"
+    }
+   ],
+   "launch_command": [
+    "artcraft-launcher"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://github.com/storytold/craft-launcher",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.local/share/ai.storyteller.artcraft-launcher",
+    "~/.config/ai.storyteller.artcraft-launcher",
+    "~/.cache/ai.storyteller.artcraft-launcher"
+   ]
+  },
+  {
+   "id": "qgis-distro",
+   "name": {
+    "en": "QGIS (your distribution's version)",
+    "ka": "QGIS (თქვენი დისტრიბუციის ვერსია)"
+   },
+   "description": {
+    "en": "GIS: Desktop Applications",
+    "ka": "GIS: დესკტოპ პროგრამა"
+   },
+   "category": "gis",
+   "icon": "",
+   "supported_distributions": [
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "qgis"
+      ],
+      "dnf": [
+       "qgis"
+      ],
+      "pacman": [
+       "qgis"
+      ],
+      "zypper": [
+       "qgis"
+      ]
+     }
+    }
+   ],
+   "launch_command": [
+    "qgis"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://qgis.org/resources/installation-guide/#linux",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": []
+  },
+  {
+   "id": "qgis-flathub-stable",
+   "name": {
+    "en": "QGIS - latest stable (Flathub, for you only)",
+    "ka": "QGIS: უახლესი სტაბილური (Flathub, მხოლოდ თქვენთვის)"
+   },
+   "description": {
+    "en": "GIS: Desktop Applications",
+    "ka": "GIS: დესკტოპ პროგრამა"
+   },
+   "category": "gis",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "flatpak",
+     "ref": "org.qgis.qgis",
+     "branch": "stable"
+    }
+   ],
+   "launch_command": null,
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://flathub.org/apps/org.qgis.qgis",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": []
+  },
+  {
+   "id": "qgis-flathub-lts",
+   "name": {
+    "en": "QGIS - long-term release LTR (Flathub, for you only)",
+    "ka": "QGIS: გრძელვადიანი ვერსია LTR (Flathub, მხოლოდ თქვენთვის)"
+   },
+   "description": {
+    "en": "GIS: Desktop Applications",
+    "ka": "GIS: დესკტოპ პროგრამა"
+   },
+   "category": "gis",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "flatpak",
+     "ref": "org.qgis.qgis",
+     "branch": "lts"
+    }
+   ],
+   "launch_command": null,
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://flathub.org/apps/org.qgis.qgis",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": []
+  },
+  {
+   "icon": "",
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "documentation": "",
+   "dependencies": [],
+   "permissions": [
+    "admin"
+   ],
+   "id": "bruno",
+   "name": {
+    "en": "Bruno",
+    "ka": "Bruno"
+   },
+   "description": {
+    "en": "API client (alternative to Postman; your collections are plain files); .deb / .rpm from the project's GitHub release, SHA-256 checked",
+    "ka": "API კლიენტი (Postman-ის ალტერნატივა; თქვენი კოლექციები უბრალო ფაილებია); .deb / .rpm პროექტის GitHub-იდან, SHA-256 მოწმდება"
+   },
+   "category": "dev",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "bruno"
+    },
+    {
+     "type": "flatpak",
+     "ref": "com.usebruno.Bruno"
+    }
+   ],
+   "launch_command": [
+    "bruno"
+   ],
+   "website": "https://www.usebruno.com/",
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "user_data": [
+    "~/.config/bruno"
+   ]
+  },
+  {
+   "icon": "",
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "documentation": "",
+   "dependencies": [],
+   "permissions": [
+    "admin"
+   ],
+   "id": "postman",
+   "name": {
+    "en": "Postman",
+    "ka": "Postman"
+   },
+   "description": {
+    "en": "API platform (account sign-in needed); from Flathub (not verified by Postman) or from the Snap Store, where Postman, Inc. is the verified publisher. Postman publishes no checksum for its own download, so there is no direct download here",
+    "ka": "API პლატფორმა (საჭიროა ანგარიშით შესვლა); Flathub-იდან (Postman-ის მიერ დადასტურებული არ არის) ან Snap Store-დან, სადაც Postman, Inc. დადასტურებული გამომცემელია. Postman საკუთარ გადმოწერაზე კონტროლურ ჯამს არ აქვეყნებს, ამიტომ პირდაპირი გადმოწერა აქ არ არის"
+   },
+   "category": "dev",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "flatpak",
+     "ref": "com.getpostman.Postman"
+    },
+    {
+     "type": "snap",
+     "name": "postman"
+    }
+   ],
+   "launch_command": [
+    "postman"
+   ],
+   "website": "https://www.postman.com/downloads/",
+   "architecture": [
+    "x86_64"
+   ],
+   "user_data": [
+    "~/.config/Postman"
+   ]
+  }
+ ]
+}

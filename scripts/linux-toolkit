@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run Linux Toolkit 2.0 from this checkout.
+root="$(dirname "$(dirname "$(readlink -f "$0")")")"
+python="${LINUX_TOOLKIT_PYTHON:-}"
+[ -n "$python" ] || { [ -x "$root/.venv/bin/python" ] && python="$root/.venv/bin/python" || python=python3; }
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$python" -m linux_toolkit "$@"

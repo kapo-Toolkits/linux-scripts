@@ -15,11 +15,23 @@ fi
 command -v python3 >/dev/null || { echo "PREP: python3 could not be installed - package mirror problem"; exit 1; }
 python3 --version
 cp -r /repo /work && cd /work
-python3 tests/test_units.py 2>&1 | tail -1 | grep -q "^OK" && echo "PASS unit tests" || { echo "FAIL unit tests"; python3 tests/test_units.py 2>&1 | grep -E "^(FAIL|ERROR)|Error|Ran" | head -20; exit 1; }
-python3 tests/test_qgis_distros.py 2>&1 | tail -1 | grep -q "^OK" && echo "PASS qgis distribution tests" || { echo "FAIL qgis distribution tests"; python3 tests/test_qgis_distros.py 2>&1 | tail -15; exit 1; }
-python3 tests/test_qgis_installer.py 2>&1 | tail -1 | grep -q "^OK" && echo "PASS qgis-installer tests" || { echo "FAIL qgis-installer tests"; python3 tests/test_qgis_installer.py 2>&1 | tail -15; exit 1; }
+suite() {  # $1 label, $2 test file; one run, so that what failed is what gets printed
+  python3 "$2" >/tmp/suite.log 2>&1; code=$?
+  if [ "$code" = 0 ] && grep -q "^OK" /tmp/suite.log; then
+    echo "PASS $1"
+    tail -n 1 /tmp/suite.log | grep -q "^OK" || echo "note: output after the result: $(tail -n 1 /tmp/suite.log | cut -c1-200)"
+    return
+  fi
+  echo "FAIL $1 (exit $code)"
+  grep -E "^(FAIL|ERROR|Traceback|AssertionError|Ran |OK)|Error:" /tmp/suite.log | head -30
+  echo "--- last lines"; tail -n 15 /tmp/suite.log | cut -c1-200
+  exit 1
+}
+suite "unit tests" tests/test_units.py
+suite "qgis distribution tests" tests/test_qgis_distros.py
+suite "qgis-installer tests" tests/test_qgis_installer.py
 bash ./install.sh --prefix /tmp/pfx all >/dev/null 2>&1 || { echo "FAIL install.sh"; exit 1; }
-n=$(python3 -c "import os;print(sum(len(f) for _,_,f in os.walk(\"/tmp/pfx\")))"); [ "$n" = 72 ] && echo "PASS install.sh ($n files)" || { echo "FAIL install.sh ($n files)"; exit 1; }
+n=$(python3 -c "import os;print(sum(len(f) for _,_,f in os.walk(\"/tmp/pfx\")))"); [ "$n" = 76 ] && echo "PASS install.sh ($n files)" || { echo "FAIL install.sh ($n files)"; exit 1; }
 bash ./install.sh --prefix /tmp/pfx --uninstall all >/dev/null 2>&1
 n=$(python3 -c "import os;print(sum(len(f) for _,_,f in os.walk(\"/tmp/pfx\")))"); [ "$n" = 0 ] && echo "PASS uninstall" || { echo "FAIL uninstall ($n left)"; exit 1; }
 python3 tests/pkgnames_check.py

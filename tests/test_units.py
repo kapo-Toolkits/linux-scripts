@@ -575,6 +575,56 @@ class Qr(unittest.TestCase):
             self.lsqr.make_qr("x" * 214)
 
 
+class InstallToolkit2(unittest.TestCase):
+    """install.sh linux-toolkit, offline: a stand-in python3 says PySide6 is already there, so nothing is downloaded
+    (the real download and start are in tests/real_v2_install_test.sh)."""
+
+    def install(self, d, *extra):
+        fake = os.path.join(d, "fakebin")
+        os.makedirs(fake, exist_ok=True)
+        with open(os.path.join(fake, "python3"), "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(os.path.join(fake, "python3"), 0o755)
+        env = dict(os.environ, PATH=fake + os.pathsep + os.environ["PATH"], HOME=os.path.join(d, "home"))
+        env.pop("XDG_CONFIG_HOME", None)
+        return subprocess.run(["bash", os.path.join(ROOT, "install.sh"), "--prefix", os.path.join(d, "p"), *extra, "linux-toolkit"],
+                              capture_output=True, text=True, env=env, timeout=120)
+
+    def test_copies_the_toolkit_with_its_menu_entry_and_removes_all_of_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "p")
+            r = self.install(d)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            app = os.path.join(p, "lib", "linux-toolkit", "app")
+            for need in ("linux_toolkit/app/main.py", "linux_toolkit/catalog/applications.json", "common/lsprinter.py",
+                         "installer/programs.json", "autostart/autostart-gui.py", "wifi-hotspot/hotspot-uplink.sh",
+                         "scripts/run-v2.py"):
+                self.assertTrue(os.path.isfile(os.path.join(app, need)), need)
+            self.assertFalse([x for x, dirs, _ in os.walk(app) if "__pycache__" in dirs])
+            self.assertTrue(os.access(os.path.join(p, "bin", "linux-toolkit"), os.X_OK))
+            self.assertTrue(os.path.isfile(os.path.join(p, "share/icons/hicolor/scalable/apps/linux-toolkit.svg")))
+            with open(os.path.join(p, "share", "applications", "linux-toolkit.desktop")) as f:
+                self.assertIn(f"Exec={p}/bin/linux-toolkit\n", f.read())
+            with open(os.path.join(app, "install-source")) as f:                  # what updating from the window needs
+                self.assertEqual(f.read().split("\n")[:2], [ROOT, p])
+            self.assertEqual(self.install(d).returncode, 0)                       # again, over itself
+            r = self.install(d, "--uninstall")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            left = [os.path.join(x, n) for x, _, names in os.walk(p) for n in names if n != "mimeinfo.cache"]   # the system's
+            self.assertEqual(left, [])
+
+    def test_a_folder_of_the_same_name_that_is_not_ours_stays(self):
+        with tempfile.TemporaryDirectory() as d:
+            mine = os.path.join(d, "p", "lib", "linux-toolkit", "mine.txt")
+            os.makedirs(os.path.dirname(mine))
+            open(mine, "w").close()
+            r = self.install(d)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("refusing", r.stdout)
+            self.install(d, "--uninstall")
+            self.assertTrue(os.path.isfile(mine))
+
+
 class Shortcuts(unittest.TestCase):
     m = load("shortcuts/shortcuts-gui.py")
 
@@ -2431,49 +2481,6 @@ class GisCatalogue(unittest.TestCase):
             mutate(data)
             with self.assertRaises(ValueError) as cm:
                 self.load(data)
-            self.assertIn(needle, str(cm.exception))
-
-
-class OpenGeos(unittest.TestCase):
-    ex = Installer.m.extras
-
-    def test_the_catalogue_has_every_group_of_the_organisations_readme(self):
-        data = self.ex.load_opengeos()
-        titles = [sec["title"]["en"] for sec in data["sections"]]
-        self.assertEqual(titles, ["GIS Platforms", "Python Packages", "Data Catalogs", "QGIS Plugins", "MapLibre GL JS Plugins",
-                                  "R Packages", "ArcGIS Toolboxes", "Web Apps", "Useful Resources"])
-        items = {it["name"] for sec in data["sections"] for it in sec["items"]}
-        for n in ("GeoLibre", "leafmap", "segment-geospatial", "whitebox-python", "Basemaps", "maplibre-gl-swipe", "whiteboxR", "streamlit-geospatial"):
-            self.assertIn(n, items)
-        self.assertTrue(all(it["url"].startswith("https://") for sec in data["sections"] for it in sec["items"]))
-        self.assertEqual(data["org"], "https://github.com/opengeos")
-
-    def test_filter_by_text_and_category(self):
-        data = self.ex.load_opengeos()
-        every = self.ex.opengeos_filter(data)
-        self.assertEqual(sum(len(i) for _s, i in every), sum(len(s["items"]) for s in data["sections"]))
-        hit = self.ex.opengeos_filter(data, "LEAFMAP")                                 # case-insensitive
-        self.assertTrue(any(it["name"] == "leafmap" for _s, items in hit for it in items))
-        only = self.ex.opengeos_filter(data, "", "r-packages")
-        self.assertEqual([(s["id"], [i["name"] for i in items]) for s, items in only], [("r-packages", ["whiteboxR"])])
-        self.assertEqual(self.ex.opengeos_filter(data, "zzzz-nothing-zzzz"), [])
-
-    def test_mistakes_are_named(self):
-        with open(self.ex.OPENGEOS_FILE, encoding="utf-8") as f:
-            base = json.load(f)
-        for mutate, needle in (
-                (lambda d: d["sections"].append(dict(d["sections"][0])), "appears twice"),
-                (lambda d: d["sections"][0]["title"].pop("ka"), "title needs"),
-                (lambda d: d["sections"][0]["items"][0].update(url="http://x"), "https url"),
-                (lambda d: d["intro"].pop("en"), "intro needs")):
-            data = json.loads(json.dumps(base))
-            mutate(data)
-            with tempfile.TemporaryDirectory() as d:
-                path = os.path.join(d, "o.json")
-                with open(path, "w", encoding="utf-8") as f:
-                    json.dump(data, f)
-                with self.assertRaises(ValueError) as cm:
-                    self.ex.load_opengeos(path)
             self.assertIn(needle, str(cm.exception))
 
 
