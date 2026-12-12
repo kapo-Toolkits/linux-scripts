@@ -5,7 +5,7 @@ import shutil
 import subprocess
 
 # ---------------------------------------------------------------- data
-LATEST, LTR = "4.2.x", "3.44.x"           # per the QGIS installation guide (2026-10)
+LATEST, LTR = "4.4.x", "3.44.x"           # per the QGIS installation guide (2026-12)
 KEY_URL = "https://download.qgis.org/downloads/qgis-archive-keyring.gpg"
 KEY_FPR = "2D7E3441A707FDB3E7059441D155B8E6A419C5BE"   # expires 2027-08-08
 KEYRING = "/etc/apt/keyrings/qgis-archive-keyring.gpg"

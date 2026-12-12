@@ -34,16 +34,16 @@ class Drift(unittest.TestCase):
 
     def test_parse_reads_the_facts(self):
         g = guide_drift.parse(EXCERPT)
-        self.assertEqual((g["latest"], g["ltr"]), ("4.2.x", "3.44.x"))
+        self.assertEqual((g["latest"], g["ltr"]), ("4.4.x", "3.44.x"))
         self.assertEqual(g["codenames"]["debian"], {"bookworm": True, "trixie": False, "sid": False})
         self.assertEqual(g["codenames"]["ubuntu"]["noble"], True)
         self.assertEqual(g["codenames"]["ubuntu"]["resolute"], False)
         self.assertIn("2D7E3441A707FDB3E7059441D155B8E6A419C5BE", g["fingerprints"])
 
     def test_a_new_release_is_reported(self):
-        rc, out = run(EXCERPT.replace("4.2.3", "4.3.0").replace("3.44.15", "3.44.16"))
+        rc, out = run(EXCERPT.replace("4.4.0", "4.5.0").replace("3.44.15", "3.44.16"))
         self.assertEqual(rc, 1)
-        self.assertIn("latest release: guide 4.3.x", out)
+        self.assertIn("latest release: guide 4.5.x", out)
         self.assertNotIn("long-term", out)                    # a point release of the LTR is no drift
 
     def test_a_new_ltr_is_reported(self):
