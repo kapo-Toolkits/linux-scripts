@@ -53,6 +53,28 @@ def share_language(lang: str) -> None:
         pass
 
 TR: dict[str, dict[str, str]] = {
+    'jobs': {'en': 'Jobs', 'ka': 'დავალებები'},
+    'sys_jobs': {'en': 'System queue', 'ka': 'სისტემური რიგი'},
+    'tt_jobs': {'en': 'Your print jobs: pause, resume, cancel (Ctrl+J)', 'ka': 'თქვენი დავალებები: გაჩერება, გაგრძელება, გაუქმება (Ctrl+J)'},
+    'job_pause': {'en': 'Pause', 'ka': 'გაჩერება'},
+    'job_resume': {'en': 'Resume', 'ka': 'გაგრძელება'},
+    'job_retry': {'en': 'Retry', 'ka': 'თავიდან'},
+    'job_cancel': {'en': 'Cancel', 'ka': 'გაუქმება'},
+    'jobs_pause_all': {'en': 'Pause all', 'ka': 'ყველას გაჩერება'},
+    'jobs_resume_all': {'en': 'Resume all', 'ka': 'ყველას გაგრძელება'},
+    'jobs_cancel_all': {'en': 'Cancel all', 'ka': 'ყველას გაუქმება'},
+    'jobs_confirm_cancel': {'en': 'Cancel all {n} jobs?', 'ka': 'გაუქმდეს ყველა დავალება ({n})?'},
+    'jobs_empty': {'en': 'No jobs waiting.', 'ka': 'რიგში დავალებები არ არის.'},
+    'jobs_unreadable': {'en': 'The print queue could not be read.', 'ka': 'ბეჭდვის რიგი ვერ წაიკითხა.'},
+    'job_state_3': {'en': 'Waiting', 'ka': 'რიგშია'},
+    'job_state_4': {'en': 'Paused', 'ka': 'გაჩერებული'},
+    'job_state_5': {'en': 'Printing', 'ka': 'იბეჭდება'},
+    'job_state_6': {'en': 'Stopped', 'ka': 'შეჩერდა შეცდომით'},
+    'col_document': {'en': 'Document', 'ka': 'დოკუმენტი'},
+    'col_state': {'en': 'State', 'ka': 'მდგომარეობა'},
+    'close': {'en': 'Close', 'ka': 'დახურვა'},
+    'conflict_text': {'en': 'The printer driver cannot print with this combination:\n\n{pairs}', 'ka': 'პრინტერის დრაივერი ამ კომბინაციით ვერ ბეჭდავს:\n\n{pairs}'},
+    'conflict_print': {'en': 'Print without that setting', 'ka': 'ამ პარამეტრის გარეშე დაბეჭდვა'},
     # window / actions / menu
     "app_subtitle": {"en": "Universal Print", "ka": "უნივერსალური ბეჭდვა"},
     "open": {"en": "Open…", "ka": "გახსნა…"},
