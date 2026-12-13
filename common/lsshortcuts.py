@@ -10,7 +10,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 TOOLS = [
     {"id": "linux-toolkit", "cmd": "linux-toolkit", "script": "scripts/run-v2.py", "file": "linux-toolkit.desktop",
      "name": {"en": "Linux Toolkit", "ka": "Linux Toolkit"},
-     "comment": {"en": "Software and system center (development version)", "ka": "პროგრამებისა და სისტემის ცენტრი (სამუშაო ვერსია)"},
+     "comment": {"en": "Software and system center", "ka": "პროგრამებისა და სისტემის ცენტრი"},
      "icon": "linux-toolkit", "cats": "System;"},
     {"id": "usb-eject", "cmd": "usb-eject-gui", "script": "usb-eject/usb-eject-gui.py", "file": "usb-eject-gui.desktop",
      "name": {"en": "USB Safe Eject", "ka": "USB უსაფრთხო გამორთვა"},

@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Changed** **Linux Toolkit 2.0.0** is now the main version: `get.sh` installs and opens it (the classic installer window stays as the fallback), and the README starts with it. The state before 2.0 is kept on the `legacy-1.x` branch.
 - **Added** (PrintHub) a *Jobs* window (Ctrl+J): pause, resume, retry and cancel your print jobs with one click, and a button for the desktop's own queue window. Jobs are now named after the file instead of “PrintHub”.
 - **Fixed** (PrintHub) driver settings that cannot work with the chosen paper (borderless on A4 stopped the Epson L1250 filter and left the job stuck) are pointed out before printing, using the driver's own constraint list.
 - **Added** (Linux Toolkit 2.0) *Bluetooth* under System: which adapter works and why one does not, search, pair (the code / PIN questions are asked in the window), connect, forget, send the sound to a speaker, re-plug a USB dongle by software. It is the former `bluetooth-setup` tool, back from its own repository. Tested against recorded transcripts and a fake `bluetoothctl`; **no real device has been paired**.

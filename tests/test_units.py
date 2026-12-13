@@ -2310,6 +2310,35 @@ class GetScript(unittest.TestCase):
                 self.assertNotEqual(f.read(), "edited")                        # replaced by the snapshot's
             self.assertTrue(os.path.exists(os.path.join(dest, "my-notes.txt")))
 
+    def run_start(self, d, install_sh):
+        """get.sh without --no-start, with stand-ins for install.sh and the classic installer."""
+        top = os.path.join(d, "stub", "top")
+        os.makedirs(os.path.join(top, "installer"))
+        with open(os.path.join(top, "install.sh"), "w") as f:
+            f.write(install_sh)
+        with open(os.path.join(top, "installer", "start.sh"), "w") as f:
+            f.write('[ -n "${1:-}" ] || echo CLASSIC-INSTALLER\n')
+        snap = os.path.join(d, "stub.tar.gz")
+        subprocess.run(["tar", "-czf", snap, "-C", os.path.join(d, "stub"), "top"], check=True, capture_output=True)
+        return self.run_get(d, snap=snap)
+
+    def test_installs_and_opens_linux_toolkit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_start(d, 'echo "INSTALL $*"\nmkdir -p "$2/bin"\n'
+                                  'printf "#!/bin/sh\\necho TOOLKIT-2\\n" > "$2/bin/linux-toolkit"\n'
+                                  'chmod +x "$2/bin/linux-toolkit"\n')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("INSTALL --prefix %s linux-toolkit" % os.path.join(d, "home", ".local"), r.stdout)
+            self.assertIn("TOOLKIT-2", r.stdout)
+            self.assertNotIn("CLASSIC-INSTALLER", r.stdout)
+
+    def test_falls_back_to_the_classic_installer(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_start(d, "exit 1\n")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("could not be started here", r.stdout)
+            self.assertIn("CLASSIC-INSTALLER", r.stdout)
+
     def test_an_unrelated_folder_is_never_touched(self):
         with tempfile.TemporaryDirectory() as d:
             other = os.path.join(d, "stuff")
