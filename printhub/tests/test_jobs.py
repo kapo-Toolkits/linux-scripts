@@ -45,7 +45,7 @@ def runner(code=0, out=b""):
 
 
 def main() -> int:
-    app = QApplication.instance() or QApplication([])
+    _app = QApplication.instance() or QApplication([])  # must stay alive for the whole test
 
     found = jobs.parse_jobs(answer((83, 6, "EPSON-L1250", 'ანგარიში, "ბ".pdf', "Filter failed"), (84, 4, "P%20x", "b", "")))
     check("jobs are read with their titles", [(j.id, j.state, j.title) for j in found]
