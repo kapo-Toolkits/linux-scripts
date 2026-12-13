@@ -6,9 +6,9 @@ Most have a small window (English / ქართული) **and** a command lin
 პრაქტიკული Linux ხელსაწყოები კონკრეტული ამოცანებისთვის: თითო საქაღალდე, თითო README, თითოეული დამოუკიდებლად მუშაობს.
 უმეტესს აქვს პატარა ფანჯარა (EN/ქართული) და ბრძანების ხაზიც.
 
-## Linux Toolkit 2.0 (in development · მუშავდება)
+## Linux Toolkit 2.0
 
-One desktop application (PySide6) to find, install, update, open and remove software, with a QGIS page, printers,
+One desktop application to find, install, update, open and remove software, with a QGIS page, printers, hotspot, Bluetooth,
 background tasks, Dark / Light themes and English / Georgian. **Linux first**; other systems are not supported.
 ერთი აპლიკაცია პროგრამების საძებნად, დასაყენებლად, გასაახლებლად და წასაშლელად; QGIS, პრინტერები, მუქი / ღია თემა,
 ქართული / ინგლისური.
@@ -16,20 +16,32 @@ background tasks, Dark / Light themes and English / Georgian. **Linux first**; o
 ![Home, light, English](docs/images/home-light-en_US.png)
 ![Software Center, dark, Georgian](docs/images/software-dark-ka_GE.png)
 
+**Get it · დაყენება** (no git, no `sudo`):
+
 ```bash
-sh scripts/setup-v2.sh        # private Python environment with PySide6 (~250 MB), no sudo
-scripts/linux-toolkit
+curl -fsSLO https://raw.githubusercontent.com/kapo-Toolkits/linux-scripts/main/get.sh
 ```
 
-Or install it with a menu entry: `./install.sh --prefix "$HOME/.local" linux-toolkit`
-([details](docs/INSTALLATION.md)).
+```bash
+sh get.sh                  # read it first: it is short
+```
+
+It downloads the newest commit of `main` over HTTPS into `~/linux-scripts`, installs Linux Toolkit 2.0 into `~/.local` and opens
+it (about 250 MB more when the system has no PySide6). Later you start it from the menu or with `linux-toolkit`; to update, run
+`sh get.sh` again. Needs Python 3.10+ with `venv` (Debian / Ubuntu / Mint: `sudo apt install python3-venv`); where 2.0 cannot
+run, the classic installer window opens instead.
+
+Already have a clone: `./install.sh --prefix ~/.local linux-toolkit` ([details](docs/INSTALLATION.md)).
 
 Tested engine (containers): Debian 13, Ubuntu 24.04, Fedora, Arch, openSUSE Tumbleweed, Alpine (engine only). What is
-tested and what is not: [docs/DISTRIBUTIONS.md](docs/DISTRIBUTIONS.md). **Known limitations:** the other tools below still
-open in their own windows, no AUR route yet, no update from inside the window yet, and the password flow has not been tried on a real
-desktop. [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) ·
-[Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Migration](docs/MIGRATION_V2.md) ·
-[Progress](docs/PROGRESS.md)
+tested and what is not: [docs/DISTRIBUTIONS.md](docs/DISTRIBUTIONS.md). **Known limitations:** some of the tools below still
+open in their own windows, no AUR route yet, the password prompt has had little testing on real desktops and Bluetooth has not
+been tried with a real device. [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[Development](docs/DEVELOPMENT.md) · [Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) ·
+[Migration](docs/MIGRATION_V2.md) · [Progress](docs/PROGRESS.md)
+
+The previous version, without 2.0, stays on the [`legacy-1.x`](https://github.com/kapo-Toolkits/linux-scripts/tree/legacy-1.x)
+branch for the time being. · წინა ვერსია დროებით `legacy-1.x` ბრენჩზეა.
 
 ## The tools · ხელსაწყოები
 
@@ -60,16 +72,7 @@ Bluetooth (which adapter works, pairing, sound output) is in Linux Toolkit 2.0: 
 
 ## Install · დაყენება
 
-**New computer, one file** (no git, no manual unpacking):
-
-```bash
-curl -fsSLO https://raw.githubusercontent.com/kapo-Toolkits/linux-scripts/main/get.sh
-sh get.sh                  # read it first: it is short
-```
-
-`get.sh` asks GitHub for the newest commit of `main`, downloads exactly that snapshot over HTTPS, refuses archives with links or paths that leave the
-folder, and copies it file by file into `~/linux-scripts` (an existing copy is backed up first; your own files stay; a symbolic link of yours is never
-written through). It never uses root and opens the installer window.
+The single tools can be installed on their own, without 2.0. · ცალკეული ხელსაწყოები 2.0-ის გარეშეც ყენდება.
 
 **From a clone:**
 

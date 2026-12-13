@@ -1,10 +1,12 @@
 #!/bin/sh
-# Get the linux-scripts toolkit onto this computer and open its installer window.
+# Get the linux-scripts toolkit onto this computer, then install and open Linux Toolkit 2.0 for your user.
 #   sh get.sh [FOLDER] [--no-start]          FOLDER defaults to ~/linux-scripts
 # Read it first, then run it (it is short):   curl -fsSLO https://raw.githubusercontent.com/kapo-Toolkits/linux-scripts/main/get.sh
 # What it does: asks GitHub for the newest commit of main, downloads exactly that snapshot over HTTPS, unpacks it into FOLDER
-# (an existing copy is backed up first, files that are not part of the toolkit stay), makes the desktop launcher and starts the
-# installer. No git needed. Root is never used here; the installer asks for it only for what you tick.
+# (an existing copy is backed up first, files that are not part of the toolkit stay), installs Linux Toolkit 2.0 into ~/.local
+# (when the system has no PySide6 about 250 MB are downloaded from PyPI) and opens it. Where 2.0 cannot run (Python older than
+# 3.10, a missing library) the classic installer window opens instead. No git needed. Root is never used here; the programs ask
+# for it only for what you choose.
 set -eu
 
 REPO="kapo-Toolkits/linux-scripts"
@@ -13,7 +15,7 @@ START=1
 for a in "$@"; do
     case "$a" in
         --no-start) START=0 ;;
-        -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
         *) DEST="$a" ;;
     esac
 done
@@ -92,5 +94,12 @@ say "Toolkit is in $DEST"
 
 sh "$DEST/installer/start.sh" --make-launcher --desktop || say "(could not make the desktop launcher; start it with: sh $DEST/installer/start.sh)"
 if [ "$START" = 1 ]; then
+    say "Installing Linux Toolkit 2.0 (this can take a few minutes the first time)..."
+    if command -v bash >/dev/null 2>&1 && bash "$DEST/install.sh" --prefix "$HOME/.local" linux-toolkit \
+            && "$HOME/.local/bin/linux-toolkit"; then
+        exit 0
+    fi
+    say "Linux Toolkit 2.0 could not be started here (see the messages above). Opening the classic installer window instead."
+    say "Linux Toolkit 2.0 ვერ გაეშვა; იხსნება ძველი საინსტალაციო ფანჯარა."
     exec sh "$DEST/installer/start.sh"
 fi
