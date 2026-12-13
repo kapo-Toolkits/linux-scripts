@@ -110,6 +110,15 @@ core takes a flat list of `(document, page)` leaves, so a **batch queue** of
 many files prints as one job — drop several files in, arrange them in the left
 panel, and hit **Print All**.
 
+## The queue
+
+**Jobs** in the toolbar (Ctrl+J) lists your unfinished print jobs with one-click pause, resume, retry and cancel.
+**System queue** opens the desktop's own window (`system-config-printer`). Both appear only where the tools exist:
+`ipptool`, `lp` and `cancel` (on Debian/Ubuntu `ipptool` is in `cups-ipp-utils`); not on Windows.
+Pausing a job that is already printing does not take back what the printer has received, and it may start over on resume.
+A driver setting that cannot work with the chosen paper (for example borderless on A4 on some inkjets) is pointed out
+before printing, using the driver's own list of constraints.
+
 ## Run
 
 ```bash
