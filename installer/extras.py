@@ -14,11 +14,13 @@ Brasero, Xfburn and K3b (CD/DVD burners) come from the distribution's own reposi
 """
 import json
 import os
+import platform
 import re
 import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 
 ETCHER_REPO = "balena-io/etcher"
@@ -30,7 +32,7 @@ X86 = ("amd64", "x86_64")
 
 # ---- the list of "other programs" lives in programs.json next to this file ----
 PROGRAMS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "programs.json")
-KINDS = {"claude", "vscode", "virtualbox", "filee", "ventoy", "androidstudio", "raven", "codex", "flutter", "flutterlinux", "dart", "discord", "brave", "etcher", "github", "package"}      # the recipe that installs it
+KINDS = {"claude", "vscode", "virtualbox", "filee", "ventoy", "androidstudio", "tern", "raven", "codex", "flutter", "flutterlinux", "dart", "discord", "brave", "etcher", "github", "package"}      # the recipe that installs it
 NEEDED = {"github": ("display", "repo", "package", "cmd", "asset"), "package": ("display", "cmd")}
 
 
@@ -110,18 +112,20 @@ def etcher_asset(release, pm, arch):
     return dict(a, name=name) if a and a["sha256"] else None
 
 
-def download_script(asset, cache_dir=None, proto="=https"):
-    """POSIX sh: download over HTTPS to a private cache folder and refuse to go on unless the SHA-256 matches."""
+def download_script(asset, cache_dir=None, proto="=https", limit=False):
+    """POSIX sh: download over HTTPS to a private cache folder and refuse to go on unless the SHA-256 matches.
+    limit=True also stops the download at the size the asset is known to have."""
     d = os.path.expanduser(cache_dir or CACHE)
     q = shlex.quote
     name = asset["name"]
+    cap = " --max-filesize " + str(int(asset["size"])) if limit else ""
     return f"""set -eu
 command -v curl >/dev/null 2>&1 || {{ echo "curl is not installed (Debian/Ubuntu: sudo apt install curl)" >&2; exit 1; }}
 command -v sha256sum >/dev/null 2>&1 || {{ echo "sha256sum is not installed (package coreutils)" >&2; exit 1; }}
 mkdir -p {q(d)}
 cd {q(d)}
 trap 'rm -f {q(name)}.part' EXIT
-curl -fL --progress-bar --proto '{proto}' --tlsv1.2 -o {q(name)}.part {q(asset['url'])}
+curl -fL --progress-bar --proto '{proto}' --tlsv1.2{cap} -o {q(name)}.part {q(asset['url'])}
 echo "{asset['sha256']}  {name}.part" | sha256sum -c - >/dev/null || {{ echo "CHECKSUM MISMATCH - the download is not what the publisher published; nothing was installed" >&2; exit 1; }}
 echo "SHA-256 verified: {asset['sha256']}"
 mv {q(name)}.part {q(name)}
@@ -932,6 +936,236 @@ exit 0
     return [{"root": False, "sh": sh}]
 
 
+# ---- Tern (https://stencil.so/tern, MIT): a terminal with the workspace wired in, by Stencil Labs ----
+# There is no GitHub release: the builds come from the publisher's build service, and what makes them trustworthy is the
+# release's MANIFEST, signed with a key the program itself pins (copied below from its own install.sh; a rotation adds a key
+# there). The signature is checked with `openssl`, the manifest names the SHA-256 and size of each file, and the archive is
+# downloaded only to be checked against those - the service's own answer is not trusted for the checksum. Installed for the user in
+# ~/.local/share/tern/build (the folder Tern itself updates), the `tern` command linked in ~/.local/bin. Tern updates itself.
+TERN_PAGE = "https://stencil.so/tern"
+TERN_BUILD_URL = "https://build.stencil.so"
+TERN_FLOOR = "0.9.60"                          # the oldest release a fresh install accepts (the publisher's own installer says the same)
+TERN_KEYS = [
+    """-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2TicY6aI2WCeyXRkWzQi
+GpiMU4R7kFR0bF2oj1zlZaG8zlftHHxmlAuJix+AUsalrkBKrJhmsjI3nr1c9aWb
+vVhDJsiSh7z9u3BEoiGjgqFOp9XwkcCjKeG8MkkoMlWXLEsAk0XqeI3U+7j1CU+0
+nKabtTHUM1yF/gh2MAOW1p/4Gi1JH+GaB+RR6u0WfxRDxvdNNlgeZ6GW/xGDn/9N
+eEzFcf6ZH40E4NYrlxDsQrxJvX3Q6pwA47MH1k0cbzOMWp5JK/UC6wDDPtZoCgkS
+KM3+qMdfOJS5J0CoALTRm4caW5iecqPB/CA+aTY+MM9iRGvcWbWndcUZnMr9Ux+1
+K94E5/tVkTnCsPUwaYHEpB2tsXjfqLldV4XTeEzI1RXt0xf7cgdmDOyvze49ub6Q
+DpC9u9oPwOa+sAeydeYpBuFPC9PL53xMtmrsfYCTo0OgJJaDdNxM1tLPf4BPxGoQ
+c6riTAkyoC9llu8ohDNiAp5oZsvM+cAk/3QK/ZsLUD97AgMBAAE=
+-----END PUBLIC KEY-----""",
+]
+TERN_MIN_FREE_MB = 1024
+TERN_NOTES = ("Start it from the applications menu (Tern) or with the command: tern. Tern updates itself, so this installer does "
+              "not offer updates for it. Browser blocks need a web engine (optional): WPE WebKit 2.0 or WebKitGTK 4.1 from your "
+              "distribution. Quit Tern before installing over it. Its settings and sessions are kept when it is removed.")
+
+
+def fetch_bytes(url, limit, timeout=30, opener=urllib.request.urlopen):
+    """What a URL serves, refusing anything bigger than limit bytes."""
+    req = urllib.request.Request(url, headers={"User-Agent": "linux-scripts-installer"})
+    with opener(req, timeout=timeout) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"{url}: more than {limit} bytes")
+    return data
+
+
+def tern_is_musl():
+    if os.path.exists("/etc/alpine-release"):
+        return True
+    try:
+        out = subprocess.run(["ldd", "--version"], capture_output=True, text=True, timeout=5)
+        return "musl" in (out.stdout + out.stderr).lower()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def tern_target(arch, musl=None):
+    """The build service's name for this computer ('linux-x86_64', 'linux-musl-arm64' ...), None when there is no build."""
+    cpu = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "arm64", "aarch64": "arm64"}.get(arch)
+    if cpu is None:
+        return None
+    return ("linux-musl-" if (tern_is_musl() if musl is None else musl) else "linux-") + cpu
+
+
+def tern_glibc_ok():
+    """The glibc build needs glibc 2.28 (True when this is not glibc or it cannot be told)."""
+    try:
+        name, _, version = os.confstr("CS_GNU_LIBC_VERSION").partition(" ")
+    except (OSError, ValueError, AttributeError):
+        return True
+    return name != "glibc" or version_key(version) >= (2, 28)
+
+
+def tern_verify(manifest, signature, run=subprocess.run, keys=None):
+    """True when one of the pinned keys signed this manifest (openssl dgst, an argument list; nothing else is believed)."""
+    if len(manifest) > 65536 or not 0 < len(signature) <= 1024:
+        return False
+    with tempfile.TemporaryDirectory(prefix="tern-verify-") as d:
+        for name, data in (("message", b"stencil.build-manifest.v1\n" + manifest), ("signature", signature)):
+            with open(os.path.join(d, name), "wb") as f:
+                f.write(data)
+        for i, pem in enumerate(TERN_KEYS if keys is None else keys):
+            key = os.path.join(d, f"key{i}.pem")
+            with open(key, "w", encoding="ascii") as f:
+                f.write(pem + "\n")
+            try:
+                r = run(["openssl", "dgst", "-sha256", "-verify", key, "-signature", os.path.join(d, "signature"),
+                         os.path.join(d, "message")], capture_output=True, timeout=30)
+            except OSError as exc:
+                raise ValueError("openssl is needed to check Tern's signature (package openssl)") from exc
+            if r.returncode == 0:
+                return True
+    return False
+
+
+def tern_manifest_file(text, version, target, name):
+    """(sha256, size) the signed manifest lists for this file. ValueError when it is not exactly one file of this release."""
+    one, sha, size = {}, None, None
+    for line in text.split("\n"):
+        parts = line.split(" ")
+        if parts[0] in ("product", "version", "channel", "source"):
+            if parts[0] in one:
+                raise ValueError(f"the manifest names {parts[0]} twice")
+            one[parts[0]] = parts[1] if len(parts) > 1 else ""
+        elif parts[0] == "file" and len(parts) == 5 and parts[3] == target and parts[4] == name:
+            if sha is not None:
+                raise ValueError(f"the manifest lists {name} twice")
+            sha, size = parts[1], parts[2]
+    if one.get("product") != "tern" or one.get("version") != version or one.get("channel") != "stable":
+        raise ValueError("the manifest is not for the stable release of Tern " + version)
+    if not (sha and re.fullmatch(r"[0-9a-f]{64}", sha) and size and re.fullmatch(r"[0-9]+", size)):
+        raise ValueError(f"the signed manifest does not list {name}")
+    return sha, int(size)
+
+
+def tern_release(fetch=None, run=subprocess.run, arch=None, keys=None, musl=None):
+    """The newest stable Tern for this computer -> {'title', 'version', 'name', 'url', 'sha256', 'size', 'target'}.
+    Raises ValueError unless the manifest's signature is good and agrees with what the build service answered."""
+    fetch = fetch or fetch_bytes
+    target = tern_target(arch or platform.machine(), musl)
+    if not target:
+        raise ValueError("Tern has no Linux build for this processor")
+    answer = json.loads(fetch(f"{TERN_BUILD_URL}/api/products/tern/latest/{target}?channel=stable", 1 << 20))
+    version, name, url = str(answer["build"]["version"]), str(answer["file"]["name"]), str(answer["download"])
+    if not re.fullmatch(r"\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?", version):
+        raise ValueError("unexpected version from the build service: " + version[:40])
+    if name != f"Tern-{version}-{target}.tar.gz" or not re.fullmatch(r"https://[^\s'\"\\]+", url):
+        raise ValueError("unexpected answer from the build service")
+    if version_key(version) < version_key(TERN_FLOOR):
+        raise ValueError(f"the build service answered {version}, older than this installer accepts ({TERN_FLOOR})")
+    base = f"{TERN_BUILD_URL}/web/tern/{version}/tern-build-manifest.txt"
+    manifest, signature = fetch(base, 65536), fetch(base + ".sig", 1024)
+    if not tern_verify(manifest, signature, run, keys):
+        raise ValueError(f"Tern {version} has no valid release signature - refusing it")
+    sha, size = tern_manifest_file(manifest.decode("utf-8", "replace"), version, target, name)
+    return {"title": "Tern " + version, "version": version, "name": name, "url": url, "sha256": sha, "size": size, "target": target}
+
+
+def tern_dir(data_home=None):
+    return os.path.join(data_home or os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "tern", "build")
+
+
+def tern_steps(release, arch, cache_dir=None):
+    """-> (steps, info); every step runs as the user. 1: free-space check. 2: download, stopped at the signed size, SHA-256 gate.
+    3: unpack, check it is Tern and that it starts here, replace the installed entries the way Tern's own updater does
+    (the old one aside, the new one renamed in), link `tern`, let Tern add itself to the applications menu."""
+    target = release.get("target") or tern_target(arch)
+    if not target or (not target.startswith("linux-musl-") and not tern_glibc_ok()):
+        return [], {"manual": TERN_PAGE, "version": release["version"]}
+    d = os.path.expanduser(cache_dir or CACHE)
+    q = shlex.quote
+    tar, work = os.path.join(d, release["name"]), os.path.join(d, "tern-unpacked")
+    need = max(TERN_MIN_FREE_MB, 3 * release["size"] // 1048576)
+    space = f"""set -eu
+DATA="${{XDG_DATA_HOME:-$HOME/.local/share}}"
+mkdir -p {q(d)} "$DATA"
+need={need}
+for dir in {q(d)} "$DATA"; do
+  set -- $(df -Pk "$dir" | tail -n 1)
+  free=$(( $4 / 1024 ))
+  [ "$free" -ge "$need" ] || {{ echo "only ${{free}} MB free where $dir is - Tern needs about $need MB. Free some space and try again." >&2; exit 1; }}
+done
+echo "free space OK"
+"""
+    install = f"""set -eu
+trap 'rm -rf {q(work)} {q(tar)}' EXIT
+DATA="${{XDG_DATA_HOME:-$HOME/.local/share}}"
+DIR="$DATA/tern/build"
+BIN="$HOME/.local/bin"
+if [ -d "$DIR" ] && [ ! -x "$DIR/tern" ] && [ -n "$(ls -A "$DIR")" ]; then echo "$DIR holds files but no Tern - left alone" >&2; exit 1; fi
+rm -rf {q(work)}
+mkdir -p {q(work)}
+tar -xzf {q(tar)} --no-same-owner -C {q(work)}
+NEW={q(work)}/tern
+[ -x "$NEW/tern" ] || {{ echo "the download does not hold tern/tern - nothing was installed" >&2; exit 1; }}
+"$NEW/tern" --version >/dev/null 2>&1 || {{ echo "Tern was downloaded but cannot start here:" >&2; "$NEW/tern" --version 2>&1 | head -n 5 >&2; exit 1; }}
+mkdir -p "$DIR"
+STAMP=$(date +%s)
+for entry in "$NEW"/*; do
+  name="${{entry##*/}}"
+  aside=""
+  if [ -e "$DIR/$name" ] || [ -L "$DIR/$name" ]; then aside="$DIR/.$name.old-$STAMP"; mv "$DIR/$name" "$aside"; fi
+  if ! mv "$entry" "$DIR/$name"; then
+    [ -z "$aside" ] || mv "$aside" "$DIR/$name"
+    echo "could not move $name into $DIR" >&2; exit 1
+  fi
+  [ -z "$aside" ] || rm -rf "$aside"
+done
+mkdir -p "$BIN"
+if [ -L "$BIN/tern" ] || [ ! -e "$BIN/tern" ]; then ln -sfn "$DIR/tern" "$BIN/tern"; else echo "$BIN/tern exists and is not a link - left alone" >&2; fi
+"$DIR/tern" register >/dev/null 2>&1 || echo "Tern could not be added to the applications menu now; it does that at its first start" >&2
+echo "Tern installed: $DIR"
+"""
+    steps = [{"root": False, "sh": space}, {"root": False, "sh": download_script(release, cache_dir, limit=True)},
+             {"root": False, "sh": install}]
+    return steps, {"version": release["version"], "title": release["title"], "file": release["name"],
+                   "mb": round(release["size"] / 1048576), "url": release["url"], "sha256": release["sha256"],
+                   "source": "stencil.so/tern (signed manifest, " + release["url"].split("/")[2] + ")", "min_mb": need, "notes": TERN_NOTES}
+
+
+def tern_remove_steps():
+    """Remove Tern's program folder and the `tern` link that points into it (Tern's own `unregister` takes back its menu entry).
+    Settings, sessions and logs (~/.local/state/tern ...) are personal data: the window asks about them separately."""
+    sh = """set -u
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+DIR="$DATA/tern/build"
+BIN="$HOME/.local/bin"
+if [ -x "$DIR/tern" ]; then
+  "$DIR/tern" unregister >/dev/null 2>&1 || echo "Tern's menu entry could not be removed; delete $DATA/applications/so.stencil.tern*.desktop by hand" >&2
+  if [ -L "$BIN/tern" ]; then case "$(readlink "$BIN/tern")" in "$DIR"/*) rm -- "$BIN/tern" ;; esac; fi
+  rm -rf -- "$DIR"
+  rmdir "$DATA/tern" 2>/dev/null || true
+  echo "Tern was removed. Its settings and sessions were kept."
+else
+  echo "Tern is not installed in $DIR - nothing was removed" >&2
+fi
+exit 0
+"""
+    return [{"root": False, "sh": sh}]
+
+
+def tern_installed(data_home=None):
+    return os.access(os.path.join(tern_dir(data_home), "tern"), os.X_OK)
+
+
+def tern_version(data_home=None):
+    """What `tern --version` says ('' when it does not answer in time), None when Tern is not installed here."""
+    exe = os.path.join(tern_dir(data_home), "tern")
+    if not os.access(exe, os.X_OK):
+        return None
+    try:
+        out = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", out.stdout + out.stderr)
+    return m.group(0) if m else None
+
+
 # ---- Raven (https://github.com/mirkobrombin/raven, GPL-3.0-or-later): runs Windows programs on Linux, without Wine ----
 # Experimental software. The project publishes a binary archive (x86_64) as the pre-release tagged "nightly"; GitHub shows no digest for it, so the
 # SHA-256 comes from the SHA256SUMS file of the SAME release (it catches a damaged or swapped file, not a compromised release: said so in the window).
@@ -1702,7 +1936,7 @@ ARM = ("arm64", "aarch64")
 NATIVE = {
     "claude": ({"apt-get"}, (*X86, *ARM)), "vscode": ({"apt-get"}, (*X86, *ARM)), "virtualbox": ({"apt-get"}, X86),
     "dart": ({"apt-get"}, (*X86, *ARM)), "discord": ({"apt-get"}, X86), "etcher": ({"apt-get", "dnf", "zypper"}, X86),
-    "brave": ({"apt-get", "dnf", "yum", "zypper", "pacman"}, None), "filee": (None, (*X86, *ARM)), "ventoy": (None, (*X86, *ARM)), "androidstudio": (None, X86), "raven": (None, X86),
+    "brave": ({"apt-get", "dnf", "yum", "zypper", "pacman"}, None), "filee": (None, (*X86, *ARM)), "ventoy": (None, (*X86, *ARM)), "androidstudio": (None, X86), "tern": (None, (*X86, *ARM)), "raven": (None, X86),
     "codex": (None, (*X86, *ARM)), "flutter": (None, X86), "flutterlinux": ({"apt-get", "dnf", "pacman", "zypper"}, None), "github": ({"apt-get", "dnf", "zypper"}, None), "package": (None, None)}
 
 

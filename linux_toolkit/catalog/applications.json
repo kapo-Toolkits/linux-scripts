@@ -349,6 +349,51 @@
    ]
   },
   {
+   "id": "tern",
+   "name": {
+    "en": "Tern",
+    "ka": "Tern"
+   },
+   "description": {
+    "en": "fast native terminal whose sessions survive closing the window (MIT, Stencil Labs); the publisher's build, its signed manifest and SHA-256 checked (~125 MB), no administrator password; it updates itself",
+    "ka": "სწრაფი ნატიური ტერმინალი, რომლის სესიები ფანჯრის დახურვის შემდეგაც რჩება (MIT, Stencil Labs); გამომცემლის ბილდი, ხელმოწერილი მანიფესტი და SHA-256 მოწმდება (~125 MB), ადმინისტრატორის პაროლის გარეშე; თავად განახლდება"
+   },
+   "category": "dev",
+   "icon": "",
+   "supported_distributions": [
+    "any"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "tern"
+    }
+   ],
+   "launch_command": [
+    "tern"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://stencil.so/tern",
+   "documentation": "https://docs.stencil.so/tern/",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "user"
+   ],
+   "user_data": [
+    "~/.local/share/tern",
+    "~/.local/state/tern",
+    "~/.config/tern"
+   ]
+  },
+  {
    "id": "tabby",
    "name": {
     "en": "Tabby",

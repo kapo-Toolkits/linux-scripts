@@ -2680,6 +2680,184 @@ class Ventoy(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(data, "ventoy", "mine")))
 
 
+class Tern(unittest.TestCase):
+    """Tern: built from a signed manifest (checked with a pinned key through openssl), then user-installed, never as root."""
+    ex = Installer.m.extras
+    NAME = "Tern-1.0.0-linux-x86_64.tar.gz"
+    DOWNLOAD = "https://dl.example.test/builds/tern/x/" + NAME
+
+    def setUp(self):
+        if not shutil.which("openssl"):
+            self.skipTest("openssl is not installed")
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.key, self.pem = self.make_key("a")
+        self.sha = "ab" * 32
+
+    def make_key(self, tag):
+        priv = os.path.join(self.tmp, tag + ".key")
+        subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", priv],
+                       check=True, capture_output=True)
+        pub = subprocess.run(["openssl", "pkey", "-in", priv, "-pubout"], check=True, capture_output=True, text=True).stdout
+        return priv, pub.strip()
+
+    def manifest(self, version="1.0.0", channel="stable", sha=None, extra=""):
+        return (f"product tern\nversion {version}\nchannel {channel}\nsource x/y@z\ntree  linux-x86_64\n"
+                f"file {sha or self.sha} 130218580 linux-x86_64 {self.NAME}\n"
+                f"file {'cd' * 32} 272560496 linux-x86_64 Tern-1.0.0-linux-x86_64-symbols.tar.gz\n{extra}").encode()
+
+    def sign(self, manifest, key=None):
+        msg = os.path.join(self.tmp, "msg")
+        with open(msg, "wb") as f:
+            f.write(b"stencil.build-manifest.v1\n" + manifest)
+        return subprocess.run(["openssl", "dgst", "-sha256", "-sign", key or self.key, msg], check=True, capture_output=True).stdout
+
+    def release(self, manifest=None, signature=None, answer=None, keys=None):
+        manifest = manifest or self.manifest()
+        signature = self.sign(manifest) if signature is None else signature
+        answer = answer or {"build": {"version": "1.0.0"}, "file": {"name": self.NAME}, "download": self.DOWNLOAD}
+        import json as _json
+
+        def fetch(url, limit):
+            if "/api/products/tern/latest/linux-x86_64" in url:
+                return _json.dumps(answer).encode()
+            return {"tern-build-manifest.txt": manifest, "tern-build-manifest.txt.sig": signature}[url.rsplit("/", 1)[1]]
+        return self.ex.tern_release(fetch=fetch, arch="x86_64", musl=False, keys=[self.pem] if keys is None else keys)
+
+    def test_a_signed_release_is_accepted_and_what_it_names_is_the_checksum(self):
+        rel = self.release()
+        self.assertEqual((rel["version"], rel["name"], rel["sha256"], rel["size"], rel["url"]),
+                         ("1.0.0", self.NAME, self.sha, 130218580, self.DOWNLOAD))
+
+    def test_nothing_unsigned_or_altered_is_accepted(self):
+        good = self.manifest()
+        other_key, _ = self.make_key("b")
+        for what, kw in {
+                "manifest changed after signing": dict(manifest=good.replace(b"ab", b"ac", 1), signature=self.sign(good)),
+                "signed by another key": dict(manifest=good, signature=self.sign(good, other_key)),
+                "no signature": dict(manifest=good, signature=b""),
+                "not a signature": dict(manifest=good, signature=b"x" * 40),
+                "no pinned key": dict(keys=[]),
+                "another version's manifest": dict(manifest=self.manifest(version="0.9.99")),
+                "an unstable build": dict(manifest=self.manifest(channel="beta")),
+                "the file is not listed": dict(manifest=self.manifest().replace(self.NAME.encode(), b"other.tar.gz")),
+                "the file is listed twice": dict(manifest=self.manifest(extra=f"file {self.sha} 1 linux-x86_64 {self.NAME}\n")),
+                "a checksum that is not one": dict(manifest=self.manifest(sha="nothex")),
+        }.items():
+            with self.subTest(what), self.assertRaises(ValueError):
+                self.release(**kw)
+
+    def test_the_build_service_answer_is_checked_too(self):
+        for what, ans in {
+                "another file name": {"build": {"version": "1.0.0"}, "file": {"name": "evil.tar.gz"}, "download": self.DOWNLOAD},
+                "a plain http download": {"build": {"version": "1.0.0"}, "file": {"name": self.NAME}, "download": "http://x/" + self.NAME},
+                "a quote in the address": {"build": {"version": "1.0.0"}, "file": {"name": self.NAME}, "download": "https://x/'; id #"},
+                "a version that is not one": {"build": {"version": "1.0"}, "file": {"name": self.NAME}, "download": self.DOWNLOAD},
+                "a release older than the floor": {"build": {"version": "0.9.1"}, "file": {"name": "Tern-0.9.1-linux-x86_64.tar.gz"},
+                                                    "download": self.DOWNLOAD}}.items():
+            with self.subTest(what), self.assertRaises(ValueError):
+                self.release(answer=ans)
+
+    def test_targets(self):
+        t = self.ex.tern_target
+        self.assertEqual((t("x86_64", False), t("aarch64", False), t("arm64", True), t("armv7l", False)),
+                         ("linux-x86_64", "linux-arm64", "linux-musl-arm64", None))
+
+    def test_steps_run_as_the_user_and_the_download_is_gated(self):
+        steps, info = self.ex.tern_steps(self.release(), "x86_64", cache_dir=os.path.join(self.tmp, "c"))
+        self.assertEqual([x["root"] for x in steps], [False, False, False])
+        for x in steps:
+            self.assertEqual(subprocess.run(["sh", "-n", "-c", x["sh"]], capture_output=True).returncode, 0)
+        self.assertIn(f'echo "{self.sha}  {self.NAME}.part" | sha256sum -c -', steps[1]["sh"])
+        self.assertIn("--max-filesize 130218580", steps[1]["sh"])
+        self.assertIn("--proto '=https'", steps[1]["sh"])
+        self.assertEqual((info["version"], info["sha256"], info["mb"]), ("1.0.0", self.sha, 124))
+        saved = self.ex.tern_glibc_ok
+        self.ex.tern_glibc_ok = lambda: False                                   # glibc older than the build needs: no steps, a page
+        try:
+            steps, info = self.ex.tern_steps(self.release(), "x86_64")
+        finally:
+            self.ex.tern_glibc_ok = saved
+        self.assertEqual((steps, info["manual"]), ([], self.ex.TERN_PAGE))
+
+    def archive(self, version="1.0.0", works=True):
+        top = os.path.join(self.tmp, "pkg", "tern")
+        os.makedirs(top)
+        with open(os.path.join(top, "tern"), "w") as f:
+            f.write("#!/bin/sh\n" + ('case "$1" in --version) echo "tern %s";; register|unregister) echo "$1" >> "$TERN_LOG";; esac\n'
+                                       % version if works else "exit 3\n"))
+        os.chmod(os.path.join(top, "tern"), 0o755)
+        with open(os.path.join(top, "lib.so"), "w") as f:
+            f.write(version)
+        cache = os.path.join(self.tmp, "cache")
+        os.makedirs(cache, exist_ok=True)
+        subprocess.run(["tar", "-czf", os.path.join(cache, self.NAME), "-C", os.path.join(self.tmp, "pkg"), "tern"], check=True)
+        shutil.rmtree(os.path.join(self.tmp, "pkg"))
+        return cache
+
+    def run_install(self, cache, home):
+        rel = self.release()
+        steps, _ = self.ex.tern_steps(rel, "x86_64", cache_dir=cache)
+        env = dict(os.environ, HOME=home, XDG_DATA_HOME=os.path.join(home, ".local", "share"), TERN_LOG=os.path.join(home, "log"))
+        return subprocess.run(["sh", "-c", steps[2]["sh"]], capture_output=True, text=True, env=env), env
+
+    @staticmethod
+    def log(env):
+        with open(env["TERN_LOG"]) as f:
+            return f.read()
+
+    def test_install_replace_and_remove(self):
+        home = os.path.join(self.tmp, "home")
+        os.makedirs(home)
+        r, env = self.run_install(self.archive("1.0.0"), home)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = env["XDG_DATA_HOME"]
+        link = os.path.join(home, ".local", "bin", "tern")
+        self.assertTrue(os.path.islink(link) and os.readlink(link) == os.path.join(data, "tern", "build", "tern"))
+        self.assertEqual(self.ex.tern_version(data), "1.0.0")
+        self.assertTrue(self.ex.tern_installed(data))
+        self.assertIn("register", self.log(env))
+        r, _ = self.run_install(self.archive("1.0.1"), home)                   # over the old one: the entries are replaced
+        self.assertEqual((r.returncode, self.ex.tern_version(data)), (0, "1.0.1"), r.stderr)
+        self.assertEqual(sorted(os.listdir(os.path.join(data, "tern", "build"))), ["lib.so", "tern"])        # nothing left aside
+        os.makedirs(os.path.join(data, "tern", "state"))                       # its own data next to the program: untouched
+        rm = subprocess.run(["sh", "-c", self.ex.tern_remove_steps()[0]["sh"]], capture_output=True, text=True, env=env)
+        self.assertEqual(rm.returncode, 0, rm.stderr)
+        self.assertFalse(os.path.lexists(link) or os.path.exists(os.path.join(data, "tern", "build")))
+        self.assertTrue(os.path.isdir(os.path.join(data, "tern", "state")))
+        self.assertIn("unregister", self.log(env))
+
+    def test_a_build_that_cannot_start_never_replaces_the_working_one(self):
+        home = os.path.join(self.tmp, "home")
+        os.makedirs(home)
+        self.assertEqual(self.run_install(self.archive("1.0.0"), home)[0].returncode, 0)
+        r, env = self.run_install(self.archive("1.0.1", works=False), home)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("cannot start here", r.stderr)
+        self.assertEqual(self.ex.tern_version(env["XDG_DATA_HOME"]), "1.0.0")
+
+    def test_foreign_files_are_left_alone(self):
+        home = os.path.join(self.tmp, "home")
+        mine = os.path.join(home, ".local", "share", "tern", "build")
+        os.makedirs(mine)
+        with open(os.path.join(mine, "notes.txt"), "w") as f:
+            f.write("mine")
+        r, _ = self.run_install(self.archive(), home)                          # a folder with files but no Tern
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(os.listdir(mine), ["notes.txt"])
+        shutil.rmtree(os.path.join(home, ".local", "share"))
+        os.makedirs(os.path.join(home, ".local", "bin"))
+        with open(os.path.join(home, ".local", "bin", "tern"), "w") as f:     # a command of its own with this name
+            f.write("#!/bin/sh\n")
+        r, _ = self.run_install(self.archive(), home)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.islink(os.path.join(home, ".local", "bin", "tern")))
+        self.assertIn("not a link", r.stderr)
+
+    def test_data_paths_are_listed_for_the_removal_question(self):
+        self.assertIn("~/.local/state/tern", self.ex.DATA_DIRS["tern"])
+
+
 class AndroidStudio(unittest.TestCase):
     """Android Studio: version, link and SHA-256 read from Google's download page; installed for the user, marker-guarded."""
     ex = Installer.m.extras
@@ -3794,7 +3972,7 @@ class PackagePrograms(unittest.TestCase):
                 self.assertEqual(subprocess.run(["sh", "-n", "-c", steps[0]["sh"]], capture_output=True).returncode, 0)
                 self.assertEqual(self.ex.package_name(app, pm), app)
         self.assertEqual(set(self.ex.PACKAGE_APPS), {"brasero", "xfburn", "k3b", "unrar", "git", "curl", "vim", "htop", "net-tools"})
-        self.assertEqual({x["id"] for x in Installer.m.EXTRAS}, set(self.ex.PACKAGE_APPS) | {"etcher", "brave", "claude", "vscode", "virtualbox", "filee", "ventoy", "android-studio", "raven", "codex", "flutter", "flutter-linux", "dart", "discord"} | set(self.ex.GITHUB_APPS))   # window and logic agree
+        self.assertEqual({x["id"] for x in Installer.m.EXTRAS}, set(self.ex.PACKAGE_APPS) | {"etcher", "brave", "claude", "vscode", "virtualbox", "filee", "ventoy", "android-studio", "tern", "raven", "codex", "flutter", "flutter-linux", "dart", "discord"} | set(self.ex.GITHUB_APPS))   # window and logic agree
         self.assertEqual({x["id"] for x in Shortcuts.m.TOOLS} >= {i for i in self.ex.PACKAGE_APPS if not PackagePrograms.cli(i)}, True)       # and shortcuts know them
         self.assertIn("apt-get purge -y brasero", self.ex.package_steps("brasero", "apt-get", remove=True)[0]["sh"])
         self.assertIn("pacman -R --noconfirm brasero", self.ex.package_steps("brasero", "pacman", remove=True)[0]["sh"])
