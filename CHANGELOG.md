@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Removed** the old separate windows: the classic installer window, USB Safe Eject, Wi-Fi Hotspot, Printer Setup, Autostart Manager and Toolkit Shortcuts (and `installer/start.sh`, the no-git updater, the hotspot CLI). All of it is in Linux Toolkit 2.0; the old versions stay on the `legacy-1.x` branch. PrintHub, DevOps Toolbox and the QGIS Installer remain separate tools, and `install.sh` installs only these and Linux Toolkit. `get.sh` now installs and opens Linux Toolkit 2.0 only. The shared code the new version uses (`common/`, `installer/extras.py`, `qgis-installer/`, `autostart/`) stays where it is for now.
 - **Changed** **Linux Toolkit 2.0.0** is now the main version: `get.sh` installs and opens it (the classic installer window stays as the fallback), and the README starts with it. The state before 2.0 is kept on the `legacy-1.x` branch.
 - **Added** (PrintHub) a *Jobs* window (Ctrl+J): pause, resume, retry and cancel your print jobs with one click, and a button for the desktop's own queue window. Jobs are now named after the file instead of “PrintHub”.
 - **Fixed** (PrintHub) driver settings that cannot work with the chosen paper (borderless on A4 stopped the Epson L1250 filter and left the job stuck) are pointed out before printing, using the driver's own constraint list.

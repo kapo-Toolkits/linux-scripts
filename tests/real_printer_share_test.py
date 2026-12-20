@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""printer-setup "Phones" tab against a REAL cupsd (a throw-away Ubuntu container): runs the exact sharing script the window runs
+"""Linux Toolkit "Phones" (printer sharing) against a REAL cupsd (a throw-away Ubuntu container): runs the exact sharing script the window runs
 through pkexec, then asks the printer for its attributes over IPP from outside the container, the way a phone does.
 Needs docker. Run: python3 tests/real_printer_share_test.py   (nothing on this computer is changed)"""
 import importlib.util
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, "common"))
 for n in ("tkinter", "tkinter.ttk", "tkinter.messagebox", "tkinter.scrolledtext", "tkinter.filedialog"):
     sys.modules[n] = types.ModuleType(n)
 sys.modules["tkinter"].Tk = object
-spec = importlib.util.spec_from_file_location("printer_setup_gui", os.path.join(ROOT, "printer-setup", "printer-setup-gui.py"))
+spec = importlib.util.spec_from_file_location("lsprinter", os.path.join(ROOT, "common", "lsprinter.py"))
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 

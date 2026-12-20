@@ -2,7 +2,7 @@
 # shellcheck disable=SC2034  # the variables are used by the scripts that source this file
 # The Debian "installation disc" package source (deb cdrom:...): a system installed from a DVD / USB image keeps it, and then
 # `apt-get update` fails or apt waits for the disc - so every installation fails or seems to hang. This file finds such lines
-# and (only after the caller got a yes) comments them out. Sourced by install.sh and installer/start.sh (POSIX sh).
+# and (only after the caller got a yes) comments them out. Sourced by install.sh (POSIX sh).
 #   LS_APT_DIR   another /etc/apt (tests)
 
 apt_cdrom_dir() { printf '%s\n' "${LS_APT_DIR:-/etc/apt}"; }

@@ -240,12 +240,12 @@ def test_shortcuts_tab_puts_only_the_ticked_ones(window, tmp_path, monkeypatch):
     page.tabs.setCurrentWidget(tab)
     assert settle(window)
     assert tab.table.rowCount() > 5 and not tab.add.isEnabled()
-    row = [i.id for i in tab.items].index("usb-eject")
+    row = [i.id for i in tab.items].index("devops-toolbox")
     tab.table.item(row, 0).setCheckState(Qt.CheckState.Checked)
-    assert tab.add.isEnabled() and tab.checked() == ["usb-eject"]
+    assert tab.add.isEnabled() and tab.checked() == ["devops-toolbox"]
     tab.add.click()
     assert settle(window)
-    assert [p.name for p in desk.iterdir()] == ["usb-eject-gui.desktop"] and tab.checked() == ["usb-eject"]
+    assert [p.name for p in desk.iterdir()] == ["devops-toolbox.desktop"] and tab.checked() == ["devops-toolbox"]
     tab.remove.click()
     assert settle(window)
     assert list(desk.iterdir()) == [] and not window.errors

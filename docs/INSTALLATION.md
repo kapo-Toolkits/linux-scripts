@@ -25,8 +25,7 @@ cd linux-scripts
 
 Without `--prefix` it goes to `/usr/local` for everyone and asks for `sudo`. The program is copied to
 `<prefix>/lib/linux-toolkit`, so the checkout may be removed afterwards (updating from the window needs it). When the system has no PySide6 a private
-environment is downloaded from PyPI (about 250 MB). The installer window (`sh installer/start.sh`) offers the same as
-*Linux Toolkit 2.0*.
+environment is downloaded from PyPI (about 250 MB).
 
 **Or run it from the checkout**, without installing:
 

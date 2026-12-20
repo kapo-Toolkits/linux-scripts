@@ -15,39 +15,24 @@ here="$(cd "$(dirname "$0")" && pwd)"
 
 # tool -> "source|command-name" ... ; desktop file (or -)
 declare -A FILES=(
-  [usb-eject]="usb-eject/usb-eject.sh|usb-eject usb-eject/usb-eject-gui.py|usb-eject-gui"
-  [wifi-hotspot]="wifi-hotspot/hotspot.sh|hotspot wifi-hotspot/hotspot-gui.py|hotspot-gui"
-  [printer-setup]="printer-setup/printer-setup-gui.py|printer-setup"
   [qgis-installer]="qgis-installer/qgis-installer-gui.py|qgis-installer qgis-installer/qgis-installer-cli.py|qgis-installer-cli"
-  [shortcuts]="shortcuts/shortcuts-gui.py|toolkit-shortcuts"
   [devops-toolbox]="devops-toolbox/devops-toolbox-gui.py|devops-toolbox devops-toolbox/devops-toolbox-web.py|devops-toolbox-web"
-  [autostart]="autostart/autostart-gui.py|autostart-manager"
   [printhub]="printhub/printhub-launcher.sh|printhub"   # not part of "all": the app + PySide6 are installed too
-  [linux-toolkit]="scripts/linux-toolkit-launcher.sh|linux-toolkit"   # 2.0; not part of "all" (large download)
+  [linux-toolkit]="scripts/linux-toolkit-launcher.sh|linux-toolkit"   # the toolkit itself; not part of "all" (large download)
 )
 declare -A GUISCRIPT=(
-  [usb-eject]=usb-eject/usb-eject-gui.py
-  [wifi-hotspot]=wifi-hotspot/hotspot-gui.py
-  [printer-setup]=printer-setup/printer-setup-gui.py
   [qgis-installer]=qgis-installer/qgis-installer-gui.py
-  [shortcuts]=shortcuts/shortcuts-gui.py
   [devops-toolbox]=devops-toolbox/devops-toolbox-gui.py
-  [autostart]=autostart/autostart-gui.py
   [printhub]=printhub/run.py
   [linux-toolkit]=scripts/run-v2.py
 )
 declare -A DESKTOP=(
-  [usb-eject]=usb-eject/usb-eject-gui.desktop
-  [wifi-hotspot]=wifi-hotspot/hotspot-gui.desktop
-  [printer-setup]=printer-setup/printer-setup.desktop
   [qgis-installer]=qgis-installer/qgis-installer.desktop
-  [shortcuts]=shortcuts/shortcuts.desktop
   [devops-toolbox]=devops-toolbox/devops-toolbox.desktop
-  [autostart]=autostart/autostart-manager.desktop
   [printhub]=printhub/packaging/linux/printhub.desktop
   [linux-toolkit]=scripts/linux-toolkit.desktop
 )
-ALL=(usb-eject wifi-hotspot printer-setup qgis-installer shortcuts devops-toolbox autostart)
+ALL=(qgis-installer devops-toolbox)
 
 usage() {
   cat <<U
@@ -184,8 +169,8 @@ make_venv() {
   fi
 }
 
-# Linux Toolkit 2.0 reuses the other tools' own code, so the installed copy keeps the same folders side by side.
-V2_FOLDERS=(linux_toolkit common installer qgis-installer printhub autostart shortcuts usb-eject wifi-hotspot devops-toolbox printer-setup scripts)
+# Linux Toolkit reuses the engine folders (common, installer, qgis-installer, autostart, wifi-hotspot), so the installed copy keeps the same folders side by side.
+V2_FOLDERS=(linux_toolkit common installer qgis-installer printhub autostart wifi-hotspot devops-toolbox scripts)
 V2_HAS_DEPS='import PySide6, sys; from jsonschema import Draft202012Validator; sys.exit(tuple(int(x) for x in PySide6.__version__.split(".")[:2]) < (6, 6))'
 
 linux_toolkit_extra() {
@@ -393,7 +378,7 @@ if [ "$ACTION" = uninstall ]; then
   case " ${TOOLS[*]} " in *" devops-toolbox "*) act $SUDO rm -rf "$PREFIX/lib/linux-scripts/devops_toolbox";; esac
   # the shared helper goes only when no command of the toolkit is left (in a preview: none left after the ones listed above)
   guis=0
-  for g in usb-eject-gui hotspot-gui printer-setup qgis-installer qgis-installer-cli bluetooth-setup toolkit-shortcuts devops-toolbox devops-toolbox-web autostart-manager; do
+  for g in qgis-installer qgis-installer-cli devops-toolbox devops-toolbox-web printhub linux-toolkit; do
     gone=0; for x in "${GONEPATHS[@]+"${GONEPATHS[@]}"}"; do [ "$x" = "$PREFIX/bin/$g" ] && gone=1; done
     [ -e "$PREFIX/bin/$g" ] && [ "$gone" = 0 ] && guis=1
   done

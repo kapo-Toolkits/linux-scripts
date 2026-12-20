@@ -22,7 +22,7 @@ TK_PACKAGES = [
 ]
 
 
-# what installer/start.sh installs when the system has no Python (tests/pkgnames_check.py checks these names per distribution)
+# what the Tk windows (QGIS Installer, DevOps Toolbox) need when the system has no Python (tests/pkgnames_check.py checks these names per distribution)
 PYTHON_BOOTSTRAP = {"apt-get": ["python3", "python3-tk"], "dnf": ["python3", "python3-tkinter"],
                     "pacman": ["python", "tk"], "zypper": ["python3", "python3-tk"], "apk": ["python3", "python3-tkinter"]}
 

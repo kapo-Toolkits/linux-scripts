@@ -9,7 +9,7 @@ body:
     id: tool
     attributes:
       label: Which tool? · რომელი ხელსაწყო?
-      options: [installer window, install.sh, get.sh / updating, usb-eject, wifi-hotspot, printer-setup, printhub, qgis-installer, shortcuts, devops-toolbox, other]
+      options: [Linux Toolkit 2.0, install.sh, get.sh / updating, printhub, qgis-installer, devops-toolbox, other]
     validations: {required: true}
   - type: input
     id: system

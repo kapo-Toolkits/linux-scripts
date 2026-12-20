@@ -133,15 +133,15 @@ def nothing_installed(tmp_path):
 def test_shortcuts_are_added_and_removed_and_foreign_files_are_left_alone(tmp_path, nothing_installed):
     desk = str(tmp_path / "Desktop")
     before = {s.id: s for s in shortcuts.listing("ka", desk, **nothing_installed)}
-    assert (before["usb-eject"].source, before["usb-eject"].on_desktop) == ("folder", False)
+    assert (before["devops-toolbox"].source, before["devops-toolbox"].on_desktop) == ("folder", False)
     assert before["discord"].source == "missing"
-    assert [r[1] for r in shortcuts.add(["usb-eject", "discord"], desk, **nothing_installed)] == ["added", "missing"]
-    assert {s.id for s in shortcuts.listing("en", desk, **nothing_installed) if s.on_desktop} == {"usb-eject"}
-    assert shortcuts.remove(["usb-eject"], desk)[0][1] == "removed"
-    foreign = tmp_path / "Desktop" / "usb-eject-gui.desktop"
+    assert [r[1] for r in shortcuts.add(["devops-toolbox", "discord"], desk, **nothing_installed)] == ["added", "missing"]
+    assert {s.id for s in shortcuts.listing("en", desk, **nothing_installed) if s.on_desktop} == {"devops-toolbox"}
+    assert shortcuts.remove(["devops-toolbox"], desk)[0][1] == "removed"
+    foreign = tmp_path / "Desktop" / "devops-toolbox.desktop"
     foreign.write_text("[Desktop Entry]\nExec=/opt/other\n")
-    assert shortcuts.add(["usb-eject"], desk, **nothing_installed)[0][1] == "foreign"
-    assert shortcuts.remove(["usb-eject"], desk)[0][1] == "foreign"
+    assert shortcuts.add(["devops-toolbox"], desk, **nothing_installed)[0][1] == "foreign"
+    assert shortcuts.remove(["devops-toolbox"], desk)[0][1] == "foreign"
     assert foreign.read_text().endswith("Exec=/opt/other\n")
     with pytest.raises(ToolkitError):
         shortcuts.add(["nope"], desk)

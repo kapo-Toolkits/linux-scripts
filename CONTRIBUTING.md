@@ -38,7 +38,7 @@ Qt application and has its own requirements).
 ```bash
 python3 tests/test_units.py && python3 tests/test_qgis_installer.py     # the offline core, seconds
 python3 tests/test_devops_toolbox.py && python3 tests/test_devops_web.py
-xvfb-run -a python3 tests/test_installer_window.py                       # Tk windows need Xvfb (apt install xvfb python3-tk)
+xvfb-run -a python3 tests/test_devops_window.py                          # Tk windows need Xvfb (apt install xvfb python3-tk)
 pip install ruff==0.14.0 && ruff check .                                 # the same as CI
 shellcheck -S warning $(git ls-files '*.sh')
 tests/run-distros.sh                                                     # docker: six distributions; slow, runs in CI anyway
@@ -46,8 +46,8 @@ tests/run-distros.sh                                                     # docke
 
 ## How to add …
 
-* **A program to the installer window:** an entry in `installer/programs.json` (the kind says how it is installed: `package`, `github` with `.deb`/`.rpm`
-  asset patterns, or a recipe in `installer/extras.py`), a matching entry in `shortcuts/shortcuts-gui.py`, and a line in `installer/README.md`. The tests cross-check
+* **A program to Linux Toolkit:** an entry in `installer/programs.json` (the kind says how it is installed: `package`, `github` with `.deb`/`.rpm`
+  asset patterns, or a recipe in `installer/extras.py`), a matching entry in `common/lsshortcuts.py`, and an entry in `linux_toolkit/catalog/applications.json`. The tests cross-check
   the registry, the shortcuts list and the per-distribution routes; package names are checked against real repositories in CI.
 * **A DevOps Toolbox operation:** a module in `devops-toolbox/devops_toolbox/modules/` — see [its README](devops-toolbox/README.md#adding-a-module-later). It needs a `plan` that validates, texts in `i18n.py` for both languages, and tests with the fake runner, including malicious input.
 * **A tool:** a folder with script + `.desktop` + README, entries in the tables of `install.sh`, a row in the main README, an entry in the installer and shortcuts lists, tests.
