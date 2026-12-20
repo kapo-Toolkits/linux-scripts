@@ -23,7 +23,7 @@ declare -A FILES=(
   [devops-toolbox]="devops-toolbox/devops-toolbox-gui.py|devops-toolbox devops-toolbox/devops-toolbox-web.py|devops-toolbox-web"
   [autostart]="autostart/autostart-gui.py|autostart-manager"
   [printhub]="printhub/printhub-launcher.sh|printhub"   # not part of "all": the app + PySide6 are installed too
-  [linux-toolkit]="scripts/linux-toolkit-launcher.sh|linux-toolkit"   # 2.0, development version; not part of "all"
+  [linux-toolkit]="scripts/linux-toolkit-launcher.sh|linux-toolkit"   # 2.0; not part of "all" (large download)
 )
 declare -A GUISCRIPT=(
   [usb-eject]=usb-eject/usb-eject-gui.py
@@ -54,7 +54,7 @@ usage() {
 Usage: ./install.sh [--prefix DIR] [--uninstall] TOOL...|all
 Tools: ${ALL[*]}
        printhub   (print front-end; not part of 'all' - needs PySide6, ~200 MB when the system has none)
-       linux-toolkit (Linux Toolkit 2.0, development version; not part of 'all' - Python 3.10+, ~250 MB when PySide6 is missing)
+       linux-toolkit (Linux Toolkit 2.0; not part of 'all' - Python 3.10+, ~250 MB when PySide6 is missing)
   --prefix DIR   install under DIR instead of /usr/local
   --desktop      also put a clickable launcher on your Desktop
   --folders      also put a double-click launcher inside each tool's folder here

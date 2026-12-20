@@ -1,11 +1,20 @@
 # Installing Linux Toolkit 2.0
 
-Status: development version, on the branch `feat/linux-toolkit-v2` until it is merged.
+**One file, no git:** `get.sh` downloads the project and installs and opens Linux Toolkit 2.0 for your user:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/kapo-Toolkits/linux-scripts/main/get.sh
+```
+
+```bash
+sh get.sh
+```
+
+**From a clone:**
 
 ```bash
 git clone https://github.com/kapo-Toolkits/linux-scripts.git
 cd linux-scripts
-git switch feat/linux-toolkit-v2      # until it is merged
 ```
 
 **Install it** (menu entry *Linux Toolkit*, command `linux-toolkit`; for you only, no password):
@@ -32,7 +41,7 @@ scripts/linux-toolkit
 **Update:** in the program, *Settings ▸ Linux Toolkit itself ▸ Look for a new version*. It asks the project's GitHub
 repository about the branch of the folder you installed from, shows the new changes, and after your confirmation
 fast-forwards that folder and runs its `install.sh` again. Keep the folder for this (and `git` installed). It does not
-update a folder where you changed files or made commits of your own, or one that points to another repository. A copy
+update a copy made by `get.sh` (run `sh get.sh` again instead), a folder where you changed files or made commits of your own, or one that points to another repository. A copy
 under `/usr/local` is not updated from the window: it shows the command to run in a terminal. By hand: pull the newer
 version and run the same install command again; the environment is kept.
 

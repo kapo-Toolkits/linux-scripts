@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Linux Toolkit
-Comment=Software and system center (development version)
-Comment[ka]=პროგრამებისა და სისტემის ცენტრი (სამუშაო ვერსია)
+Comment=Software and system center
+Comment[ka]=პროგრამებისა და სისტემის ცენტრი
 Exec=linux-toolkit
 Icon=linux-toolkit
 Terminal=false
