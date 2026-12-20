@@ -76,6 +76,38 @@ def parse_ppd(ppd: str) -> tuple[list, tuple]:
     return options, papers
 
 
+def parse_constraints(ppd: str) -> list:
+    """The driver's pairs that do not go together: ((option, value), (option, value))."""
+    rules = []
+    for line in ppd.splitlines():
+        m = re.match(r"^\*(?:cups)?UIConstraints:\s*\*(\w+)\s+([^*\s]+)\s+\*(\w+)\s+([^*\s\"]+)\s*$", line)
+        if m:
+            rules.append(((m.group(1), m.group(2)), (m.group(3), m.group(4))))
+    return rules
+
+
+def load_constraints(printer: str | None) -> list:
+    return parse_constraints(fetch_ppd(printer)) if printer and available() else []
+
+
+def conflicts(rules, options, chosen: dict, paper: str) -> list:
+    """The chosen settings that cannot work together with each other or with the paper, as (chosen option, the other one)."""
+    now = {o.key: o.default for o in options}
+    now.update(chosen)
+    if paper:
+        now["PageSize"] = paper
+    out = []
+    for a, b in rules:
+        if now.get(a[0]) != a[1] or now.get(b[0]) != b[1]:
+            continue
+        for mine, other in ((a[0], b[0]), (b[0], a[0])):
+            if mine in chosen:
+                if not any(mine == m or other == m for m, _ in out):
+                    out.append((mine, other))
+                break
+    return out
+
+
 def available() -> bool:
     return shutil.which("lp") is not None
 
