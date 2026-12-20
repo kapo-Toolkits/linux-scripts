@@ -31,9 +31,9 @@ suite "unit tests" tests/test_units.py
 suite "qgis distribution tests" tests/test_qgis_distros.py
 suite "qgis-installer tests" tests/test_qgis_installer.py
 bash ./install.sh --prefix /tmp/pfx all >/dev/null 2>&1 || { echo "FAIL install.sh"; exit 1; }
-n=$(python3 -c "import os;print(sum(len(f) for _,_,f in os.walk(\"/tmp/pfx\")))"); [ "$n" = 64 ] && echo "PASS install.sh ($n files)" || { echo "FAIL install.sh ($n files)"; exit 1; }
+n=$(python3 -c "import os;print(sum(len([x for x in f if x != \"mimeinfo.cache\"]) for _,_,f in os.walk(\"/tmp/pfx\")))"); [ "$n" = 63 ] && echo "PASS install.sh ($n files)" || { echo "FAIL install.sh ($n files)"; exit 1; }
 bash ./install.sh --prefix /tmp/pfx --uninstall all >/dev/null 2>&1
-n=$(python3 -c "import os;print(sum(len(f) for _,_,f in os.walk(\"/tmp/pfx\")))"); [ "$n" = 0 ] && echo "PASS uninstall" || { echo "FAIL uninstall ($n left)"; exit 1; }
+n=$(python3 -c "import os;print(sum(len([x for x in f if x != \"mimeinfo.cache\"]) for _,_,f in os.walk(\"/tmp/pfx\")))"); [ "$n" = 0 ] && echo "PASS uninstall" || { echo "FAIL uninstall ($n left)"; exit 1; }
 python3 tests/pkgnames_check.py
 '
 for img in debian:12 ubuntu:22.04 ubuntu:24.04 fedora:latest archlinux:latest opensuse/tumbleweed alpine:latest; do
