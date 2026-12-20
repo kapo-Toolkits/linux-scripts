@@ -61,8 +61,8 @@ TOOLS = [
      "info": {"en": "print PDFs, images, Office files (downloads ~200 MB)", "ka": "PDF, სურათები, Office ფაილები (ჩამოტვირთავს ~200 MB)"}},
     {"id": "linux-toolkit", "cmds": ["linux-toolkit"], "heavy": True,
      "name": {"en": "Linux Toolkit 2.0", "ka": "Linux Toolkit 2.0"},
-     "info": {"en": "software and system center, development version (downloads ~250 MB)",
-              "ka": "პროგრამებისა და სისტემის ცენტრი, სამუშაო ვერსია (ჩამოტვირთავს ~250 MB)"}},
+     "info": {"en": "software and system center (downloads ~250 MB)",
+              "ka": "პროგრამებისა და სისტემის ცენტრი (ჩამოტვირთავს ~250 MB)"}},
 ]
 
 GROUP_TEXT = {"dev": "g_dev", "net": "g_net", "disk": "g_disk", "tools": "g_tools", "more": "g_more"}

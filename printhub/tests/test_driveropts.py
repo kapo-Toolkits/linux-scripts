@@ -103,6 +103,18 @@ def main() -> int:
     check("usual settings add nothing and need no lp", jobsettings.lp_options(JobSettings()) == [] and not JobSettings().needs_lp())
     check("a held job is not remembered", "hold" not in job.saved())
 
+    rules = driveropts.parse_constraints('*UIConstraints: *Color Grayscale *PageSize A4\n'
+                                         '*UIConstraints: *PageSize A4 *Color Grayscale\n'
+                                         '*UIConstraints: *MediaType PHOTOGLOSSY *Color Grayscale\n'
+                                         '*UIConstraints: *Duplex *Option\n')
+    check("the driver's own 'these do not go together' list is read", len(rules) == 3, rules)
+    hit = driveropts.conflicts(rules, opts, {"Color": "Grayscale"}, "A4")
+    check("a setting that cannot work with the paper is named", hit == [("Color", "PageSize")], hit)
+    check("the same setting is fine on other paper", driveropts.conflicts(rules, opts, {"Color": "Grayscale"}, "4x6in") == [])
+    hit = driveropts.conflicts(rules, opts, {"Color": "Grayscale", "MediaType": "PHOTOGLOSSY"}, "4x6in")
+    check("two settings that cannot work together: one of them is named", hit == [("MediaType", "Color")], hit)
+    check("the driver's own defaults never complain", driveropts.conflicts(rules, opts, {}, "A4") == [])
+
     app = QApplication.instance() or QApplication(sys.argv)
     QSettings(os.environ["PRINTHUB_SETTINGS"], "PrintHub").clear()
     tmp = tempfile.mkdtemp()
@@ -145,9 +157,20 @@ def main() -> int:
     w._confirm_driver_print = lambda text: True
     w.print_file()
     check("a photo goes to lp as a one-page PDF with the setting",
-          len(sent) == 1 and sent[0][1] == 1 and "MediaType=PHOTOGLOSSY" in sent[0][0] and sent[0][0][2] == "TestPrinter", sent)
+          len(sent) == 1 and sent[0][0][sent[0][0].index("-t") + 1] == "p.png" and sent[0][1] == 1 and "MediaType=PHOTOGLOSSY" in sent[0][0] and sent[0][0][2] == "TestPrinter", sent)
     w.print_all()
     check("so does the whole queue", len(sent) == 2 and sent[1][1] == 1, sent)
+    driveropts.load_constraints = lambda name: rules
+    w._settings.setValue(w._driver_key(), '{"Color": "Grayscale"}')
+    w.papersize_combo.setCurrentIndex(w.papersize_combo.findText("A4"))
+    asked, before = [], len(sent)
+    w._ask_fix_conflicts = lambda text: asked.append(text) or False
+    w.print_file()
+    check("an impossible combination is explained and not sent", len(sent) == before and len(asked) == 1 and "A4" in asked[0], asked)
+    w._ask_fix_conflicts = lambda text: True
+    w.print_file()
+    check("one click prints without the setting, which stays saved",
+          len(sent) == before + 1 and "Color=Grayscale" not in sent[-1][0] and w._driver_values() == {"Color": "Grayscale"}, sent[-1])
     w.apply_properties(JobSettings(custom_paper=True, paper_w=100, paper_h=148, priority=70), {})
     app.processEvents()
     w.print_file()

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 
 from PySide6.QtCore import QMarginsF, QSizeF, Qt, QSettings, QTimer
@@ -42,7 +44,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from . import driveropts, jobsettings
+from . import driveropts, jobs, jobsettings
 from .convert import (
     IMAGE_EXTS,
     SCALE_ACTUAL,
@@ -52,6 +54,7 @@ from .convert import (
 )
 from .i18n import I18n, initial_language, share_language
 from .jobsettings import JobSettings, arrange_pages
+from .jobsdialog import JobsDialog
 from .photo import (
     ACTUAL, CENTER, FILL, FIT, PRESETS_CM, SIZE, TOP_LEFT,
     PhotoLeaf, PhotoSettings, photo_to_pdf, quality,
@@ -451,6 +454,55 @@ class MainWindow(QMainWindow):
         tb.addAction(self.act_print_all)
         tb.addAction(self.act_pdf)
 
+        # the queue: our own window, and the desktop's (system-config-printer) where there is one
+        self._jobs_source = jobs.list_jobs
+        self._jobs_dialog = None
+        self.act_jobs = QAction(self)
+        self.act_jobs.setShortcut(QKeySequence("Ctrl+J"))
+        self.act_jobs.triggered.connect(self.show_jobs)
+        self.act_sys_jobs = QAction(self)
+        self.act_sys_jobs.triggered.connect(self.show_system_jobs)
+        self.act_jobs.setVisible(jobs.available())
+        self.act_sys_jobs.setVisible(shutil.which("system-config-printer") is not None)
+        tb.addSeparator()
+        tb.addAction(self.act_jobs)
+        tb.addAction(self.act_sys_jobs)
+        self._job_count = 0
+        self._jobs_timer = QTimer(self)
+        self._jobs_timer.setInterval(5000)
+        self._jobs_timer.timeout.connect(self._update_job_count)
+        if jobs.available():
+            self._jobs_timer.start()
+            QTimer.singleShot(0, self._update_job_count)
+
+    # ---------------------------------------------------------------- queue
+    def _update_job_count(self) -> None:
+        found = self._jobs_source()
+        self._job_count = len(found or [])
+        self._label_jobs()
+
+    def _label_jobs(self) -> None:
+        n = self._job_count
+        self.act_jobs.setText(self.i18n.t("jobs") + (f" ({n})" if n else ""))
+
+    def show_jobs(self) -> None:
+        if self._jobs_dialog is None:
+            self._jobs_dialog = JobsDialog(self.i18n, self, source=self._jobs_source)
+            self._jobs_dialog.finished.connect(lambda _: self._update_job_count())
+        self._jobs_dialog.show()
+        self._jobs_dialog.raise_()
+        self._jobs_dialog.activateWindow()
+
+    def show_system_jobs(self) -> None:
+        name = self.printer_combo.currentData()
+        if not name or name.startswith("-"):
+            self.statusBar().showMessage(self.i18n.t("no_printer"))
+            return
+        try:
+            subprocess.Popen(["system-config-printer", "--show-jobs", name], start_new_session=True)
+        except OSError as exc:
+            self.statusBar().showMessage(str(exc))
+
     def _build_menu(self) -> None:
         self._menu_view = self.menuBar().addMenu("")
 
@@ -541,8 +593,8 @@ class MainWindow(QMainWindow):
             saved = {}
         return driveropts.changed(self._driver_options, saved if isinstance(saved, dict) else {})
 
-    def _driver_summary(self) -> list[str]:
-        values = self._driver_values()
+    def _driver_summary(self, values: dict | None = None) -> list[str]:
+        values = self._driver_values() if values is None else values
         return [f"{o.label}: {dict(o.choices)[values[o.key]]}" for o in self._driver_options if o.key in values]
 
     def _job_summary(self) -> list[str]:
@@ -599,6 +651,29 @@ class MainWindow(QMainWindow):
     def _confirm_driver_print(self, text: str) -> bool:
         return QMessageBox.question(self, self.i18n.t("print").rstrip("… "), text) == QMessageBox.StandardButton.Yes
 
+    def _job_title(self, files: list | None = None) -> str:
+        """What the queue calls the job: the file (for the whole batch, the first one and how many follow)."""
+        if files and len(files) > 1:
+            return f"{os.path.basename(files[0])} +{len(files) - 1}"
+        return os.path.basename((files or [self.current_source or ""])[0]) or "PrintHub"
+
+    def _conflict_text(self, bad: list, values: dict, paper_name: str) -> str:
+        by_key = {o.key: o for o in self._driver_options}
+
+        def named(key):
+            o = by_key.get(key)
+            if o is None:
+                return f"{self.i18n.t('paper_size')}: {paper_name}" if key == "PageSize" else key
+            return f"{o.label}: {dict(o.choices).get(values.get(key, o.default), '')}"
+        return self.i18n.t("conflict_text", pairs="\n".join(f"{named(a)}  +  {named(b)}" for a, b in bad))
+
+    def _ask_fix_conflicts(self, text: str) -> bool:
+        box = QMessageBox(QMessageBox.Icon.Warning, self.i18n.t("print").rstrip("… "), text, parent=self)
+        go = box.addButton(self.i18n.t("conflict_print"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(self.i18n.t("cancel"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        return box.clickedButton() is go
+
     def _lp_paper(self) -> str:
         paper = self.papersize_combo.currentData()
         if not isinstance(paper, QPageSize):
@@ -607,16 +682,23 @@ class MainWindow(QMainWindow):
             return jobsettings.custom_paper(self._job)
         return paper.key()
 
-    def _print_with_driver(self, paint, done: str) -> None:
+    def _print_with_driver(self, paint, done: str, files: list | None = None) -> None:
         """Changed driver settings cannot travel through Qt's print dialog: render the job to a PDF and hand it to lp
         with the settings. `paint(printer)` draws the job; `done` is the status text when CUPS took it."""
         t = self.i18n.t
         name = self.printer_combo.currentData()
         copies = self.copies_spin.value()
         paper = self.papersize_combo.currentData()
-        text = t("driver_confirm", printer=name, c=copies, paper=paper.name() if isinstance(paper, QPageSize) else "-",
-                 settings="\n".join(self._job_summary() + self._driver_summary()))
-        if not self._confirm_driver_print(text):
+        paper_name = paper.name() if isinstance(paper, QPageSize) else "-"
+        values = self._driver_values()
+        bad = driveropts.conflicts(driveropts.load_constraints(name), self._driver_options, values, self._lp_paper()) if values else []
+        if bad:
+            # the driver would fail on this and leave a stopped job: offer to print without it (the saved setting stays)
+            if not self._ask_fix_conflicts(self._conflict_text(bad, values, paper_name)):
+                return
+            values = {k: v for k, v in values.items() if k not in [key for key, _ in bad]}
+        elif not self._confirm_driver_print(t("driver_confirm", printer=name, c=copies, paper=paper_name,
+                                              settings="\n".join(self._job_summary() + self._driver_summary()))):
             return
         native = self._make_printer()                      # only asked for the page layout (paper and hardware margins)
         self._configure_printer(native, with_copies=False)
@@ -633,10 +715,10 @@ class MainWindow(QMainWindow):
         duplex = {QPrinter.DuplexMode.DuplexLongSide: "two-sided-long-edge",
                   QPrinter.DuplexMode.DuplexShortSide: "two-sided-short-edge"}
         cmd = driveropts.lp_command(
-            name, out, self._driver_options, self._driver_values(), copies=copies, collate=self.collate_check.isChecked(),
+            name, out, self._driver_options, values, copies=copies, collate=self.collate_check.isChecked(),
             paper=self._lp_paper(), papers=self._driver_papers, job=tuple(jobsettings.lp_options(self._job)),
             sides=duplex.get(self.duplex_combo.currentData(), "one-sided"),
-            gray=self.color_combo.currentData() == QPrinter.ColorMode.GrayScale)
+            gray=self.color_combo.currentData() == QPrinter.ColorMode.GrayScale, title=self._job_title(files))
         ok, said = driveropts.send(cmd)
         if ok:
             self.statusBar().showMessage(done)
@@ -747,6 +829,12 @@ class MainWindow(QMainWindow):
         self.pages_edit.setPlaceholderText(t("ph_all"))
         self.pages_edit.setToolTip(t("tt_pages"))
         self.queue_list.setToolTip(t("tt_queue"))
+
+        self._label_jobs()
+        self.act_jobs.setToolTip(t("tt_jobs"))
+        self.act_sys_jobs.setText(t("sys_jobs"))
+        if self._jobs_dialog:
+            self._jobs_dialog.retranslate()
 
         self.placeholder.setText(f"{t('placeholder')}\n\n{t('formats')}")
 
@@ -1104,7 +1192,7 @@ class MainWindow(QMainWindow):
         if self._needs_lp():
             try:
                 self._print_with_driver(lambda p: render_leaves_to_printer(leaves, p, nup, self._photo_settings(), self._job.order),
-                                        t("sent_batch", f=len(self.queue), p=len(leaves)))
+                                        t("sent_batch", f=len(self.queue), p=len(leaves)), files=list(self.queue))
             finally:
                 for d in docs:
                     d.close()
