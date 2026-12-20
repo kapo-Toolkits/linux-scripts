@@ -12,7 +12,7 @@ from . import components
 
 _PM = {"apt": "apt-get", "dnf": "dnf", "pacman": "pacman", "zypper": "zypper", "apk": "apk"}
 _ARCH = {"x86_64": "x86_64", "aarch64": "aarch64"}
-IDS = ("claude", "vscode", "virtualbox", "codex", "flutter", "flutter-linux", "dart", "android-studio", "tabby",
+IDS = ("claude", "vscode", "virtualbox", "codex", "flutter", "flutter-linux", "dart", "android-studio", "tern", "tabby",
        "electerm", "bruno", "discord", "rustdesk", "tetheron", "brave", "etcher", "ventoy", "filee", "winboat", "raven", "artcraft")
 # release-based recipes fetch the newest release, so running them again is the update
 _REINSTALL_UPDATES = {"codex", "tabby", "electerm", "bruno", "discord", "rustdesk", "tetheron", "etcher", "ventoy",
@@ -66,6 +66,7 @@ class Recipes:
                 "filee": x.filee_installed,
                 "ventoy": lambda: x.ventoy_version() or x.ventoy_installed(),
                 "android-studio": lambda: x.astudio_version() or x.astudio_installed(),
+                "tern": lambda: x.tern_version() or x.tern_installed(),
                 "raven": lambda: x.raven_version() or x.raven_installed(),
                 "codex": lambda: x.codex_version() or x.codex_installed(),
                 "flutter": lambda: x.flutter_version() or x.flutter_installed(),
@@ -105,7 +106,7 @@ class Recipes:
         if recipe == "etcher":
             return x.etcher_steps(x.etcher_release(), pm, arch)
         released = {"filee": (x.filee_release, x.filee_steps), "ventoy": (x.ventoy_release, x.ventoy_steps),
-                    "android-studio": (x.astudio_release, x.astudio_steps),
+                    "android-studio": (x.astudio_release, x.astudio_steps), "tern": (x.tern_release, x.tern_steps),
                     "raven": (x.raven_release, x.raven_steps), "codex": (x.codex_release, x.codex_steps)}
         if recipe in released:
             release, steps = released[recipe]
@@ -143,7 +144,7 @@ class Recipes:
             steps = remove[recipe](pm)
         else:
             remove = {"filee": x.filee_remove_steps, "ventoy": x.ventoy_remove_steps,
-                      "android-studio": x.astudio_remove_steps, "raven": x.raven_remove_steps,
+                      "android-studio": x.astudio_remove_steps, "tern": x.tern_remove_steps, "raven": x.raven_remove_steps,
                       "codex": x.codex_remove_steps, "flutter": x.flutter_remove_steps}
             steps = remove[recipe]()
         if not steps:
