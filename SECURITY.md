@@ -14,7 +14,7 @@ This toolkit runs commands on your computer, sometimes as administrator, and upd
 
 | Area | Protection |
 |---|---|
-| **Updating the toolkit** (`installer/updater.py`, `get.sh`) | HTTPS only; the snapshot's commit id and size are checked; archives with links, absolute paths or `..` are refused; unpacked in a scratch folder, applied file by file with atomic renames, any failure restores the previous files; a user's symbolic link is never written through; replaced files are backed up |
+| **Updating the toolkit** (`get.sh`, `linux_toolkit/integrations/selfupdate.py`) | HTTPS only; the snapshot's commit id and size are checked; archives with links, absolute paths or `..` are refused; unpacked in a scratch folder, applied file by file with atomic renames, any failure restores the previous files; a user's symbolic link is never written through; replaced files are backed up |
 | **Installing** (`install.sh`) | records what it installed (path + SHA-256), never overwrites or removes a file that is not its own, `--dry-run` previews, uses `sudo` only when the destination needs it |
 | **Downloads of programs** (installer) | HTTPS, SHA-256 compared with the digest GitHub publishes for that exact file *before* unpacking or running; no digest → no install; vendor install scripts are shown in full and run only after you agree |
 | **AUR packages** (Arch) | the PKGBUILD and install scripts are shown with their SHA-256, maintainer and votes before anything is built; `makepkg` runs as you, only the install step is administrator |

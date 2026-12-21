@@ -53,7 +53,7 @@ if grep -Eq '^/|(^|/)\.\.(/|$)' "$TMP/names"; then die "the download contains un
 if tar -tvzf "$TMP/snap.tar.gz" 2>/dev/null | grep -Eq '^[lh]| -> | link to '; then die "the download contains links - nothing was installed"; fi
 mkdir "$TMP/x"
 tar -xzf "$TMP/snap.tar.gz" -C "$TMP/x" --strip-components=1 || die "the download is not a valid archive"
-[ -f "$TMP/x/install.sh" ] && [ -f "$TMP/x/installer/start.sh" ] || die "the download does not look like the linux-scripts toolkit"
+[ -f "$TMP/x/install.sh" ] && [ -f "$TMP/x/linux_toolkit/__init__.py" ] || die "the download does not look like the linux-scripts toolkit"
 
 if [ -e "$DEST" ] && [ -n "$(ls -A "$DEST" 2>/dev/null)" ]; then
     [ -f "$DEST/install.sh" ] || die "$DEST exists and is not a toolkit folder - choose another folder (sh get.sh FOLDER)"
@@ -92,14 +92,11 @@ fi
 printf '%s\n' "$SHA" > "$DEST/.installed-sha"
 say "Toolkit is in $DEST"
 
-sh "$DEST/installer/start.sh" --make-launcher --desktop || say "(could not make the desktop launcher; start it with: sh $DEST/installer/start.sh)"
 if [ "$START" = 1 ]; then
     say "Installing Linux Toolkit 2.0 (this can take a few minutes the first time)..."
-    if command -v bash >/dev/null 2>&1 && bash "$DEST/install.sh" --prefix "$HOME/.local" linux-toolkit \
-            && "$HOME/.local/bin/linux-toolkit"; then
-        exit 0
-    fi
-    say "Linux Toolkit 2.0 could not be started here (see the messages above). Opening the classic installer window instead."
-    say "Linux Toolkit 2.0 ვერ გაეშვა; იხსნება ძველი საინსტალაციო ფანჯარა."
-    exec sh "$DEST/installer/start.sh"
+    command -v bash >/dev/null 2>&1 || die "bash is needed to install Linux Toolkit 2.0"
+    bash "$DEST/install.sh" --prefix "$HOME/.local" --desktop linux-toolkit \
+        || die "Linux Toolkit 2.0 could not be installed (see the messages above). The files are in $DEST; to try again: bash $DEST/install.sh --prefix \$HOME/.local linux-toolkit"
+    exec "$HOME/.local/bin/linux-toolkit"
 fi
+say "To install it: bash $DEST/install.sh --prefix \$HOME/.local linux-toolkit"

@@ -30,6 +30,19 @@ def load(rel):
     return m
 
 
+sys.path.insert(0, os.path.join(ROOT, "installer"))
+import extras as _extras  # noqa: E402
+
+
+class Installer:
+    """What the programs list offers (the classic installer window is gone; its data comes from installer/extras.py)."""
+    m = types.SimpleNamespace(
+        extras=_extras,
+        EXTRAS=[{k: x[k] for k in ("id", "group", "name", "info")} for x in _extras.PROGRAMS],
+        GROUP_TEXT={"dev": "g_dev", "net": "g_net", "disk": "g_disk", "tools": "g_tools", "more": "g_more"},
+        App=None, should_auto_apply=None)
+
+
 class Common(unittest.TestCase):
     def test_lang_roundtrip(self):
         import lscommon
@@ -116,75 +129,6 @@ class MissingTools(unittest.TestCase):
             self.assertEqual(lscommon.missing_tools(["lsblk", "nmcli"], "apt-get"),
                              [("lsblk", "util-linux"), ("nmcli", "network-manager")])
             self.assertEqual(lscommon.missing_tools(["nmcli"], "dnf"), [("nmcli", "NetworkManager")])
-
-
-class Printer(unittest.TestCase):
-    m = load("printer-setup/printer-setup-gui.py")
-
-    def test_model_matching_is_word_bounded(self):
-        rx = self.m.token_regex(self.m.model_token("L1250 Series"))
-        self.assertTrue(rx.search("epson-l1250_series-epson-driver.ppd"))
-        self.assertTrue(rx.search("epson l1250 series"))
-        self.assertFalse(rx.search("brother hl-1250 foomatic/hl1250"))
-        self.assertFalse(rx.search("epson l12500"))
-
-    def test_queue_name(self):
-        self.assertEqual(self.m.queue_name("L1250 Series"), "L1250_Series")
-        self.assertEqual(self.m.queue_name("///"), "Printer")
-
-    def test_phone_share_command_keeps_queue_out_of_the_script(self):
-        cmd = self.m.share_command("L1250_Series", True)
-        self.assertEqual(cmd[:3], ["pkexec", "sh", "-c"])
-        self.assertEqual(cmd[3], self.m.SHARE_SH)
-        self.assertEqual(cmd[4:], ["sh", "L1250_Series", "on"])
-        self.assertEqual(self.m.share_command("Q", False)[-1], "off")
-        self.assertNotIn("L1250", self.m.SHARE_SH)
-        for bad in ("", "-o", "--help", "a b", "a;rm", "a/b", "a#b", "$(id)", "ა", "x" * 128):
-            self.assertFalse(self.m.valid_queue(bad), bad)
-            with self.assertRaises(ValueError):
-                self.m.share_command(bad, True)
-        for good in ("Printer", "EPSON_L1250", "hp-laser.2", "_x"):
-            self.assertTrue(self.m.valid_queue(good), good)
-
-    def test_phone_share_script_is_valid_sh_and_only_opens_print_ports(self):
-        r = subprocess.run(["sh", "-n", "-c", self.m.SHARE_SH], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn('lpadmin -p "$Q" -o printer-is-shared=true', self.m.SHARE_SH)
-        self.assertIn('lpadmin -p "$Q" -o printer-is-shared=false', self.m.SHARE_SH)
-        self.assertIn("cupsctl --share-printers", self.m.SHARE_SH)
-        self.assertNotIn("--remote-any", self.m.SHARE_SH)        # LAN only: CUPS' own @LOCAL rule stays
-        self.assertNotIn("--remote-admin", self.m.SHARE_SH)
-        import re
-        self.assertEqual(sorted(set(re.findall(r"ufw allow (\S+)", self.m.SHARE_SH))), ["5353/udp", "631/tcp"])
-
-    def test_phone_status_parsing(self):
-        m = self.m
-        self.assertTrue(m.parse_queue_shared("copies=1 device-uri=usb://EPSON/L1250 printer-is-shared=true printer-make-and-model='x'"))
-        self.assertFalse(m.parse_queue_shared("copies=1 printer-is-shared=false"))
-        self.assertFalse(m.parse_queue_shared("my-printer-is-shared=true"))
-        self.assertTrue(m.parse_server_shared("_debug_logging=0\n_remote_admin=0\n_share_printers=1\n_user_cancel_any=0"))
-        self.assertFalse(m.parse_server_shared("_share_printers=0\n"))
-        self.assertFalse(m.parse_server_shared(""))
-        calls = []
-
-        def fake(cmd, timeout=None):
-            calls.append(cmd)
-            return {"lpoptions": (0, "printer-is-shared=true"), "cupsctl": (0, "_share_printers=1"),
-                    "systemctl": (3, "")}[cmd[0]]
-        self.assertEqual(m.share_status("Q", run=fake), {"queue": True, "server": True, "avahi": False})
-        self.assertFalse(any(c[0] in ("pkexec", "sudo") for c in calls))   # checking needs no password
-
-    def test_phone_urls(self):
-        m = self.m
-        self.assertEqual(m.lan_ipv4("192.168.0.2 172.17.0.1 10.0.0.5 127.0.0.1 169.254.3.4 fe80::1 2a00::5"),
-                         ["192.168.0.2", "10.0.0.5"])
-        self.assertEqual(m.phone_urls("L1250_Series", "mint", ["192.168.0.2"]),
-                         ["ipp://mint.local:631/printers/L1250_Series", "ipp://192.168.0.2:631/printers/L1250_Series"])
-        self.assertEqual(m.phone_urls("Q", "bad host!", []), [])
-
-    def test_phone_strings_in_both_languages(self):
-        self.assertEqual({k for k in self.m.STR["en"] if k.startswith("ph_")},
-                         {k for k in self.m.STR["ka"] if k.startswith("ph_")})
 
 
 class Autostart(unittest.TestCase):
@@ -330,8 +274,106 @@ class Autostart(unittest.TestCase):
         self.assertEqual(set(self.m.STR["en"]), set(self.m.STR["ka"]))
 
 
+class HotspotUplinkScript(unittest.TestCase):
+    """The helper's command-line behaviour that needs no root (the routing itself is tested in a container)."""
+    script = os.path.join(ROOT, "wifi-hotspot", "hotspot-uplink.sh")
+
+    def test_syntax_and_usage(self):
+        self.assertEqual(subprocess.run(["sh", "-n", self.script], capture_output=True).returncode, 0)
+        r = subprocess.run(["sh", self.script], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("install DEVICE", r.stdout)
+
+    def test_install_needs_root_and_a_clean_device_name(self):
+        r = subprocess.run(["sh", self.script, "install", "eno1"], capture_output=True, text=True)
+        if os.getuid() != 0:
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("root", r.stderr)
+        r = subprocess.run(["sh", self.script, "install"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+
+    def test_install_writes_config_and_dispatcher_when_pointed_elsewhere(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, HOTSPOT_UPLINK_CONF=os.path.join(d, "etc", "hotspot-uplink"),
+                       HOTSPOT_UPLINK_DISPATCH=os.path.join(d, "disp", "90-x"), PATH=os.environ["PATH"])
+            r = subprocess.run(["sh", self.script, "install", "wlx6070721c3312;rm -rf x", "My Hotspot"], capture_output=True, text=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            with open(env["HOTSPOT_UPLINK_CONF"]) as f:
+                self.assertEqual(f.read(), "wlx6070721c3312rm-rfx\nMy Hotspot\n")          # ';' and spaces cannot survive
+            self.assertTrue(os.access(env["HOTSPOT_UPLINK_DISPATCH"], os.X_OK))
+            r = subprocess.run(["sh", self.script, "install", "auto"], capture_output=True, text=True, env=env)
+            self.assertEqual(r.returncode, 0)
+            self.assertFalse(os.path.exists(env["HOTSPOT_UPLINK_DISPATCH"]))                 # automatic = nothing installed
+            r = subprocess.run(["sh", self.script, "status"], capture_output=True, text=True, env=env)
+            self.assertIn("uplink: auto", r.stdout)
+
+
+class Printer(unittest.TestCase):
+    m = __import__("lsprinter")
+
+    def test_model_matching_is_word_bounded(self):
+        rx = self.m.token_regex(self.m.model_token("L1250 Series"))
+        self.assertTrue(rx.search("epson-l1250_series-epson-driver.ppd"))
+        self.assertTrue(rx.search("epson l1250 series"))
+        self.assertFalse(rx.search("brother hl-1250 foomatic/hl1250"))
+        self.assertFalse(rx.search("epson l12500"))
+
+    def test_queue_name(self):
+        self.assertEqual(self.m.queue_name("L1250 Series"), "L1250_Series")
+        self.assertEqual(self.m.queue_name("///"), "Printer")
+
+    def test_phone_share_command_keeps_queue_out_of_the_script(self):
+        cmd = self.m.share_command("L1250_Series", True)
+        self.assertEqual(cmd[:3], ["pkexec", "sh", "-c"])
+        self.assertEqual(cmd[3], self.m.SHARE_SH)
+        self.assertEqual(cmd[4:], ["sh", "L1250_Series", "on"])
+        self.assertEqual(self.m.share_command("Q", False)[-1], "off")
+        self.assertNotIn("L1250", self.m.SHARE_SH)
+        for bad in ("", "-o", "--help", "a b", "a;rm", "a/b", "a#b", "$(id)", "ა", "x" * 128):
+            self.assertFalse(self.m.valid_queue(bad), bad)
+            with self.assertRaises(ValueError):
+                self.m.share_command(bad, True)
+        for good in ("Printer", "EPSON_L1250", "hp-laser.2", "_x"):
+            self.assertTrue(self.m.valid_queue(good), good)
+
+    def test_phone_share_script_is_valid_sh_and_only_opens_print_ports(self):
+        r = subprocess.run(["sh", "-n", "-c", self.m.SHARE_SH], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('lpadmin -p "$Q" -o printer-is-shared=true', self.m.SHARE_SH)
+        self.assertIn('lpadmin -p "$Q" -o printer-is-shared=false', self.m.SHARE_SH)
+        self.assertIn("cupsctl --share-printers", self.m.SHARE_SH)
+        self.assertNotIn("--remote-any", self.m.SHARE_SH)        # LAN only: CUPS' own @LOCAL rule stays
+        self.assertNotIn("--remote-admin", self.m.SHARE_SH)
+        import re
+        self.assertEqual(sorted(set(re.findall(r"ufw allow (\S+)", self.m.SHARE_SH))), ["5353/udp", "631/tcp"])
+
+    def test_phone_status_parsing(self):
+        m = self.m
+        self.assertTrue(m.parse_queue_shared("copies=1 device-uri=usb://EPSON/L1250 printer-is-shared=true printer-make-and-model='x'"))
+        self.assertFalse(m.parse_queue_shared("copies=1 printer-is-shared=false"))
+        self.assertFalse(m.parse_queue_shared("my-printer-is-shared=true"))
+        self.assertTrue(m.parse_server_shared("_debug_logging=0\n_remote_admin=0\n_share_printers=1\n_user_cancel_any=0"))
+        self.assertFalse(m.parse_server_shared("_share_printers=0\n"))
+        self.assertFalse(m.parse_server_shared(""))
+        calls = []
+
+        def fake(cmd, timeout=None):
+            calls.append(cmd)
+            return {"lpoptions": (0, "printer-is-shared=true"), "cupsctl": (0, "_share_printers=1"),
+                    "systemctl": (3, "")}[cmd[0]]
+        self.assertEqual(m.share_status("Q", run=fake), {"queue": True, "server": True, "avahi": False})
+        self.assertFalse(any(c[0] in ("pkexec", "sudo") for c in calls))   # checking needs no password
+
+    def test_phone_urls(self):
+        m = self.m
+        self.assertEqual(m.lan_ipv4("192.168.0.2 172.17.0.1 10.0.0.5 127.0.0.1 169.254.3.4 fe80::1 2a00::5"),
+                         ["192.168.0.2", "10.0.0.5"])
+        self.assertEqual(m.phone_urls("L1250_Series", "mint", ["192.168.0.2"]),
+                         ["ipp://mint.local:631/printers/L1250_Series", "ipp://192.168.0.2:631/printers/L1250_Series"])
+        self.assertEqual(m.phone_urls("Q", "bad host!", []), [])
+
 class Hotspot(unittest.TestCase):
-    m = load("wifi-hotspot/hotspot-gui.py")
+    m = __import__("lshotspot")
 
     def test_psk_rules(self):
         self.assertTrue(self.m.valid_psk("abcdefgh"))
@@ -442,39 +484,13 @@ class HotspotDevices(unittest.TestCase):
             self.assertEqual(self.lsnet.helper_path(d, extra=()), "")
 
 
-class HotspotUplinkScript(unittest.TestCase):
-    """The helper's command-line behaviour that needs no root (the routing itself is tested in a container)."""
-    script = os.path.join(ROOT, "wifi-hotspot", "hotspot-uplink.sh")
+class Usb(unittest.TestCase):
+    m = __import__("lsdisks")
 
-    def test_syntax_and_usage(self):
-        self.assertEqual(subprocess.run(["sh", "-n", self.script], capture_output=True).returncode, 0)
-        r = subprocess.run(["sh", self.script], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0)
-        self.assertIn("install DEVICE", r.stdout)
-
-    def test_install_needs_root_and_a_clean_device_name(self):
-        r = subprocess.run(["sh", self.script, "install", "eno1"], capture_output=True, text=True)
-        if os.getuid() != 0:
-            self.assertNotEqual(r.returncode, 0)
-            self.assertIn("root", r.stderr)
-        r = subprocess.run(["sh", self.script, "install"], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 2)
-
-    def test_install_writes_config_and_dispatcher_when_pointed_elsewhere(self):
-        with tempfile.TemporaryDirectory() as d:
-            env = dict(os.environ, HOTSPOT_UPLINK_CONF=os.path.join(d, "etc", "hotspot-uplink"),
-                       HOTSPOT_UPLINK_DISPATCH=os.path.join(d, "disp", "90-x"), PATH=os.environ["PATH"])
-            r = subprocess.run(["sh", self.script, "install", "wlx6070721c3312;rm -rf x", "My Hotspot"], capture_output=True, text=True, env=env)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            with open(env["HOTSPOT_UPLINK_CONF"]) as f:
-                self.assertEqual(f.read(), "wlx6070721c3312rm-rfx\nMy Hotspot\n")          # ';' and spaces cannot survive
-            self.assertTrue(os.access(env["HOTSPOT_UPLINK_DISPATCH"], os.X_OK))
-            r = subprocess.run(["sh", self.script, "install", "auto"], capture_output=True, text=True, env=env)
-            self.assertEqual(r.returncode, 0)
-            self.assertFalse(os.path.exists(env["HOTSPOT_UPLINK_DISPATCH"]))                 # automatic = nothing installed
-            r = subprocess.run(["sh", self.script, "status"], capture_output=True, text=True, env=env)
-            self.assertIn("uplink: auto", r.stdout)
-
+    def test_mountpoints(self):
+        self.assertEqual(self.m.mountpoints({"mountpoints": [None, "/mnt/a"]}), ["/mnt/a"])
+        self.assertEqual(self.m.mountpoints({"mountpoint": "/x"}), ["/x"])
+        self.assertEqual(self.m.mountpoints({}), [])
 
 class HotspotClients(unittest.TestCase):
     m = Hotspot.m
@@ -498,13 +514,11 @@ class HotspotClients(unittest.TestCase):
 
     def test_list_clients_merges_sources(self):
         outputs = {"iw": self.read("iw_station_dump.txt"), "ip": self.read("ip_neigh.txt")}
-        orig, env = self.m.run, os.environ.get("HOTSPOT_LEASES")
-        self.m.run = lambda cmd, timeout=None: (0, outputs[cmd[0]])
+        env = os.environ.get("HOTSPOT_LEASES")
         os.environ["HOTSPOT_LEASES"] = os.path.join(self.fx, "dnsmasq.leases")
         try:
-            rows = self.m.list_clients("wlp3s0")
+            rows = self.m.list_clients("wlp3s0", run=lambda cmd, timeout=None: (0, outputs[cmd[0]]))
         finally:
-            self.m.run = orig
             os.environ.pop("HOTSPOT_LEASES", None) if env is None else os.environ.update(HOTSPOT_LEASES=env)
         self.assertEqual([(r["ip"], r["name"]) for r in rows], [("10.42.0.35", "Giorgis-iPhone"), ("10.42.0.77", "")])
 
@@ -626,7 +640,7 @@ class InstallToolkit2(unittest.TestCase):
 
 
 class Shortcuts(unittest.TestCase):
-    m = load("shortcuts/shortcuts-gui.py")
+    m = load("common/lsshortcuts.py")
 
     def tool(self, i):
         return next(x for x in self.m.TOOLS if x["id"] == i)
@@ -655,10 +669,10 @@ class Shortcuts(unittest.TestCase):
     def test_resolve_prefers_the_installed_command_then_the_folder(self):
         with tempfile.TemporaryDirectory() as d:
             root, home = self.make_root(d), os.path.join(d, "home")
-            tool = self.tool("usb-eject")
+            tool = self.tool("qgis-installer")
             nobin = {"bin_dirs": [os.path.join(d, "no-such-bin")]}          # independent of what the host has installed
             kind, ex = self.m.resolve_exec(tool, root, which=lambda c: "/usr/bin/" + c, home=home, **nobin)
-            self.assertEqual((kind, ex), ("installed", "/usr/bin/usb-eject-gui"))
+            self.assertEqual((kind, ex), ("installed", "/usr/bin/qgis-installer"))
             os.makedirs(os.path.join(home, ".local", "bin"))
             exe = os.path.join(home, ".local", "bin", tool["cmd"])
             open(exe, "w").close()
@@ -667,7 +681,7 @@ class Shortcuts(unittest.TestCase):
             os.remove(exe)
             kind, ex = self.m.resolve_exec(tool, root, which=lambda c: None, home=home, **nobin)
             self.assertEqual(kind, "folder")
-            self.assertTrue(ex.startswith("python3 ") and ex.endswith("usb-eject/usb-eject-gui.py"))
+            self.assertTrue(ex.startswith("python3 ") and ex.endswith("qgis-installer/qgis-installer-gui.py"))
             self.assertTrue(self.m.resolve_exec(self.tool("printhub"), root, which=lambda c: None, home=home, **nobin)[1].startswith("sh "))
             self.assertEqual(self.m.resolve_exec(tool, None, which=lambda c: None, home=home, **nobin), (None, None))
 
@@ -675,15 +689,15 @@ class Shortcuts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root, desk = self.make_root(d), os.path.join(d, "Desktop")
             kw = {"which": lambda c: None, "home": os.path.join(d, "h"), "bin_dirs": [os.path.join(d, "nobin")]}
-            tool = self.tool("wifi-hotspot")
+            tool = self.tool("devops-toolbox")
             res, path = self.m.add_shortcut(tool, root, desk, **kw)
             self.assertEqual(res, "added")
             with open(path) as fh:
                 text = fh.read()
-            self.assertIn("Exec=python3 " + os.path.join(root, "wifi-hotspot/hotspot-gui.py"), text)
-            self.assertIn("Name[ka]=Wi-Fi Hotspot", text)
-            self.assertIn("X-Toolkit-Id=wifi-hotspot", text)
-            self.assertIn("Path=" + os.path.join(root, "wifi-hotspot"), text)
+            self.assertIn("Exec=python3 " + os.path.join(root, "devops-toolbox/devops-toolbox-gui.py"), text)
+            self.assertIn("Name[ka]=DevOps ხელსაწყოები", text)
+            self.assertIn("X-Toolkit-Id=devops-toolbox", text)
+            self.assertIn("Path=" + os.path.join(root, "devops-toolbox"), text)
             self.assertTrue(os.access(path, os.X_OK))
             self.assertEqual(self.m.add_shortcut(tool, root, desk, **kw)[0], "added")      # ours: replaced, no error
             self.assertEqual(self.m.remove_shortcut(tool, desk), "removed")
@@ -700,12 +714,12 @@ class Shortcuts(unittest.TestCase):
 
     def test_launchers_made_by_install_sh_are_recognised(self):
         with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "hotspot-gui.desktop")
+            p = os.path.join(d, "devops-toolbox.desktop")
             with open(p, "w") as f:
-                f.write("[Desktop Entry]\nName=Wi-Fi Hotspot\nExec=/home/k/.local/bin/hotspot-gui\n")
-            self.assertTrue(self.m.is_ours(p, self.tool("wifi-hotspot")))
-            self.assertFalse(self.m.is_ours(p, self.tool("usb-eject")))
-            self.assertFalse(self.m.is_ours(os.path.join(d, "nothing.desktop"), self.tool("usb-eject")))
+                f.write("[Desktop Entry]\nName=DevOps Toolbox\nExec=/home/k/.local/bin/devops-toolbox\n")
+            self.assertTrue(self.m.is_ours(p, self.tool("devops-toolbox")))
+            self.assertFalse(self.m.is_ours(p, self.tool("qgis-installer")))
+            self.assertFalse(self.m.is_ours(os.path.join(d, "nothing.desktop"), self.tool("qgis-installer")))
 
     def test_find_root(self):
         with tempfile.TemporaryDirectory() as d:
@@ -718,182 +732,6 @@ class Shortcuts(unittest.TestCase):
                 f.write(root + "\n")
             self.assertEqual(self.m.find_root({}, here="/nowhere/x", home=d), root)       # what install.sh remembered
             self.assertIsNone(self.m.find_root({}, here="/nowhere/x", home=os.path.join(d, "empty")))
-
-
-class Installer(unittest.TestCase):
-    m = load("installer/installer-gui.py")
-
-    def test_other_programs_are_grouped_contiguously(self):
-        m = Installer.m
-        seen = []
-        for x in m.EXTRAS:
-            self.assertIn(x["group"], m.GROUP_TEXT)
-            if not seen or seen[-1] != x["group"]:
-                seen.append(x["group"])
-        self.assertEqual(len(seen), len(set(seen)), "a group must not be split in two headings")
-        for lang in ("en", "ka"):
-            for key in m.GROUP_TEXT.values():
-                self.assertIn(key, m.STR[lang])
-
-    def test_every_text_key_used_by_the_window_exists_in_both_languages(self):
-        import re
-        with open(os.path.join(ROOT, "installer", "installer-gui.py")) as f:
-            src = f.read()
-        used = set(re.findall(r'\bt\("([a-z_0-9]+)"', src))
-        self.assertTrue(used)
-        for lang in ("en", "ka"):
-            self.assertEqual(sorted(used - set(self.m.STR[lang])), [], lang)
-
-    def test_every_tool_is_one_install_sh_knows(self):
-        with open(os.path.join(ROOT, "install.sh")) as f:
-            src = f.read()
-        for x in self.m.TOOLS:
-            self.assertIn(f"[{x['id']}]=", src, x["id"])           # present in install.sh's tables
-            self.assertEqual(set(x["name"]), {"en", "ka"})
-            self.assertEqual(set(x["info"]), {"en", "ka"})
-        self.assertEqual(set(self.m.STR["en"]), set(self.m.STR["ka"]))
-
-    def test_build_command_matches_install_sh_options(self):
-        b = self.m.build_command
-        self.assertEqual(b("/r", ["usb-eject"], "install", "user", home="/h"),
-                         ["bash", "/r/install.sh", "--prefix", "/h/.local", "usb-eject"])
-        self.assertEqual(b("/r", ["a", "b"], "uninstall", "user", desktop=True, folders=True, home="/h"),
-                         ["bash", "/r/install.sh", "--prefix", "/h/.local", "--uninstall", "--desktop", "--folders", "a", "b"])
-        sysc = b("/r", ["usb-eject"], "install", "system", desktop=True, folders=True, home="/h")
-        self.assertEqual(sysc, ["bash", "/r/install.sh", "--prefix", "/usr/local", "usb-eject"])   # no launchers as root
-
-    def test_elevation(self):
-        self.assertEqual(self.m.elevate(["x"], which=lambda c: "/usr/bin/pkexec", euid=1000), ["pkexec", "x"])
-        self.assertIsNone(self.m.elevate(["x"], which=lambda c: None, euid=1000))
-        self.assertEqual(self.m.elevate(["x"], which=lambda c: None, euid=0), ["x"])
-
-    def test_installed_state(self):
-        tool = {"cmds": ["foo"]}
-        ex = lambda p: p in ("/h/.local/bin/foo",)               # noqa: E731
-        self.assertEqual(self.m.installed_where(tool, "/h", ex), {"user"})
-        ex = lambda p: p in ("/h/.local/bin/foo", "/usr/local/bin/foo")   # noqa: E731
-        self.assertEqual(self.m.installed_where(tool, "/h", ex), {"user", "system"})
-        self.assertEqual(self.m.installed_where(tool, "/h", lambda p: False), set())
-
-    def test_launcher_text(self):
-        txt = self.m.launcher_text("/r")
-        self.assertIn('Exec=sh "/r/installer/start.sh"', txt)
-        self.assertIn("Path=/r", txt)
-        self.assertIn("Name[ka]=", txt)
-
-    def test_a_real_install_and_uninstall_through_the_same_code_path(self):
-        with tempfile.TemporaryDirectory() as d:
-            lines = []
-            cmd = ["bash", os.path.join(ROOT, "install.sh"), "--prefix", d, "usb-eject"]
-            self.assertEqual(self.m.run_command(cmd, lines.append), 0)
-            self.assertTrue(os.path.exists(os.path.join(d, "bin", "usb-eject-gui")))
-            self.assertIn("usb-eject", "".join(lines))
-            self.assertEqual(self.m.run_command(cmd[:4] + ["--uninstall"] + cmd[4:], lines.append), 0)
-            self.assertFalse(os.path.exists(os.path.join(d, "bin", "usb-eject-gui")))
-            self.assertEqual(self.m.run_command(["definitely-not-a-command-xyz", "x"], lines.append), 127)
-
-    def test_start_sh_installs_exactly_the_bootstrap_packages(self):
-        import lscommon
-        with open(os.path.join(ROOT, "installer", "start.sh")) as f:
-            src = f.read()
-        for pm, pkgs in lscommon.PYTHON_BOOTSTRAP.items():
-            line = next(ln for ln in src.splitlines() if ln.strip().startswith(pm.replace("apt-get", "apt-get") + ")"))
-            for pkg in pkgs:
-                words = [w.strip('";') for w in line.split("||")[0].split()]
-                self.assertIn(pkg, words, (pm, pkg))                              # the table and the shell script agree
-        self.assertIn(["apk", "add"], [c for m, c, _ in lscommon.TK_PACKAGES if m == "apk"])
-        self.assertEqual([p for m, _, p in lscommon.TK_PACKAGES if m == "apk"], ["python3-tkinter"])   # not the old wrong name
-
-    def test_window_size_fits_small_screens(self):
-        f = self.m.fit_geometry
-        self.assertEqual(f(1920, 1080), (1040, 600, 760, 470))                   # a big screen gets the wanted size
-        self.assertEqual(f(1366, 768), (1040, 600, 760, 470))
-        w, h, mw, mh = f(1024, 600)
-        self.assertLessEqual(w, 1024 - 30)
-        self.assertLessEqual(h, 600 - 80)                                       # room for the panel and the title bar
-        self.assertLessEqual(mw, w)
-        self.assertLessEqual(mh, h)
-        w, h, mw, mh = f(800, 480)                                              # tiny: it still fits, minimums follow
-        self.assertTrue(w <= 770 and h <= 400 and mw <= w and mh <= h)
-
-    def test_prerequisite_commands_per_package_manager(self):
-        self.assertEqual(self.m.prereq_command("apt-get")[:2], ["sh", "-c"])
-        self.assertIn("python3-venv", self.m.prereq_command("apt-get")[2])
-        self.assertIn("python3-pip", self.m.prereq_command("dnf")[2])
-        self.assertIn("python-pip", self.m.prereq_command("pacman")[2])
-        self.assertIsNone(self.m.prereq_command("unknown-pm"))
-        self.assertIsNone(self.m.prereq_command(""))
-
-    def test_jobs_stop_at_the_first_failure(self):
-        seen = []
-        ok, bad, never = ["sh", "-c", "echo one"], ["sh", "-c", "echo two; exit 3"], ["sh", "-c", "echo three"]
-        self.assertEqual(self.m.run_jobs([ok, bad, never], seen.append), 3)
-        self.assertEqual("".join(seen).split(), ["one", "two"])          # the third never ran
-        self.assertEqual(self.m.run_jobs([ok, ok], lambda l: None), 0)
-        self.assertEqual(self.m.run_jobs([], lambda l: None), 0)
-
-    def test_tool_path_follows_the_location(self):
-        ex = lambda p: p in ("/h/.local/bin/printhub",)            # noqa: E731
-        self.assertEqual(self.m.tool_path("printhub", "user", "/h", ex), "/h/.local/bin/printhub")
-        self.assertIsNone(self.m.tool_path("printhub", "system", "/h", ex))
-        self.assertIsNone(self.m.tool_path("printhub", "user", "/h", lambda p: False))
-
-    def test_window_offers_prerequisite_then_installs_then_starts_printhub(self):
-        m = self.m
-        calls = {"jobs": None, "asked": [], "popen": []}
-        patches = dict(venv_ready=lambda *a, **k: False, detect_pm=lambda: "apt-get",
-                       elevate=lambda c, **k: ["pkexec"] + list(c),
-                       run_jobs=lambda jobs, on_line, ctl=None: calls.__setitem__("jobs", jobs) or 0,
-                       tool_path=lambda *a, **k: "/h/.local/bin/printhub")
-        class FakeApp:                                     # only what go() touches, no display needed
-            pass
-        saved = {k: getattr(m, k) for k in patches}
-        saved_mb, saved_popen = (m.messagebox, m.subprocess.Popen)
-        try:
-            for k, v in patches.items():
-                setattr(m, k, v)
-            m.messagebox = types.SimpleNamespace(
-                askyesno=lambda title, msg: calls["asked"].append(msg) or True,
-                showinfo=lambda *a: None, showwarning=lambda *a: None)
-            m.subprocess.Popen = lambda cmd, **k: calls["popen"].append(cmd)
-            app = FakeApp()
-            app.busy, app.where = False, types.SimpleNamespace(get=lambda: "user")
-            app.v_desk = app.v_fold = types.SimpleNamespace(get=lambda: False)
-            app.selected_ids = lambda: ["printhub"]
-            app.selected_extras = lambda: []
-            app.b_inst = app.b_un = types.SimpleNamespace(state=lambda *a: None)
-            app.lbl_status = types.SimpleNamespace(config=lambda **k: None)
-            app.say = lambda *a: None
-            app.render = lambda: None
-            quiet = types.SimpleNamespace(pack=lambda **k: None, pack_forget=lambda: None, config=lambda **k: None,
-                                          start=lambda *a: None, stop=lambda: None, state=lambda *a: None)
-            app.runbar, app.prog, app.b_cancel = quiet, quiet, quiet
-            app.finish = lambda rc: m.App.finish(app, rc)
-            app.start_jobs = lambda *a, **k: m.App.start_jobs(app, *a, **k)
-            app.show_progress = lambda pct: None
-            app.after = lambda ms, fn, *a: fn(*a)           # run the "UI" hand-off inline
-            m.threading = types.SimpleNamespace(Thread=lambda target, daemon: types.SimpleNamespace(start=target))
-            m.App.go(app, "install")
-            self.assertEqual(len(calls["asked"]), 1)
-            self.assertIn("python3-venv", calls["asked"][0])
-            jobs = calls["jobs"]
-            self.assertEqual(jobs[0][:3], ["pkexec", "sh", "-c"])                 # 1. the prerequisite, as administrator
-            self.assertIn("install.sh", jobs[1][1])                                # 2. the install itself, as the user
-            self.assertIn("printhub", jobs[1])
-            self.assertEqual(calls["popen"], [["/h/.local/bin/printhub"]])         # 3. and PrintHub starts
-        finally:
-            for k, v in saved.items():
-                setattr(m, k, v)
-            m.messagebox, m.subprocess.Popen = saved_mb, saved_popen
-            import threading
-            m.threading = threading
-
-    def test_venv_check_is_false_when_nothing_works(self):
-        class R:
-            returncode = 1
-        self.assertFalse(self.m.venv_ready(run=lambda *a, **k: R()))
-        R.returncode = 0
-        self.assertTrue(self.m.venv_ready(run=lambda *a, **k: R()))
 
 
 class Extras(unittest.TestCase):
@@ -973,431 +811,6 @@ class Extras(unittest.TestCase):
         self.assertIsNone(self.ex.etcher_installed(run=lambda *a, **k: R("install ok installed 1"), which=lambda c: None))
         self.assertIn("apt-get purge -y balena-etcher", self.ex.etcher_remove_steps("apt-get")[0]["sh"])
         self.assertEqual(self.ex.etcher_remove_steps("pacman"), [])
-
-    def test_window_asks_before_downloading_then_runs_download_install_cleanup(self):
-        m = Installer.m
-        calls = {"asked": []}
-        saved = {k: getattr(m, k) for k in ("detect_pm", "elevate")}
-        saved_rel, saved_mb = m.extras.etcher_release, m.messagebox
-        release = self.release()                       # built before the lookup is replaced below
-        try:
-            m.detect_pm = lambda: "apt-get"
-            m.elevate = lambda c, **k: ["pkexec"] + list(c)
-            m.extras.etcher_release = lambda *a, **k: release
-            answers = [True]
-            m.messagebox = types.SimpleNamespace(askyesno=lambda t_, msg: calls["asked"].append(msg) or answers.pop(0),
-                                                 showinfo=lambda *a: None, showwarning=lambda *a: None)
-            app = types.SimpleNamespace(lbl_status=types.SimpleNamespace(config=lambda **k: None), update_idletasks=lambda: None)
-            with mock.patch("platform.machine", return_value="x86_64"):
-                jobs = m.App.etcher_jobs(app, "install")
-            self.assertEqual(len(calls["asked"]), 1)
-            self.assertIn("9dbea6165ddee1ec1f1b7a38fe92f0d2c54c6217710438a7af6752c267d19395", calls["asked"][0])
-            self.assertIn("balena-etcher_2.1.7_amd64.deb (118 MB)", calls["asked"][0])
-            self.assertEqual([j[0] for j in jobs], ["sh", "pkexec", "sh"])             # user, administrator, user
-            answers.append(False)                                                      # the user says no -> nothing runs
-            with mock.patch("platform.machine", return_value="x86_64"):
-                self.assertIsNone(m.App.etcher_jobs(app, "install"))
-            m.extras.etcher_release = lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))
-            answers.append(True)                                                       # offline -> a message, no crash
-            self.assertIsNone(m.App.etcher_jobs(app, "install"))
-        finally:
-            for k, v in saved.items():
-                setattr(m, k, v)
-            m.extras.etcher_release, m.messagebox = saved_rel, saved_mb
-
-
-@unittest.skipUnless(shutil.which("git"), "needs git")
-class Updater(unittest.TestCase):
-    up = load("installer/updater.py")
-
-    def git(self, cwd, *a):
-        r = subprocess.run(["git", "-C", cwd, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=main"] + list(a),
-                           capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        return r.stdout.strip()
-
-    def world(self, d):
-        """A bare 'GitHub', a clone that is the user's checkout, and a second clone that publishes new work."""
-        origin = os.path.join(d, "origin.git")
-        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", origin], check=True)
-        mine, other = os.path.join(d, "mine"), os.path.join(d, "other")
-        for path in (mine, other):
-            subprocess.run(["git", "clone", "-q", origin, path], check=True, capture_output=True)
-        with open(os.path.join(other, "install.sh"), "w") as f:
-            f.write("#!/bin/sh\necho v1\n")
-        self.git(other, "add", "-A")
-        self.git(other, "commit", "-q", "-m", "first")
-        self.git(other, "push", "-q", "origin", "main")
-        self.git(mine, "pull", "-q", "origin", "main")
-        return origin, mine, other
-
-    def publish(self, other, text, title):
-        with open(os.path.join(other, "install.sh"), "w") as f:
-            f.write(text)
-        self.git(other, "commit", "-q", "-am", title)
-        self.git(other, "push", "-q", "origin", "main")
-
-    def test_check_sees_new_work_and_update_pulls_it(self):
-        with tempfile.TemporaryDirectory() as d:
-            origin, mine, other = self.world(d)
-            res = self.up.check(mine)
-            self.assertEqual((res["mode"], res["behind"]), ("git", 0))
-            self.publish(other, "#!/bin/sh\necho v2\n", "Add the new thing")
-            self.publish(other, "#!/bin/sh\necho v3\n", "Fix the other thing")
-            res = self.up.check(mine)
-            self.assertEqual(res["behind"], 2)
-            self.assertEqual([t for _, t in res["commits"]], ["Fix the other thing", "Add the new thing"])
-            ok, msg = self.up.update(mine)
-            self.assertTrue(ok, msg)
-            with open(os.path.join(mine, "install.sh")) as f:
-                self.assertIn("v3", f.read())
-            self.assertEqual(self.up.check(mine)["behind"], 0)
-
-    def test_update_refuses_when_you_changed_a_tracked_file(self):
-        with tempfile.TemporaryDirectory() as d:
-            origin, mine, other = self.world(d)
-            self.publish(other, "#!/bin/sh\necho v2\n", "new")
-            with open(os.path.join(mine, "install.sh"), "a") as f:
-                f.write("# my own edit\n")
-            ok, msg = self.up.update(mine)
-            self.assertFalse(ok)
-            self.assertIn("install.sh", msg)
-            with open(os.path.join(mine, "install.sh")) as f:
-                self.assertIn("my own edit", f.read())                              # nothing was overwritten
-
-    def test_update_from_another_branch_switches_to_main_when_clean(self):
-        with tempfile.TemporaryDirectory() as d:
-            origin, mine, other = self.world(d)
-            self.git(mine, "checkout", "-q", "-b", "feature")
-            self.publish(other, "#!/bin/sh\necho v2\n", "new on main")
-            ok, msg = self.up.update(mine)
-            self.assertTrue(ok, msg)
-            self.assertEqual(self.up.local_info(mine)["branch"], "main")
-
-    def test_a_plain_copy_is_adopted_and_keeps_untracked_files(self):
-        with tempfile.TemporaryDirectory() as d:
-            origin, mine, other = self.world(d)
-            self.publish(other, "#!/bin/sh\necho v2\n", "new")
-            copy = os.path.join(d, "usb copy")                                       # a folder copied without .git, a space in the path
-            os.makedirs(copy)
-            with open(os.path.join(copy, "install.sh"), "w") as f:
-                f.write("#!/bin/sh\necho v1\n")
-            with open(os.path.join(copy, "start-installer.desktop"), "w") as f:
-                f.write("per machine launcher\n")
-            self.assertEqual(self.up.check(copy)["mode"], "adopt")
-            ok, msg = self.up.adopt(copy, url=origin)
-            self.assertTrue(ok, msg)
-            with open(os.path.join(copy, "install.sh")) as f:
-                self.assertIn("v2", f.read())                                        # brought to the latest
-            self.assertTrue(os.path.exists(os.path.join(copy, "start-installer.desktop")))   # untracked file untouched
-            self.assertTrue(self.up.local_info(copy)["git"])                          # from now on a normal checkout
-            self.assertEqual(self.up.check(copy)["mode"], "git")
-            self.assertFalse(self.up.adopt(copy, url=origin)[0])                      # not twice
-
-    def test_adopt_saves_your_changed_files_first_and_leaves_no_half_checkout_on_failure(self):
-        with tempfile.TemporaryDirectory() as d:
-            origin, mine, other = self.world(d)
-            copy = os.path.join(d, "copy")
-            os.makedirs(copy)
-            with open(os.path.join(copy, "install.sh"), "w") as f:
-                f.write("#!/bin/sh\necho MY OWN EDIT\n")                           # differs from GitHub's: would be overwritten
-            bak = os.path.join(d, "bak")
-            ok, msg = self.up.adopt(copy, url=origin, backup_dir=bak)
-            self.assertTrue(ok, msg)
-            self.assertIn("MY OWN EDIT", open(os.path.join(bak, "install.sh")).read())
-            self.assertIn("1 file(s) of yours", msg)
-            other_copy = os.path.join(d, "copy2")
-            os.makedirs(other_copy)
-            open(os.path.join(other_copy, "install.sh"), "w").write("x")
-            ok, msg = self.up.adopt(other_copy, url=os.path.join(d, "nowhere"), backup_dir=os.path.join(d, "bak2"))
-            self.assertFalse(ok)
-            self.assertFalse(os.path.exists(os.path.join(other_copy, ".git")))        # a failed adoption leaves the folder as it was
-
-    def test_adopt_refuses_the_wrong_folder_and_nested_repositories(self):
-        with tempfile.TemporaryDirectory() as d:
-            empty = os.path.join(d, "empty")
-            os.makedirs(empty)
-            ok, msg = self.up.adopt(empty, url="file:///nowhere")
-            self.assertFalse(ok)
-            self.assertIn("install.sh", msg)
-            origin, mine, other = self.world(d)
-            inner = os.path.join(mine, "sub")
-            os.makedirs(inner)
-            open(os.path.join(inner, "install.sh"), "w").close()
-            res = self.up.check(inner)
-            self.assertEqual(res["mode"], "error")                                   # inside somebody else's repository
-            self.assertFalse(self.up.adopt(inner, url=origin)[0])
-
-    def test_offline_is_an_error_not_a_crash(self):
-        with tempfile.TemporaryDirectory() as d:
-            origin, mine, other = self.world(d)
-            self.git(mine, "remote", "set-url", "origin", os.path.join(d, "gone.git"))
-            res = self.up.check(mine)
-            self.assertEqual(res["mode"], "error")
-            self.assertTrue(res["error"])
-
-    def test_settings_roundtrip_and_the_quiet_check_schedule(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "x", "settings.json")
-            self.assertEqual(self.up.load_settings(path), {})
-            self.assertTrue(self.up.save_settings({"auto_update_check": False, "last_update_check": 5}, path))
-            self.assertEqual(self.up.load_settings(path)["auto_update_check"], False)
-            with open(path, "w") as f:
-                f.write("{broken")
-            self.assertEqual(self.up.load_settings(path), {})                          # damaged file -> defaults
-        self.assertTrue(self.up.should_check({}, now=10 ** 9))                          # on by default (never checked before)
-        self.assertFalse(self.up.should_check({"auto_update_check": False}, now=10 ** 9))
-        self.assertFalse(self.up.should_check({"last_update_check": 1000}, now=1000 + 60))     # checked a minute ago
-        self.assertTrue(self.up.should_check({"last_update_check": 1000}, now=1000 + self.up.CHECK_INTERVAL))
-
-
-class UpdaterWithoutGit(unittest.TestCase):
-    """No git on the computer: GitHub's API + snapshot download, Python only."""
-    u = load("installer/updater.py")
-    SHA1, SHA2 = "a" * 40, "b" * 40
-
-    def no_git(self, *a, **k):
-        raise FileNotFoundError("git")
-
-    def snapshot(self, d, files, extra=None):
-        import io
-        import tarfile
-        buf = io.BytesIO()
-        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-            for name, data in dict(files, **(extra or {})).items():
-                ti = tarfile.TarInfo(name)
-                ti.size = len(data)
-                ti.mode = 0o755 if name.endswith(".sh") else 0o644
-                tar.addfile(ti, io.BytesIO(data))
-        return io.BytesIO(buf.getvalue())
-
-    def folder(self, d):
-        root = os.path.join(d, "ls")
-        os.makedirs(root)
-        with open(os.path.join(root, "install.sh"), "w") as f:
-            f.write("old\n")
-        with open(os.path.join(root, "mine.txt"), "w") as f:
-            f.write("keep\n")
-        return root
-
-    def test_missing_git_switches_to_archive_mode(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            calls = []
-
-            def fetch(url):
-                calls.append(url)
-                return {"sha": self.SHA2}
-            res = self.u.check(root, run=self.no_git, fetch=fetch)
-            self.assertEqual(res["mode"], "archive")
-            self.assertIsNone(res["behind"])                         # commit unknown the first time
-            self.assertTrue(res["local"]["git_missing"])
-            self.assertEqual(res["latest"], self.SHA2)
-
-    def test_behind_uses_the_compare_api_and_marker(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            with open(os.path.join(root, ".installed-sha"), "w") as f:
-                f.write(self.SHA1 + "\n")
-
-            def fetch(url):
-                if url.endswith("/commits/main"):
-                    return {"sha": self.SHA2}
-                self.assertIn(f"compare/{self.SHA1}...{self.SHA2}", url)
-                return {"ahead_by": 2, "commits": [{"sha": "1" * 40, "commit": {"message": "first\n\nbody"}},
-                                                    {"sha": "2" * 40, "commit": {"message": "second"}}]}
-            res = self.u.check(root, run=self.no_git, fetch=fetch)
-            self.assertEqual((res["mode"], res["behind"]), ("archive", 2))
-            self.assertEqual(res["commits"][0], ("2222222", "second"))        # newest first
-            with open(os.path.join(root, ".installed-sha"), "w") as f:
-                f.write(self.SHA2 + "\n")
-            self.assertEqual(self.u.check(root, run=self.no_git, fetch=fetch)["behind"], 0)
-
-    def test_offline_is_an_error_not_a_crash(self):
-        with tempfile.TemporaryDirectory() as d:
-            def boom(url):
-                raise OSError("offline")
-            res = self.u.check(self.folder(d), run=self.no_git, fetch=boom)
-            self.assertEqual(res["mode"], "error")
-            self.assertIn("offline", res["error"])
-
-    def test_update_replaces_changed_files_backs_up_and_keeps_the_rest(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            snap = self.snapshot(d, {"ls-main/install.sh": b"new\n", "ls-main/installer/new.py": b"x\n", "ls-main/run.sh": b"#!/bin/sh\n"})
-            ok, msg = self.u.update_archive(root, self.SHA2, opener=lambda req, timeout=0: snap, backup_dir=os.path.join(d, "bak"))
-            self.assertTrue(ok, msg)
-            self.assertEqual(open(os.path.join(root, "install.sh")).read(), "new\n")
-            self.assertEqual(open(os.path.join(root, "mine.txt")).read(), "keep\n")
-            self.assertTrue(os.path.exists(os.path.join(root, "installer", "new.py")))
-            self.assertEqual(open(os.path.join(d, "bak", "install.sh")).read(), "old\n")
-            self.assertTrue(os.access(os.path.join(root, "run.sh"), os.X_OK))
-            self.assertEqual(open(os.path.join(root, ".installed-sha")).read().strip(), self.SHA2)
-
-    def test_hostile_or_wrong_archives_are_refused(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            evil = self.snapshot(d, {"x/install.sh": b"n\n"}, {"x/../../escape.txt": b"boom"})
-            ok, msg = self.u.update_archive(root, self.SHA2, opener=lambda req, timeout=0: evil, backup_dir=os.path.join(d, "b"))
-            self.assertTrue(ok, msg)
-            self.assertFalse(os.path.exists(os.path.join(d, "escape.txt")))
-            self.assertFalse(os.path.exists(os.path.join(os.path.dirname(root), "escape.txt")))
-            wrong = self.snapshot(d, {"x/readme": b"n\n"})
-            ok, msg = self.u.update_archive(root, self.SHA2, opener=lambda req, timeout=0: wrong)
-            self.assertFalse(ok)
-            ok, msg = self.u.update_archive(root, "not-a-sha")
-            self.assertFalse(ok)
-            ok, msg = self.u.update_archive(d, self.SHA2)                # no install.sh there
-            self.assertFalse(ok)
-
-    # ---- the update must never write outside the folder, never leave it half-updated, never trust the archive ----
-    def raw_snapshot(self, members, comment=None):
-        """members: [(name, kind, data_or_target)] kind in file|symlink|hardlink|dir."""
-        import io
-        import tarfile
-        buf = io.BytesIO()
-        with tarfile.open(fileobj=buf, mode="w:gz", format=tarfile.PAX_FORMAT, pax_headers={"comment": comment} if comment else None) as tar:
-            for name, kind, data in members:
-                ti = tarfile.TarInfo(name)
-                if kind == "file":
-                    ti.size = len(data)
-                    tar.addfile(ti, io.BytesIO(data))
-                elif kind == "dir":
-                    ti.type = tarfile.DIRTYPE
-                    tar.addfile(ti)
-                else:
-                    ti.type = tarfile.SYMTYPE if kind == "symlink" else tarfile.LNKTYPE
-                    ti.linkname = data
-                    tar.addfile(ti)
-        return io.BytesIO(buf.getvalue())
-
-    def update(self, root, snap, **kw):
-        return self.u.update_archive(root, self.SHA2, opener=lambda req, timeout=0: snap, backup_dir=os.path.join(os.path.dirname(root), "bak"), **kw)
-
-    def test_a_symbolic_link_is_never_written_through(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            outside = os.path.join(d, "outside")
-            os.makedirs(outside)
-            victim = os.path.join(outside, "victim.txt")
-            with open(victim, "w") as f:
-                f.write("PRECIOUS")
-            os.symlink(victim, os.path.join(root, "README.md"))                      # a file link inside the folder
-            os.symlink(outside, os.path.join(root, "common"))                        # a folder link inside the folder
-            snap = self.raw_snapshot([("t/install.sh", "file", b"new\n"), ("t/README.md", "file", b"HOSTILE"),
-                                      ("t/common/x.py", "file", b"planted"), ("t/ok.txt", "file", b"fine")])
-            ok, msg = self.update(root, snap)
-            self.assertTrue(ok, msg)
-            self.assertEqual(open(victim).read(), "PRECIOUS")
-            self.assertFalse(os.path.exists(os.path.join(outside, "x.py")))
-            self.assertTrue(os.path.islink(os.path.join(root, "README.md")))        # the user's links are exactly as they were
-            self.assertTrue(os.path.islink(os.path.join(root, "common")))
-            self.assertEqual(open(os.path.join(root, "ok.txt")).read(), "fine")      # everything else still updated
-            self.assertIn("2 file(s) kept because they are symbolic links", msg)
-            ok, files = self.u.preview_archive(root, self.SHA2, opener=lambda req, timeout=0: self.raw_snapshot(
-                [("t/install.sh", "file", b"newer\n"), ("t/README.md", "file", b"x")]))
-            self.assertEqual(files, [("changed", "install.sh")])                     # the preview does not promise the linked file
-
-    def test_the_root_may_itself_be_reached_through_a_link(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            link = os.path.join(d, "alias")
-            os.symlink(root, link)
-            ok, msg = self.update(link, self.raw_snapshot([("t/install.sh", "file", b"new\n")]))
-            self.assertTrue(ok, msg)
-            self.assertEqual(open(os.path.join(root, "install.sh")).read(), "new\n")
-
-    def test_unsafe_archive_entries_are_skipped_and_a_wrong_commit_or_size_is_refused(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            evil = self.raw_snapshot([("t/install.sh", "file", b"new\n"), ("t/link", "symlink", "/etc/passwd"),
-                                      ("t/hard", "hardlink", "t/install.sh"), ("/abs.txt", "file", b"x"),
-                                      ("t/../../up.txt", "file", b"x"), ("other/file.txt", "file", b"x")])
-            ok, msg = self.update(root, evil)
-            self.assertTrue(ok, msg)
-            self.assertEqual(sorted(os.listdir(root)), [".installed-sha", "install.sh", "mine.txt"])
-            self.assertFalse(os.path.exists(os.path.join(d, "up.txt")) or os.path.exists("/abs.txt"))
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            ok, msg = self.update(root, self.raw_snapshot([("t/install.sh", "file", b"new\n")], comment="c" * 40))
-            self.assertFalse(ok)
-            self.assertIn("different commit", msg)
-            self.assertEqual(open(os.path.join(root, "install.sh")).read(), "old\n")
-            ok, msg = self.update(root, self.raw_snapshot([("t/install.sh", "file", b"new\n")], comment=self.SHA2))
-            self.assertTrue(ok, msg)                                                  # the right commit id is accepted
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            with mock.patch.object(self.u, "MAX_DOWNLOAD", 100):
-                ok, msg = self.update(root, self.raw_snapshot([("t/install.sh", "file", b"n" * 5000)]))
-            self.assertFalse(ok)
-            self.assertIn("larger than the toolkit", msg)
-
-    def test_an_interrupted_update_puts_everything_back(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            with open(os.path.join(root, "second.txt"), "w") as f:
-                f.write("second old\n")
-            snap = self.raw_snapshot([("t/install.sh", "file", b"new\n"), ("t/second.txt", "file", b"second new\n"),
-                                      ("t/sub/deep/added.py", "file", b"added\n"), ("t/zzz.txt", "file", b"last\n")])
-            real, calls = os.replace, []
-
-            def flaky(a, b):                                            # the disk fails at the 4th rename; later ones (the rollback) work
-                calls.append(b)
-                if len(calls) == 4:
-                    raise OSError(28, "No space left on device")
-                return real(a, b)
-            with mock.patch.object(self.u.os, "replace", flaky):
-                ok, msg = self.update(root, snap)
-            self.assertFalse(ok)
-            self.assertIn("No space left", msg)
-            self.assertIn("put back as it was", msg)
-            self.assertEqual(open(os.path.join(root, "install.sh")).read(), "old\n")
-            self.assertEqual(open(os.path.join(root, "second.txt")).read(), "second old\n")
-            self.assertEqual(sorted(os.listdir(root)), ["install.sh", "mine.txt", "second.txt"])      # no new file, folder or leftover
-            self.assertFalse(os.path.exists(os.path.join(root, ".installed-sha")))                   # not recorded as updated
-
-    def test_a_changed_executable_bit_alone_counts_as_a_change(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            with open(os.path.join(root, "run.sh"), "w") as f:
-                f.write("#!/bin/sh\n")
-            os.chmod(os.path.join(root, "install.sh"), 0o755)
-            ok, files = self.u.preview_archive(root, self.SHA2, opener=lambda req, timeout=0: self.snapshot(d, {"t/install.sh": b"old\n", "t/run.sh": b"#!/bin/sh\n"}))
-            self.assertEqual(files, [("changed", "run.sh")])                          # same text, but the snapshot's is executable
-
-    def test_preview_lists_what_would_change_and_touches_nothing(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = self.folder(d)
-            snap = self.snapshot(d, {"ls-main/install.sh": b"new\n", "ls-main/a/b.py": b"x\n", "ls-main/same.txt": b"s\n"})
-            with open(os.path.join(root, "same.txt"), "w") as f:
-                f.write("s\n")
-            ok, files = self.u.preview_archive(root, self.SHA2, opener=lambda req, timeout=0: snap)
-            self.assertTrue(ok, files)
-            self.assertEqual(files, [("changed", "install.sh"), ("new", "a/b.py")])
-            with open(os.path.join(root, "install.sh")) as f:
-                self.assertEqual(f.read(), "old\n")
-            self.assertFalse(os.path.exists(os.path.join(root, ".installed-sha")))
-            ok, msg = self.u.preview_archive(root, "zz")
-            self.assertFalse(ok)
-
-    def test_settings_has_a_github_button(self):
-        self.assertEqual(self.u.REPO_PAGE, "https://github.com/kapo-Toolkits/linux-scripts")
-        self.assertEqual(self.u.REPO_URL, self.u.REPO_PAGE + ".git")
-        self.assertTrue(hasattr(Installer.m.App, "open_repo"))
-        with mock.patch("webbrowser.open", return_value=True) as wb:
-            Installer.m.App.open_repo(object())
-        wb.assert_called_once_with(self.u.REPO_PAGE)
-
-    def test_apply_dispatches_and_banner(self):
-        with mock.patch.object(self.u, "update_archive", return_value=(True, "ok")) as ua:
-            self.assertEqual(self.u.apply("/x", {"mode": "archive", "latest": self.SHA2}), (True, "ok"))
-            ua.assert_called_once_with("/x", self.SHA2)
-        b = Installer.m.banner_for
-        self.assertEqual(b({"mode": "archive", "behind": 3}, {}, 1000), ("behind", 3))
-        self.assertIsNone(b({"mode": "archive", "behind": 0}, {}, 1000))
-        self.assertEqual(b({"mode": "archive", "behind": None}, {}, 1000), ("plain", None))
-        self.assertIsNone(b({"mode": "archive", "behind": None}, {"update_snooze_until": 5000}, 1000))
-
 
 class VendorPrograms(unittest.TestCase):
     """VS Code, Discord, RustDesk, Tabby, WinBoat, ArtCraft: how they are fetched and verified."""
@@ -1506,7 +919,7 @@ class VendorPrograms(unittest.TestCase):
 
     def test_every_new_program_is_in_the_window_and_the_shortcuts(self):
         ids = {x["id"] for x in Installer.m.EXTRAS}
-        sc = {x["id"] for x in load("shortcuts/shortcuts-gui.py").TOOLS}
+        sc = {x["id"] for x in load("common/lsshortcuts.py").TOOLS}
         for i in ("vscode", "discord", *self.ex.GITHUB_APPS):
             self.assertIn(i, ids)
             self.assertIn(i, sc)
@@ -1989,130 +1402,6 @@ class FlatpakRoute(unittest.TestCase):
         return app, mock.patch.multiple(m, detect_pm=lambda: pm, messagebox=mock.Mock(askyesno=lambda *a, **k: asked, showinfo=mock.Mock()),
                                         t=lambda k, **kw: k), mock.patch.object(self.ex, "flatpak_scopes", lambda i: scopes)
 
-    def test_routing(self):
-        with mock.patch("platform.machine", return_value="x86_64"):
-            app, p1, p2 = self.fake_app(False, set(), "apt-get")
-            with p1, p2:
-                self.assertEqual(self.App.flatpak_jobs(app, "install", "discord"), (False, []))        # apt: the normal route
-            app, p1, p2 = self.fake_app(False, set(), "dnf")
-            with p1, p2, mock.patch("shutil.which", return_value="/usr/bin/flatpak"):
-                handled, jobs = self.App.flatpak_jobs(app, "install", "discord")
-                self.assertTrue(handled)
-                self.assertEqual(len(jobs), 1)
-            app, p1, p2 = self.fake_app(False, set(), "dnf", asked=False)
-            with p1, p2, mock.patch("shutil.which", return_value="/usr/bin/flatpak"):
-                self.assertEqual(self.App.flatpak_jobs(app, "install", "discord"), (True, None))       # declined
-            app, p1, p2 = self.fake_app(False, {"user"}, "dnf")
-            with p1, p2:
-                self.assertEqual(self.App.flatpak_jobs(app, "uninstall", "discord")[0], True)           # flatpak only: that is all
-            app, p1, p2 = self.fake_app(True, {"user"}, "apt-get")
-            with p1, p2:
-                handled, jobs = self.App.flatpak_jobs(app, "uninstall", "discord")
-                self.assertEqual((handled, len(jobs)), (False, 1))                                      # both: flatpak + the normal route
-            app, p1, p2 = self.fake_app(True, set(), "apt-get")
-            with p1, p2:
-                self.assertEqual(self.App.flatpak_jobs(app, "uninstall", "discord"), (False, []))
-            with p1, p2:
-                self.assertEqual(self.App.flatpak_jobs(app, "install", "claude"), (False, []))          # no flatpak for it
-
-
-class RunControl(unittest.TestCase):
-    m = Installer.m
-
-    def test_curl_progress_lines_become_percentages(self):
-        f = self.m.progress_percent
-        self.assertEqual(f("######                                                     10.5%\n"), 10.5)
-        self.assertEqual(f("#################################################### 100.0%"), 100.0)
-        self.assertIsNone(f("SHA-256 verified: 5ea2"))
-        self.assertIsNone(f("Reading package lists... 100%"))            # not curl's bar (no '#')
-        self.assertIsNone(f(""))
-
-    def test_cancel_stops_a_user_command_and_the_next_steps(self):
-        import threading
-        import time as _t
-        ctl = {"cancel": False}
-        lines = []
-        threading.Timer(0.6, lambda: (ctl.update(cancel=True), self.m.stop_process(ctl["proc"]))).start()
-        t0 = _t.time()
-        rc = self.m.run_jobs([["sh", "-c", "echo start; sleep 30"], ["sh", "-c", "echo SHOULD-NOT-RUN"]], lines.append, ctl)
-        self.assertLess(_t.time() - t0, 10)
-        self.assertEqual(rc, 130)
-        self.assertIn("start\n", lines)
-        self.assertNotIn("SHOULD-NOT-RUN\n", lines)
-
-    def test_cancel_between_steps(self):
-        ctl = {"cancel": True}
-        lines = []
-        self.assertEqual(self.m.run_jobs([["sh", "-c", "echo no"]], lines.append, ctl), 130)
-        self.assertEqual(lines, [])
-
-    def test_an_elevated_command_is_not_killed(self):
-        ctl = {"cancel": True}
-        lines = []
-        with mock.patch.object(self.m, "ROOT", "/"):
-            self.m.run_command(["sh", "-c", "echo done"], lines.append, dict(ctl, elevated=False))
-        self.assertEqual(lines, ["done\n"])
-        # a command named pkexec / sudo sets ctl["elevated"], so the cancel flag never terminates it
-        fake = os.path.join(tempfile.mkdtemp(), "sudo")
-        with open(fake, "w") as f:
-            f.write("#!/bin/sh\nsleep 1\necho finished\n")
-        os.chmod(fake, 0o755)
-        ctl2 = {"cancel": True}
-        lines2 = []
-        rc2 = self.m.run_command([fake], lines2.append, ctl2)
-        self.assertEqual((rc2, lines2), (0, ["finished\n"]))
-
-
-class AutoApply(unittest.TestCase):
-    f = staticmethod(Installer.m.should_auto_apply)
-
-    def test_it_is_opt_in_and_only_for_clear_cases(self):
-        git = {"mode": "git", "behind": 2, "local": {"dirty": []}}
-        self.assertFalse(self.f(git, {}))                                       # off by default
-        self.assertTrue(self.f(git, {"auto_apply_update": True}))
-        self.assertFalse(self.f(dict(git, local={"dirty": ["install.sh"]}), {"auto_apply_update": True}))   # local changes
-        self.assertFalse(self.f(dict(git, ahead=1), {"auto_apply_update": True}))                           # local commits
-        self.assertFalse(self.f(dict(git, behind=0), {"auto_apply_update": True}))
-        self.assertTrue(self.f({"mode": "archive", "behind": 3, "local": {}}, {"auto_apply_update": True}))
-        self.assertFalse(self.f({"mode": "archive", "behind": None, "local": {}}, {"auto_apply_update": True}))  # unknown: show list first
-        self.assertFalse(self.f({"mode": "adopt", "behind": None, "local": {}}, {"auto_apply_update": True}))
-        self.assertFalse(self.f(None, {"auto_apply_update": True}))
-
-
-class InstallerLog(unittest.TestCase):
-    m = Installer.m
-
-    def test_lines_are_appended_old_files_are_pruned(self):
-        with tempfile.TemporaryDirectory() as d:
-            for i in range(14):
-                with open(os.path.join(d, f"installer-202601{i + 10:02d}.log"), "w") as f:
-                    f.write("old\n")
-            path = os.path.join(d, "installer-20260201.log")
-            self.assertTrue(self.m.log_line("first", path))
-            self.assertTrue(self.m.log_line("second\n", path))
-            text = self.m.read_log(path)
-            self.assertIn("first\n", text)
-            self.assertTrue(text.splitlines()[1].endswith(" second"))
-            self.assertEqual(len([x for x in os.listdir(d) if x.endswith(".log")]), self.m.LOG_KEEP)
-            self.assertTrue(os.path.exists(path))                            # the newest survives
-
-    def test_it_never_raises(self):
-        self.assertFalse(self.m.log_line("x", "/proc/nope/installer-1.log"))
-        self.assertEqual(self.m.read_log("/nonexistent/installer.log"), "")
-
-    def test_read_log_returns_only_the_tail(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "installer-x.log")
-            with open(path, "w") as f:
-                f.write("".join(f"line{i}\n" for i in range(1000)))
-            tail = self.m.read_log(path, max_lines=5)
-            self.assertEqual(tail.splitlines(), [f"line{i}" for i in range(995, 1000)])
-
-    def test_log_dir_honours_xdg_cache(self):
-        with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": "/x/cache"}):
-            self.assertEqual(self.m.log_dir(), "/x/cache/linux-scripts/logs")
-
-
 class ProgramsRegistry(unittest.TestCase):
     ex = Installer.m.extras
 
@@ -2135,7 +1424,7 @@ class ProgramsRegistry(unittest.TestCase):
         self.assertEqual(set(Installer.m.GROUP_TEXT), set(self.base()["groups"]))
 
     def test_every_program_has_a_shortcut_entry_so_the_two_lists_cannot_drift(self):
-        sc = {x["id"] for x in load("shortcuts/shortcuts-gui.py").TOOLS}
+        sc = {x["id"] for x in load("common/lsshortcuts.py").TOOLS}
         for p in (p for p in self.ex.PROGRAMS if not p.get("cli")):           # command-line tools have no menu entry
             sid = p.get("shortcut", p["id"])   # the shortcuts tool names a few programs differently
             self.assertIn(sid, sc, p["id"])
@@ -2179,15 +1468,15 @@ class InstallShSafety(unittest.TestCase):
 
     def test_dry_run_prints_and_changes_nothing(self):
         with tempfile.TemporaryDirectory() as d:
-            r = self.sh(d, "--dry-run", "usb-eject", "wifi-hotspot")
+            r = self.sh(d, "--dry-run", "qgis-installer", "devops-toolbox")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("[dry-run] install -D -m 755", r.stdout)
             self.assertIn("Preview only", r.stdout)
             self.assertNotIn("\ninstalled ", r.stdout)
             self.assertEqual(self.files(d), [])
-            self.assertEqual(self.sh(d, "usb-eject").returncode, 0)
+            self.assertEqual(self.sh(d, "qgis-installer").returncode, 0)
             before = self.files(d)
-            r = self.sh(d, "--dry-run", "--uninstall", "usb-eject")
+            r = self.sh(d, "--dry-run", "--uninstall", "qgis-installer")
             self.assertIn("[dry-run] rm -f", r.stdout)
             self.assertIn("Preview only", r.stdout)
             self.assertEqual(self.files(d), before)                          # still all there
@@ -2197,60 +1486,60 @@ class InstallShSafety(unittest.TestCase):
             self.assertEqual(self.sh(d, "all").returncode, 0)
             with open(os.path.join(d, "share", "linux-scripts", "install-manifest")) as f:
                 rec = dict(line.rstrip("\n").split("\t") for line in f)
-            self.assertIn(os.path.join(d, "bin", "hotspot"), rec)
-            self.assertEqual(len(rec[os.path.join(d, "bin", "hotspot")]), 64)         # a SHA-256
+            self.assertIn(os.path.join(d, "bin", "devops-toolbox"), rec)
+            self.assertEqual(len(rec[os.path.join(d, "bin", "devops-toolbox")]), 64)         # a SHA-256
             self.assertEqual(self.sh(d, "--uninstall", "all").returncode, 0)
             self.assertEqual(self.files(d), [])                                       # nothing left, not even the record
 
     def test_a_command_of_another_program_is_not_overwritten_and_nothing_is_installed(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "bin"))
-            other = os.path.join(d, "bin", "hotspot")
+            other = os.path.join(d, "bin", "devops-toolbox")
             with open(other, "w") as f:
                 f.write("#!/bin/sh\necho somebody else's hotspot\n")
-            r = self.sh(d, "wifi-hotspot", "usb-eject")
+            r = self.sh(d, "devops-toolbox", "qgis-installer")
             self.assertEqual(r.returncode, 1)
             self.assertIn("refusing to overwrite", r.stdout)
             self.assertIn("Nothing was installed", r.stdout)
-            self.assertEqual(self.files(d), ["bin/hotspot"])                          # not even usb-eject was installed
-            self.assertEqual(self.sh(d, "--force", "wifi-hotspot").returncode, 0)     # but the user may insist
-            self.assertIn("Wi-Fi Hotspot", open(other).read())
+            self.assertEqual(self.files(d), ["bin/devops-toolbox"])                    # not even qgis-installer was installed
+            self.assertEqual(self.sh(d, "--force", "devops-toolbox").returncode, 0)     # but the user may insist
+            self.assertIn("DevOps", open(other).read())
 
     def test_uninstall_keeps_a_file_that_replaced_ours_and_files_it_never_installed(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(self.sh(d, "wifi-hotspot").returncode, 0)
-            hot = os.path.join(d, "bin", "hotspot")
+            self.assertEqual(self.sh(d, "devops-toolbox").returncode, 0)
+            hot = os.path.join(d, "bin", "devops-toolbox")
             os.remove(hot)
             with open(hot, "w") as f:
                 f.write("#!/bin/sh\necho another program took this name\n")
             with open(os.path.join(d, "bin", "mine"), "w") as f:
                 f.write("x")
-            r = self.sh(d, "--uninstall", "wifi-hotspot")
+            r = self.sh(d, "--uninstall", "devops-toolbox")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("kept", r.stdout)
             self.assertTrue(os.path.exists(hot))
             self.assertTrue(os.path.exists(os.path.join(d, "bin", "mine")))
-            self.assertFalse(os.path.exists(os.path.join(d, "bin", "hotspot-gui")))      # ours: gone
-            self.assertEqual(self.sh(d, "--force", "--uninstall", "wifi-hotspot").returncode, 0)
+            self.assertFalse(os.path.exists(os.path.join(d, "bin", "devops-toolbox-web")))      # ours: gone
+            self.assertEqual(self.sh(d, "--force", "--uninstall", "devops-toolbox").returncode, 0)
             self.assertFalse(os.path.exists(hot))
 
     def test_upgrading_over_an_older_install_without_a_manifest_still_works(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(self.sh(d, "usb-eject").returncode, 0)
+            self.assertEqual(self.sh(d, "qgis-installer").returncode, 0)
             os.remove(os.path.join(d, "share", "linux-scripts", "install-manifest"))       # as an installation of an older version
-            gui = os.path.join(d, "bin", "usb-eject-gui")
+            gui = os.path.join(d, "bin", "qgis-installer")
             with open(gui, "a") as f:
                 f.write("# an older version, still importing lscommon\n")
-            self.assertEqual(self.sh(d, "usb-eject").returncode, 0)
-            self.assertEqual(self.sh(d, "--uninstall", "usb-eject").returncode, 0)
+            self.assertEqual(self.sh(d, "qgis-installer").returncode, 0)
+            self.assertEqual(self.sh(d, "--uninstall", "qgis-installer").returncode, 0)
             self.assertEqual(self.files(d), [])
 
     def test_a_prefix_with_sed_special_characters_gives_a_correct_menu_entry(self):
         with tempfile.TemporaryDirectory() as d:
             prefix = os.path.join(d, "a#b&c\\d")
-            self.assertEqual(self.sh(prefix, "usb-eject").returncode, 0)
-            with open(os.path.join(prefix, "share", "applications", "usb-eject-gui.desktop")) as f:
-                self.assertIn("Exec=" + os.path.join(prefix, "bin") + "/usb-eject-gui", f.read().splitlines())
+            self.assertEqual(self.sh(prefix, "qgis-installer").returncode, 0)
+            with open(os.path.join(prefix, "share", "applications", "qgis-installer.desktop")) as f:
+                self.assertIn("Exec=" + os.path.join(prefix, "bin") + "/qgis-installer", f.read().splitlines())
 
     def test_bad_arguments_are_said_plainly(self):
         r = subprocess.run(["bash", self.SH, "--prefix"], capture_output=True, text=True)
@@ -2285,11 +1574,10 @@ class GetScript(unittest.TestCase):
             dest = os.path.join(d, "home", "linux-scripts")
             r = self.run_get(d, "--no-start")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            for f in ("install.sh", "installer/start.sh", "installer/installer-gui.py", "installer/programs.json"):
+            for f in ("install.sh", "linux_toolkit/__init__.py", "installer/programs.json"):
                 self.assertTrue(os.path.isfile(os.path.join(dest, f)), f)
             with open(os.path.join(dest, ".installed-sha")) as fh:
                 self.assertEqual(fh.read().strip(), "a" * 40)                  # the updater can tell what this copy is
-            self.assertTrue(os.path.isfile(os.path.join(dest, "start-installer.desktop")))       # launcher for THIS folder
 
     def test_an_existing_copy_is_backed_up_and_own_files_stay(self):
         with tempfile.TemporaryDirectory() as d:
@@ -2311,13 +1599,12 @@ class GetScript(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(dest, "my-notes.txt")))
 
     def run_start(self, d, install_sh):
-        """get.sh without --no-start, with stand-ins for install.sh and the classic installer."""
+        """get.sh without --no-start, with a stand-in for install.sh."""
         top = os.path.join(d, "stub", "top")
-        os.makedirs(os.path.join(top, "installer"))
+        os.makedirs(os.path.join(top, "linux_toolkit"))
         with open(os.path.join(top, "install.sh"), "w") as f:
             f.write(install_sh)
-        with open(os.path.join(top, "installer", "start.sh"), "w") as f:
-            f.write('[ -n "${1:-}" ] || echo CLASSIC-INSTALLER\n')
+        open(os.path.join(top, "linux_toolkit", "__init__.py"), "w").close()
         snap = os.path.join(d, "stub.tar.gz")
         subprocess.run(["tar", "-czf", snap, "-C", os.path.join(d, "stub"), "top"], check=True, capture_output=True)
         return self.run_get(d, snap=snap)
@@ -2328,16 +1615,15 @@ class GetScript(unittest.TestCase):
                                   'printf "#!/bin/sh\\necho TOOLKIT-2\\n" > "$2/bin/linux-toolkit"\n'
                                   'chmod +x "$2/bin/linux-toolkit"\n')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("INSTALL --prefix %s linux-toolkit" % os.path.join(d, "home", ".local"), r.stdout)
+            self.assertIn("INSTALL --prefix %s --desktop linux-toolkit" % os.path.join(d, "home", ".local"), r.stdout)
             self.assertIn("TOOLKIT-2", r.stdout)
-            self.assertNotIn("CLASSIC-INSTALLER", r.stdout)
 
-    def test_falls_back_to_the_classic_installer(self):
+    def test_a_failed_install_stops_with_a_clear_message_and_keeps_the_files(self):
         with tempfile.TemporaryDirectory() as d:
             r = self.run_start(d, "exit 1\n")
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("could not be started here", r.stdout)
-            self.assertIn("CLASSIC-INSTALLER", r.stdout)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("could not be installed", r.stderr + r.stdout)
+            self.assertTrue(os.path.isfile(os.path.join(d, "home", "linux-scripts", "install.sh")))
 
     def test_an_unrelated_folder_is_never_touched(self):
         with tempfile.TemporaryDirectory() as d:
@@ -2356,7 +1642,7 @@ class GetScript(unittest.TestCase):
         import tarfile
         snap = os.path.join(d, "evil.tar.gz")
         with tarfile.open(snap, "w:gz") as tar:
-            for name in ("top/install.sh", "top/installer/start.sh"):
+            for name in ("top/install.sh", "top/linux_toolkit/__init__.py"):
                 ti = tarfile.TarInfo(name)
                 ti.size = 4
                 tar.addfile(ti, io.BytesIO(b"echo"))
@@ -3804,83 +3090,6 @@ class ClaudeDesktop(unittest.TestCase):
             self.assertIn("KEY FINGERPRINT MISMATCH", bad.stderr)
             self.assertFalse(os.path.exists(keyring) or os.path.exists(listfile))   # nothing written
 
-    def test_window_explains_the_key_check_and_runs_nothing_when_declined(self):
-        m = Installer.m
-        saved = {k: getattr(m, k) for k in ("detect_pm", "elevate", "LANG")}
-        saved_mb = m.messagebox
-        asked, infos = [], []
-        try:
-            m.LANG = "en"
-            m.detect_pm = lambda: "apt-get"
-            m.elevate = lambda c, **k: ["pkexec"] + list(c)
-            answers = [False, True]
-            m.messagebox = types.SimpleNamespace(askyesno=lambda t_, msg: asked.append(msg) or answers.pop(0),
-                                                 showinfo=lambda *a: infos.append(a[1]), showwarning=lambda *a: None)
-            with mock.patch("platform.machine", return_value="x86_64"):
-                self.assertIsNone(m.App.claude_jobs(object(), "install"))
-                jobs = m.App.claude_jobs(object(), "install")
-            self.assertIn("31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE", asked[0])
-            self.assertIn("kvm", asked[0])                                         # the Cowork note from the vendor page
-            self.assertEqual(jobs[0][:3], ["pkexec", "sh", "-c"])
-            m.detect_pm = lambda: "dnf"
-            with mock.patch("platform.machine", return_value="x86_64"):
-                self.assertIsNone(m.App.claude_jobs(object(), "install"))
-            self.assertIn("code.claude.com", infos[-1])                           # other systems: the vendor's page
-        finally:
-            for k, v in saved.items():
-                setattr(m, k, v)
-            m.messagebox = saved_mb
-
-
-class UpdateWindow(unittest.TestCase):
-    m = Installer.m
-
-    def test_banner_only_when_there_is_news(self):
-        b = self.m.banner_for
-        self.assertEqual(b({"mode": "git", "behind": 3}, {}, 100), ("behind", 3))
-        self.assertIsNone(b({"mode": "git", "behind": 0}, {}, 100))
-        self.assertIsNone(b({"mode": "error", "error": "offline"}, {}, 100))
-        self.assertIsNone(b(None, {}, 100))
-        self.assertEqual(b({"mode": "adopt"}, {}, 100), ("plain", None))                    # a copied folder is told about it
-        self.assertIsNone(b({"mode": "adopt"}, {"update_snooze_until": 500}, 100))          # ... until "Later" runs out
-        self.assertEqual(b({"mode": "adopt"}, {"update_snooze_until": 50}, 100), ("plain", None))
-
-    def test_only_programs_installed_for_the_user_are_reinstalled(self):
-        tools = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
-        where = {"a": {"user"}, "b": {"system"}, "c": {"user", "system"}}
-        self.assertEqual(self.m.reinstall_ids(tools, lambda x: where[x["id"]]), ["a", "c"])
-        self.assertEqual(self.m.reinstall_ids(tools, lambda x: set()), [])
-
-    def test_update_flow_updates_reinstalls_then_restarts(self):
-        m = self.m
-        calls = {"order": [], "said": []}
-        saved = {k: getattr(m, k) for k in ("run_command", "installed_where")}
-        saved_up = (m.updater.update, m.updater.adopt)
-        try:
-            m.updater.update = lambda root, **k: calls["order"].append("update") or (True, "Updating abc..def")
-            m.updater.adopt = lambda root, **k: calls["order"].append("adopt") or (True, "connected")
-            m.installed_where = lambda tool: {"user"} if tool["id"] in ("usb-eject", "printhub") else set()
-            m.run_command = lambda cmd, on_line: calls["order"].append(("reinstall", cmd[-2:])) or 0
-            app = types.SimpleNamespace(ui=lambda fn, *a: fn(*a), say=lambda text: calls["said"].append(text),
-                                        restart=lambda: calls["order"].append("restart"),
-                                        update_failed=lambda msg: calls["order"].append(("failed", msg)))
-            m.App.do_update(app, {"mode": "git"}, True)
-            self.assertEqual(calls["order"][0], "update")
-            self.assertEqual(calls["order"][1], ("reinstall", ["usb-eject", "printhub"]))   # only what was installed
-            self.assertEqual(calls["order"][-1], "restart")
-            calls["order"].clear()
-            m.App.do_update(app, {"mode": "adopt"}, False)                                   # plain copy, no reinstall asked
-            self.assertEqual(calls["order"], ["adopt", "restart"])
-            calls["order"].clear()
-            m.updater.update = lambda root, **k: (False, "files were changed here, update refused: install.sh")
-            m.App.do_update(app, {"mode": "git"}, True)
-            self.assertEqual(calls["order"], [("failed", "files were changed here, update refused: install.sh")])   # no restart
-        finally:
-            for k, v in saved.items():
-                setattr(m, k, v)
-            m.updater.update, m.updater.adopt = saved_up
-
-
 class Brave(unittest.TestCase):
     ex = Installer.m.extras
     fx = os.path.join(ROOT, "tests", "fixtures", "brave-install.sh")             # the vendor's script, BSD-3-Clause, as served
@@ -3943,39 +3152,6 @@ class Brave(unittest.TestCase):
         self.assertTrue(self.ex.brave_installed(which=lambda c: "/usr/bin/brave-browser" if c == "brave-browser" else None))
         self.assertFalse(self.ex.brave_installed(which=lambda c: None))
 
-    def test_window_shows_the_script_and_runs_nothing_when_declined(self):
-        m = Installer.m
-        with open(self.fx, "rb") as f:
-            raw = f.read()
-        info = self.ex.brave_fetch_script(opener=self.fake_opener(raw))
-        saved = {k: getattr(m, k) for k in ("detect_pm", "elevate")}
-        saved_fetch, saved_mb = m.extras.brave_fetch_script, m.messagebox
-        shown = []
-        try:
-            m.detect_pm = lambda: "apt-get"
-            m.elevate = lambda c, **k: ["pkexec"] + list(c)
-            m.extras.brave_fetch_script = lambda *a, **k: info
-            m.messagebox = types.SimpleNamespace(showinfo=lambda *a: None, showwarning=lambda *a: shown.append(a[1]))
-            app = types.SimpleNamespace(lbl_status=types.SimpleNamespace(config=lambda **k: None), update_idletasks=lambda: None,
-                                        confirm_script=lambda i: shown.append(i["sha256"]) or False)
-            self.assertIsNone(m.App.brave_jobs(app, "install"))                    # shown, declined -> nothing runs
-            self.assertEqual(shown, [info["sha256"]])
-            app.confirm_script = lambda i: True
-            with mock.patch("os.path.expanduser", return_value=tempfile.mkdtemp()):
-                jobs = m.App.brave_jobs(app, "install")
-            self.assertEqual(jobs[0][:3], ["pkexec", "sh", "-c"])                  # administrator, one password prompt
-            written = jobs[0][3].split("sh ", 1)[1].strip().strip("'")
-            with open(written) as f:
-                self.assertEqual(f.read(), info["text"])                           # exactly the text the user saw
-            m.extras.brave_fetch_script = lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))
-            self.assertIsNone(m.App.brave_jobs(app, "install"))                    # offline: a message, nothing runs
-            self.assertIn("offline", shown[-1])
-        finally:
-            for k, v in saved.items():
-                setattr(m, k, v)
-            m.extras.brave_fetch_script, m.messagebox = saved_fetch, saved_mb
-
-
 class PackagePrograms(unittest.TestCase):
     @staticmethod
     def cli(app_id):
@@ -4011,63 +3187,6 @@ class PackagePrograms(unittest.TestCase):
     def test_installed_means_the_command_is_on_the_path(self):
         self.assertTrue(self.ex.package_installed("brasero", which=lambda c: "/usr/bin/" + c))
         self.assertFalse(self.ex.package_installed("brasero", which=lambda c: None))
-
-    def test_window_asks_then_installs_with_administrator_rights(self):
-        m = Installer.m
-        asked = []
-        saved = {k: getattr(m, k) for k in ("detect_pm", "elevate", "LANG")}
-        saved_mb = m.messagebox
-        try:
-            m.LANG = "en"                          # the user's saved language must not change the assertions
-            m.detect_pm = lambda: "apt-get"
-            m.elevate = lambda c, **k: ["pkexec"] + list(c)
-            answers = [True, False]
-            m.messagebox = types.SimpleNamespace(askyesno=lambda t_, msg: asked.append(msg) or answers.pop(0),
-                                                 showinfo=lambda *a: asked.append(a[1]), showwarning=lambda *a: None)
-            jobs = m.App.package_jobs(object(), "install", "brasero")
-            self.assertEqual(jobs[0][:3], ["pkexec", "sh", "-c"])
-            self.assertIn("apt-get install -y brasero", jobs[0][3])
-            self.assertIn("Package: brasero  (apt-get)", asked[0])
-            self.assertIsNone(m.App.package_jobs(object(), "install", "brasero"))          # "no" -> nothing runs
-            m.detect_pm = lambda: "unknown-pm"
-            self.assertIsNone(m.App.package_jobs(object(), "install", "brasero"))          # unknown manager -> a message
-            self.assertIn("No known Brasero package", asked[-1])
-            m.detect_pm = lambda: "apt-get"
-            removal = m.App.package_jobs(object(), "uninstall", "brasero")                 # removal is confirmed by the window
-            self.assertIn("apt-get purge -y brasero", removal[0][3])
-        finally:
-            for k, v in saved.items():
-                setattr(m, k, v)
-            m.messagebox = saved_mb
-
-
-class Usb(unittest.TestCase):
-    m = load("usb-eject/usb-eject-gui.py")
-
-    def test_mountpoints(self):
-        self.assertEqual(self.m.mountpoints({"mountpoints": [None, "/mnt/a"]}), ["/mnt/a"])
-        self.assertEqual(self.m.mountpoints({"mountpoint": "/x"}), ["/x"])
-        self.assertEqual(self.m.mountpoints({}), [])
-
-    def test_find_blockers_sees_cwd_and_open_file(self):
-        import subprocess
-        with tempfile.TemporaryDirectory() as d:
-            f = os.path.join(d, "data.txt")
-            open(f, "w").close()
-            a = subprocess.Popen(["sleep", "30"], cwd=d)                       # holds the folder as cwd
-            b = subprocess.Popen(["sh", "-c", f"exec 3<{f}; exec sleep 30"])       # holds a file open
-            try:
-                import time
-                time.sleep(0.5)
-                rows = {r[0]: r for r in self.m.find_blockers([d])}
-                self.assertEqual(rows[a.pid][3], "cwd")
-                self.assertEqual(rows[b.pid][3], "open")
-                self.assertTrue(rows[b.pid][4].endswith("data.txt"))
-                self.assertIn("PID", self.m.describe_blockers([d]))
-            finally:
-                a.kill(); b.kill(); a.wait(); b.wait()
-            self.assertEqual(self.m.find_blockers([d]), [])                    # nobody left
-
 
 class AptCdrom(unittest.TestCase):
     """common/aptcdrom.sh: the Debian installation-disc source is found and, only with a yes / the option, commented out."""
@@ -4116,12 +3235,12 @@ class AptCdrom(unittest.TestCase):
 
     def test_without_a_yes_or_the_option_nothing_changes(self):
         self.write(self.DISC + self.NET)
-        for args in (("--prefix", os.path.join(self.d, "p"), "usb-eject"), ("--dry-run", "--fix-apt-cdrom")):
+        for args in (("--prefix", os.path.join(self.d, "p"), "qgis-installer"), ("--dry-run", "--fix-apt-cdrom")):
             r = self.install(*args)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("deb cdrom:", r.stdout)
             self.assertEqual(self.read(), self.DISC + self.NET)
-        self.assertNotIn("deb cdrom:", self.install("--prefix", os.path.join(self.d, "p"), "--uninstall", "usb-eject").stdout)
+        self.assertNotIn("deb cdrom:", self.install("--prefix", os.path.join(self.d, "p"), "--uninstall", "qgis-installer").stdout)
 
     def test_the_only_source_is_never_switched_off(self):
         self.write(self.DISC + self.SEC)                                          # security updates alone are not a mirror
@@ -4134,27 +3253,6 @@ class AptCdrom(unittest.TestCase):
         self.assertEqual(self.install("--fix-apt-cdrom").returncode, 0)
         self.assertIn("# disabled by linux-scripts:", self.read())
 
-    def test_start_sh_asks_and_remembers_a_no(self):
-        self.write(self.DISC + self.NET)
-        script = ('. "%s/common/aptcdrom.sh"; root="%s"; log="%s/log"; say() { echo "SAY $1"; }; ask() { echo ASKED; return $ANSWER; }; '
-                  % (ROOT, ROOT, self.d))
-        with open(os.path.join(ROOT, "installer", "start.sh")) as f:
-            src = f.read()
-        funcs = src[src.index("# Run a fixed script as administrator"):src.index("# python3 and tkinter are all the window needs.")]
-
-        def run(answer, call="check_apt_cdrom"):
-            env = dict(self.env, ANSWER=str(answer), DISPLAY="", WAYLAND_DISPLAY="")
-            if os.getuid() != 0:                                                  # the temporary folder is ours: no real sudo
-                with open(os.path.join(self.d, "bin", "sudo"), "w") as f:
-                    f.write('#!/bin/sh\nexec "$@"\n')
-                os.chmod(os.path.join(self.d, "bin", "sudo"), 0o755)
-            return subprocess.run(["sh", "-c", "set -u; " + script + funcs + call], env=env, capture_output=True, text=True).stdout
-
-        self.assertIn("ASKED", run(1))
-        self.assertEqual(self.read(), self.DISC + self.NET)
-        self.assertNotIn("ASKED", run(0))                                         # the "no" is remembered ...
-        self.assertIn("ASKED", run(0, "check_apt_cdrom needed"))                  # ... except when packages must be installed
-        self.assertIn("# disabled by linux-scripts: deb cdrom:", self.read())
 
 
 if __name__ == "__main__":

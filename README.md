@@ -28,8 +28,7 @@ sh get.sh                  # read it first: it is short
 
 It downloads the newest commit of `main` over HTTPS into `~/linux-scripts`, installs Linux Toolkit 2.0 into `~/.local` and opens
 it (about 250 MB more when the system has no PySide6). Later you start it from the menu or with `linux-toolkit`; to update, run
-`sh get.sh` again. Needs Python 3.10+ with `venv` (Debian / Ubuntu / Mint: `sudo apt install python3-venv`); where 2.0 cannot
-run, the classic installer window opens instead.
+`sh get.sh` again. Needs Python 3.10+ with `venv` (Debian / Ubuntu / Mint: `sudo apt install python3-venv`).
 
 Already have a clone: `./install.sh --prefix ~/.local linux-toolkit` ([details](docs/INSTALLATION.md)).
 
@@ -47,14 +46,8 @@ branch for the time being. · წინა ვერსია დროები
 
 | Tool | What it does | რას აკეთებს | Commands | Needs |
 |---|---|---|---|---|
-| [usb-eject](usb-eject/) | Safely unmount and power off USB drives | USB დისკის უსაფრთხო გამორთვა | `usb-eject`, `usb-eject-gui` | `udisks2`, `lsblk` |
-| [wifi-hotspot](wifi-hotspot/) | WPA2 Wi-Fi hotspot step by step, QR code, connected devices, choose which network to share | WPA2 Wi-Fi hotspot ნაბიჯ-ნაბიჯ, QR კოდი, მოწყობილობების სია | `hotspot`, `hotspot-gui` | NetworkManager (`nmcli`), `iw` |
-| [printer-setup](printer-setup/) | From "plugged in a printer" to "test page printed": find and install the driver, add the printer; share it so Android / iPhone print to it for free | პრინტერის შეერთებიდან სატესტო გვერდამდე: დრაივერის პოვნა და დაყენება; გაზიარება ტელეფონიდან უფასო ბეჭდვისთვის | `printer-setup` | CUPS |
-| [autostart](autostart/) | Programs that start when you log in: turn on / off, add, remove, start or stop now | პროგრამების ავტოგაშვება: ჩართვა / გამორთვა, დამატება, წაშლა, ახლავე გაშვება ან გათიშვა | `autostart-manager` | — |
 | [printhub](printhub/) | Print front-end (Qt): PDF, images, Office files; preview, full print settings, photo mode. *Not in `all`* (Qt download) | ბეჭდვის ფანჯარა: PDF, სურათები, Office; წინასწარი ნახვა, ფოტო-რეჟიმი | `printhub` | PySide6 (system or private venv ~200 MB), CUPS |
 | [qgis-installer](qgis-installer/) | Install QGIS the way you choose (official repo latest/LTR/nightly, Flatpak, distro package, AUR…), plus doctor, plugin dependencies, offline copy, full removal | QGIS-ის დაყენება თქვენი არჩევანით, დიაგნოსტიკა, პლაგინების დამოკიდებულებები, სრული წაშლა | `qgis-installer`, `qgis-installer-cli` | python3 |
-| [installer](installer/) | One window to install many programs and update the toolkit itself (picks the right way for your distribution and says why a program is not offered) | ერთი ფანჯარა მრავალი პროგრამის დასაყენებლად და ხელსაწყოების განახლებისთვის | `sh installer/start.sh` | `sh`; Python is offered if missing |
-| [shortcuts](shortcuts/) | Put the toolkit's launchers on the Desktop (or take them off) | ხელსაწყოების იარლიყები სამუშაო მაგიდაზე | `toolkit-shortcuts` | tkinter |
 | [devops-toolbox](devops-toolbox/) | The commands of the MyDevOps notes as click-based, allowlisted operations (146 in 14 themes: network, firewall/UFW, SSH, services, nginx, Docker, Git, users, updates, disk, monitoring, security, database, backups). Preview → confirm → execute; window **and** loopback-only web page; light/dark | MyDevOps-ის ბრძანებები ერთი დაჭერით (146 ოპერაცია 14 თემაში); ფანჯარა და ლოკალური ვებ გვერდი | `devops-toolbox`, `devops-toolbox-web` | `pkexec` (polkit) + the programs an operation uses |
 
 Bluetooth (which adapter works, pairing, sound output) is in Linux Toolkit 2.0: *System ▸ Bluetooth*.
@@ -72,14 +65,14 @@ Bluetooth (which adapter works, pairing, sound output) is in Linux Toolkit 2.0: 
 
 ## Install · დაყენება
 
-The single tools can be installed on their own, without 2.0. · ცალკეული ხელსაწყოები 2.0-ის გარეშეც ყენდება.
+The separate tools (PrintHub, DevOps Toolbox, QGIS Installer) can be installed on their own. USB, hotspot, printer setup, autostart and shortcuts are part of 2.0 only; the old separate windows are on `legacy-1.x`.
 
 **From a clone:**
 
 ```bash
 git clone https://github.com/kapo-Toolkits/linux-scripts.git && cd linux-scripts
-sh installer/start.sh                    # the installer window: tick programs, click Install
-./install.sh all                         # or pick: usb-eject wifi-hotspot printer-setup qgis-installer shortcuts devops-toolbox autostart printhub
+./install.sh --prefix ~/.local linux-toolkit   # Linux Toolkit 2.0 itself (the main way)
+./install.sh all                         # the separate tools: qgis-installer devops-toolbox (printhub, linux-toolkit by name)
 ./install.sh --prefix ~/.local all       # no sudo; menu entries land in ~/.local/share/applications
 ./install.sh --dry-run all               # only print what would be done
 ```
@@ -105,26 +98,20 @@ sudo apt update && sudo apt install -y git python3 python3-tk
 git clone https://github.com/kapo-Toolkits/linux-scripts.git ~/linux-scripts
 ```
 
-**3.** Open the installer window, tick the programs, click Install (EN/ქართული) · საინსტალაციო ფანჯარა — მონიშნეთ პროგრამები და დააჭირეთ Install-ს:
+**3.** Install and open Linux Toolkit 2.0 · დააყენეთ და გახსენით Linux Toolkit 2.0:
 
 ```bash
-sh ~/linux-scripts/installer/start.sh
+bash ~/linux-scripts/install.sh --prefix ~/.local linux-toolkit && ~/.local/bin/linux-toolkit
 ```
 
-**Optional · არასავალდებულო:** put the tools in the menu and on the command line · ხელსაწყოების დაყენება მენიუსა და ტერმინალში:
-
-```bash
-cd ~/linux-scripts && ./install.sh all
-```
-
-or only for your user, without `sudo` · ან მხოლოდ თქვენი მომხმარებლისთვის, `sudo`-ს გარეშე:
+**Optional · არასავალდებულო:** the separate tools (QGIS Installer, DevOps Toolbox) · ცალკეული ხელსაწყოები:
 
 ```bash
 cd ~/linux-scripts && ./install.sh --prefix ~/.local all
 ```
 
-**`cdrom:` errors / installing waits for the disc** — a Debian installed from a DVD/USB image keeps the disc as a package source. `start.sh` and `./install.sh` notice it and offer to switch it off (a copy of the file is kept; never without your yes, never when there is no network mirror).
-DVD/USB-დან დაყენებულ Debian-ში დისკი პაკეტების წყაროდ რჩება. `start.sh` და `./install.sh` ამას შენიშნავენ და გამორთვას შემოგთავაზებენ:
+**`cdrom:` errors / installing waits for the disc** — a Debian installed from a DVD/USB image keeps the disc as a package source. `./install.sh` notices it and offer to switch it off (a copy of the file is kept; never without your yes, never when there is no network mirror).
+DVD/USB-დან დაყენებულ Debian-ში დისკი პაკეტების წყაროდ რჩება. `./install.sh` ამას შენიშნავენ და გამორთვას შემოგთავაზებენ:
 
 ```bash
 cd ~/linux-scripts && ./install.sh --fix-apt-cdrom
@@ -148,7 +135,7 @@ CI ამოწმებს unit ტესტებსა და `install.sh`-�
 
 ## Update · განახლება
 
-From the installer window: **⚙ Settings → check for updates** (also a quiet check at start-up, switchable). Three situations are handled:
+In Linux Toolkit 2.0: **Settings → Update** shows what is new and applies it. From the terminal, `sh get.sh` does the same. Three situations are handled:
 
 | Your copy is | What happens |
 |---|---|
@@ -164,17 +151,17 @@ Or run `sh get.sh` again.
 ./install.sh --uninstall all             # add --prefix, --desktop, --folders as used when installing
 ```
 
-Only what the manifest lists (and still looks like the toolkit's own) is removed; foreign files are kept and reported. The installer window can
-also remove the programs it installed.
+Only what the manifest lists (and still looks like the toolkit's own) is removed; foreign files are kept and reported. Linux Toolkit 2.0 removes the programs it installed itself.
 
 ## Tests and CI
 
 ```bash
-python3 tests/test_units.py                      # offline, seconds: installer, hotspot, usb-eject, updater, install.sh safety …
+python3 tests/test_units.py                      # offline, seconds: programs engine, hotspot logic, install.sh safety, get.sh …
 python3 tests/test_qgis_installer.py             # qgis-installer core and CLI
 python3 tests/test_devops_toolbox.py             # DevOps Toolbox backend (fake ufw: no real firewall is ever touched)
 python3 tests/test_devops_web.py                 # its local web app over real HTTP on a loopback port
-xvfb-run -a python3 tests/test_installer_window.py   # the Tk windows under a virtual display (also test_hotspot_window, test_devops_window)
+xvfb-run -a python3 tests/test_devops_window.py      # the DevOps Tk window under a virtual display
+QT_QPA_PLATFORM=offscreen python3 -m pytest tests/v2 # Linux Toolkit 2.0 (needs PySide6, jsonschema, pytest)
 tests/run-distros.sh                             # needs docker: unit tests + install round trip + package names on six distributions
 tests/run-qgis-containers.sh                     # needs docker: real apt + qgis.org in throwaway containers
 ```

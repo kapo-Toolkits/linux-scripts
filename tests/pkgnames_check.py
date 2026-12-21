@@ -59,7 +59,7 @@ for label, table in (("flutter", extras.FLUTTER_PREREQ), ("flutter-linux", extra
         ok = subprocess.run(CHECK[pm](pkg), capture_output=True).returncode == 0
         bad += not ok
         print(("PASS" if ok else "FAIL"), f"{label:13s} -> {pkg}")
-# the packages that tkinter auto-install and installer/start.sh rely on (a wrong name only shows on that distribution)
+# the packages that the tkinter auto-install relies on (a wrong name only shows on that distribution)
 extra = {pkg for mgr, _cmd, pkg in lscommon.TK_PACKAGES if mgr == pm} | set(lscommon.PYTHON_BOOTSTRAP.get(pm, []))
 for pkg in sorted(extra):
     if pm not in CHECK:

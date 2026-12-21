@@ -38,7 +38,7 @@ jobs:
           "$RUNNER_TEMP/ruff/bin/pip" install --quiet ruff==0.14.0
           "$RUNNER_TEMP/ruff/bin/ruff" check .
       - name: compile all python (syntax of every tool)
-        run: python3 -m compileall -q linux_toolkit scripts autostart common devops-toolbox installer shortcuts usb-eject wifi-hotspot printer-setup qgis-installer printhub tests
+        run: python3 -m compileall -q linux_toolkit scripts autostart common devops-toolbox installer wifi-hotspot qgis-installer printhub tests
       - name: unit tests (offline)
         run: python3 tests/test_units.py
       - name: DevOps Toolbox backend and local web app (offline, fake ufw)
@@ -55,13 +55,9 @@ jobs:
         run: |
           sudo apt-get install -y -qq python3-tk xvfb
           xvfb-run -a python3 tests/test_qgis_gui.py
-      - name: "installer window (real Tk under a virtual display, search, groups, settings, progress, cancel, small screens)"
-        run: xvfb-run -a python3 tests/test_installer_window.py
 
       - name: "DevOps Toolbox window (real Tk under a virtual display, fake ufw)"
         run: xvfb-run -a python3 tests/test_devops_window.py
-      - name: "hotspot window (real Tk under a virtual display, adapter and network choice)"
-        run: xvfb-run -a python3 tests/test_hotspot_window.py
       - name: qgis-installer distribution paths (Fedora/Atomic, openSUSE, Arch/AUR, containers, Nix)
         run: python3 tests/test_qgis_distros.py
       - name: install.sh into a temp prefix and back
@@ -162,7 +158,7 @@ jobs:
           test ! -e "$P/lib/printhub" && test ! -e "$P/bin/printhub"
 
   printer-share:
-    # printer-setup "Phones" tab against a real cupsd (throw-away Ubuntu container): sharing on/off, IPP requests from outside like a phone
+    # Linux Toolkit printer sharing ("Phones") against a real cupsd (throw-away Ubuntu container): sharing on/off, IPP requests from outside like a phone
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
