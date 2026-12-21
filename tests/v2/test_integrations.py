@@ -142,3 +142,23 @@ def test_bruno_comes_from_the_projects_release_with_the_right_package_for_the_sy
         assert all(word in plan.preview() for word in expected) and plan.details["sha256"] == "0" * 64
     assert "apt-get purge -y bruno" in Recipes(make_system("mint")).uninstall("bruno").preview()
     assert not Recipes(make_system("arch")).available("bruno")             # no checked package there: Flathub only
+
+
+def test_tern_is_installed_for_the_user_from_a_verified_release(make_system, monkeypatch):
+    from linux_toolkit.integrations.recipes import extras
+    x = extras()
+    sha = "0" * 64
+    release = {"title": "Tern 9.9.9", "version": "9.9.9", "name": "Tern-9.9.9-linux-x86_64.tar.gz", "sha256": sha, "size": 130 * 1048576,
+               "url": "https://dl.example.test/Tern-9.9.9-linux-x86_64.tar.gz", "target": "linux-x86_64"}
+    monkeypatch.setattr(x, "tern_release", lambda: release)                # no network, no signature check here (tests/test_units.py has them)
+    for distro in ("mint", "fedora"):
+        recipes = Recipes(make_system(distro))
+        assert recipes.available("tern")
+        plan = recipes.install("tern")
+        assert not plan.privileged                                          # ~/.local only: no password
+        assert sha in plan.preview() and "--max-filesize" in plan.preview()
+        assert plan.details["version"] == "9.9.9" and plan.details["notes"]
+        assert "unregister" in recipes.uninstall("tern").preview() and not recipes.uninstall("tern").privileged
+    with pytest.raises(UnsupportedOperation):                               # Tern updates itself
+        Recipes(make_system("mint")).update("tern")
+    assert not Recipes(make_system("mint", arch="riscv64")).available("tern")

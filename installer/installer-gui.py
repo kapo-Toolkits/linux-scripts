@@ -137,6 +137,7 @@ STR = {
  "vbox_ask": "Install VirtualBox 7.2?\n\nAdds Oracle's apt repository for your release. The signing key is downloaded over HTTPS and its fingerprint must be\n{fpr}\notherwise nothing is installed. Then apt installs virtualbox-7.2 with dkms and the kernel headers (a few hundred MB), and you are added to the vboxusers group (administrator password).\n\n{notes}",
  "filee_ask": "Install Filee {version}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nChecked with SHA-256 before anything runs:\n{sha}\n\nThen Filee's own install.sh runs as YOU (no administrator password): the app goes to ~/.local/share/filee, the filee command to ~/.local/bin, a launcher to your applications menu; on GNOME it also adds Filee's Shell extension.\n\n{notes}",
  "astudio_ask": "Install {title}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nChecked with the SHA-256 that Google prints on its download page, before anything is unpacked:\n{sha}\n\nInstalled for you only, no administrator password: the program goes to ~/.local/share/android-studio, the android-studio command to ~/.local/bin and a launcher to your applications menu. Disk space: about {free} GB must be free.\n\nAndroid Studio is Google's software: by choosing Yes you accept its terms and conditions ({terms}).\n\n{notes}",
+ "tern_ask": "Install {title}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nThe release's manifest is signed by the publisher: the signature was checked with the key the program itself pins, and the download must match the SHA-256 in that manifest, before anything is unpacked:\n{sha}\n\nInstalled for you only, no administrator password: the program goes to ~/.local/share/tern/build, the tern command to ~/.local/bin and an entry to your applications menu. Disk space: about {free} MB must be free.\n\n{notes}",
  "ventoy_ask": "Install Ventoy {version}?\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nChecked with SHA-256 before anything is unpacked:\n{sha}\n\nInstalled for you only, no administrator password: the program goes to ~/.local/share/ventoy, the ventoy command to ~/.local/bin and a launcher to your applications menu.\n\n{notes}",
  "raven_ask": "Install Raven {version} (EXPERIMENTAL)?\n\nRaven runs Windows programs on Linux without Wine. It is a nightly pre-release: the project itself says complete Windows process initialisation is not implemented yet.\n\nDownload: {file} ({mb} MB)\nFrom: {source}\nSHA-256 (from the SHA256SUMS file of the same release; GitHub shows none, so this catches a damaged file, not a compromised release):\n{sha}\n\nInstalled for you only, no administrator password: ~/.local/share/raven-runtime and the command raven. Your Windows prefixes in ~/.local/share/raven are never touched.\n{libs}\n{notes}",
  "raven_libs_missing": "Shared libraries missing on this system: {libs}\n(Debian/Ubuntu packages: {deb})",
@@ -233,6 +234,7 @@ STR = {
  "vbox_ask": "დავაყენო VirtualBox 7.2?\n\nემატება Oracle-ის apt რეპოზიტორია თქვენი გამოშვებისთვის. ხელმოწერის გასაღები ჩამოიტვირთება HTTPS-ით და მისი თითის ანაბეჭდი უნდა იყოს\n{fpr}\nსაწინააღმდეგო შემთხვევაში არაფერი დაყენდება. მერე apt დააყენებს virtualbox-7.2-ს dkms-თან და ბირთვის ჰედერებთან ერთად (რამდენიმე ასეული MB) და თქვენ დაგამატებთ vboxusers ჯგუფში (ადმინისტრატორის პაროლი).\n\n{notes}",
  "filee_ask": "დავაყენო Filee {version}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nსანამ რამე გაეშვება, შემოწმდება SHA-256-ით:\n{sha}\n\nმერე Filee-ს საკუთარი install.sh გაეშვება თქვენი სახელით (ადმინისტრატორის პაროლის გარეშე): აპლიკაცია ~/.local/share/filee-ში მოხვდება, ბრძანება filee — ~/.local/bin-ში, გამშვები — თქვენს აპლიკაციების მენიუში; GNOME-ზე დაემატება Filee-ს Shell გაფართოებაც.\n\n{notes}",
  "astudio_ask": "დავაყენო {title}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nსანამ რამე გაიხსნება, მოწმდება SHA-256, რომელსაც Google თავის ჩამოტვირთვის გვერდზე აქვეყნებს:\n{sha}\n\nდაყენდება მხოლოდ თქვენთვის, ადმინისტრატორის პაროლის გარეშე: პროგრამა ~/.local/share/android-studio-ში, ბრძანება android-studio ~/.local/bin-ში, გამშვები კი აპლიკაციების მენიუში. ადგილი დისკზე: დაახლოებით {free} GB უნდა იყოს თავისუფალი.\n\nAndroid Studio Google-ის პროგრამაა: „კი“-ს არჩევით ეთანხმებით მის პირობებს ({terms}).\n\n{notes}",
+ "tern_ask": "დავაყენო {title}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nგამოშვების მანიფესტი გამომცემლის მიერაა ხელმოწერილი: ხელმოწერა შემოწმდა იმ გასაღებით, რომელსაც თავად პროგრამა იცავს, ჩამოტვირთვა კი უნდა დაემთხვეს ამ მანიფესტში მითითებულ SHA-256-ს, სანამ რამე გაიხსნება:\n{sha}\n\nდაყენდება მხოლოდ თქვენთვის, ადმინისტრატორის პაროლის გარეშე: პროგრამა ~/.local/share/tern/build-ში, ბრძანება tern ~/.local/bin-ში, ჩანაწერი კი აპლიკაციების მენიუში. ადგილი დისკზე: დაახლოებით {free} MB უნდა იყოს თავისუფალი.\n\n{notes}",
  "ventoy_ask": "დავაყენო Ventoy {version}?\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nსანამ რამეს გახსნის, მოწმდება SHA-256:\n{sha}\n\nდაყენდება მხოლოდ თქვენთვის, ადმინისტრატორის პაროლის გარეშე: პროგრამა ~/.local/share/ventoy-ში, ბრძანება ventoy ~/.local/bin-ში, გამშვები კი აპლიკაციების მენიუში.\n\n{notes}",
  "raven_ask": "დავაყენო Raven {version} (ექსპერიმენტული)?\n\nRaven Windows-ის პროგრამებს Linux-ზე უშვებს Wine-ის გარეშე. ეს nightly pre-release-ია: თავად პროექტი ამბობს, რომ Windows პროცესის სრული ინიციალიზაცია ჯერ არ არის იმპლემენტირებული.\n\nჩამოტვირთვა: {file} ({mb} MB)\nსაიდან: {source}\nSHA-256 (იმავე რელიზის SHA256SUMS ფაილიდან; GitHub-ზე არ ჩანს, ამიტომ ეს აფიქსირებს დაზიანებულ ფაილს და არა გატეხილ რელიზს):\n{sha}\n\nდაყენდება მხოლოდ თქვენთვის, ადმინისტრატორის პაროლის გარეშე: ~/.local/share/raven-runtime და ბრძანება raven. თქვენს Windows prefix-ებს ~/.local/share/raven-ში არასდროს ეხება.\n{libs}\n{notes}",
  "raven_libs_missing": "ამ სისტემაზე აკლია ბიბლიოთეკები: {libs}\n(Debian/Ubuntu-ს პაკეტები: {deb})",
@@ -690,6 +692,8 @@ class App(tk.Tk):
             return t("yes") if extras.filee_installed() else None
         if ex_id == "ventoy":
             return extras.ventoy_version() or (t("yes") if extras.ventoy_installed() else None)
+        if ex_id == "tern":
+            return extras.tern_version() or (t("yes") if extras.tern_installed() else None)
         if ex_id == "android-studio":
             return extras.astudio_version() or (t("yes") if extras.astudio_installed() else None)
         if ex_id == "raven":
@@ -807,6 +811,7 @@ class App(tk.Tk):
                     else "Dart SDK: Google's apt repository, key fingerprint checked, apt install dart" if ex_id == "dart"
                     else "Codex: GitHub release (SHA-256 checked) → ~/.local/bin/codex, no password" if ex_id == "codex"
                     else "Ventoy: GitHub release (SHA-256 checked) → ~/.local/share/ventoy + ~/.local/bin/ventoy, no password" if ex_id == "ventoy"
+                    else "Tern: the publisher's build (signed manifest and SHA-256 checked) → ~/.local/share/tern/build + ~/.local/bin/tern, no password" if ex_id == "tern"
                     else "Android Studio: Google's tarball (SHA-256 from developer.android.com checked) → ~/.local/share/android-studio, no password" if ex_id == "android-studio"
                     else "Raven: GitHub nightly release (SHA256SUMS checked) → ~/.local/share/raven-runtime + ~/.local/bin/raven, no password" if ex_id == "raven"
                     else "Filee: GitHub release (SHA-256 checked) → its own install.sh as you, no password" if ex_id == "filee"
@@ -894,6 +899,7 @@ class App(tk.Tk):
                         self.virtualbox_jobs(action) if ex_id == "virtualbox" else
                         self.filee_jobs(action) if ex_id == "filee" else
                         self.ventoy_jobs(action) if ex_id == "ventoy" else
+                        self.tern_jobs(action) if ex_id == "tern" else
                         self.astudio_jobs(action) if ex_id == "android-studio" else
                         self.raven_jobs(action) if ex_id == "raven" else
                         self.codex_jobs(action) if ex_id == "codex" else
@@ -1632,6 +1638,29 @@ class App(tk.Tk):
             return None
         if not messagebox.askyesno(t("title"), t("ventoy_ask", version=info["version"], file=info["file"], mb=info["mb"],
                                                   source=info["source"], sha=info["sha256"], notes=info["notes"])):
+            return None
+        return self.steps_to_jobs(steps)
+
+    def tern_jobs(self, action):
+        """Tern: the publisher's build, its signed manifest and SHA-256 checked, unpacked for the user."""
+        import platform
+        if action == "uninstall":
+            return self.steps_to_jobs(extras.tern_remove_steps())
+        self.lbl_status.config(text=t("looking"))
+        self.update_idletasks()
+        try:
+            release = extras.tern_release()
+        except Exception as e:  # noqa: BLE001
+            self.lbl_status.config(text=t("note"))
+            messagebox.showwarning(t("title"), t("lookup_fail", e=e))
+            return None
+        self.lbl_status.config(text=t("note"))
+        steps, info = extras.tern_steps(release, platform.machine())
+        if not steps:
+            messagebox.showinfo(t("title"), t("gh_manual", name="Tern", url=info["manual"]))
+            return None
+        if not messagebox.askyesno(t("title"), t("tern_ask", title=info["title"], file=info["file"], mb=info["mb"], source=info["source"],
+                                                  sha=info["sha256"], free=info["min_mb"], notes=info["notes"])):
             return None
         return self.steps_to_jobs(steps)
 

@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** [Tern](https://stencil.so/tern) (*Development*, MIT, Stencil Labs) in the installer window and in Linux Toolkit 2.0: a native terminal whose sessions survive closing the window. It has no GitHub release, so the recipe does what the publisher's own installer does and does not run its script: the release manifest's signature is checked with the key the program pins (`openssl`), the archive must match the SHA-256 and size in that manifest, a build that cannot start here never replaces a working one, and everything goes to `~/.local` without a password. Tern updates itself, so no update is offered. If the publisher rotates its key, installing refuses until the key here is updated.
 - **Changed** **Linux Toolkit 2.0.0** is now the main version: `get.sh` installs and opens it (the classic installer window stays as the fallback), and the README starts with it. The state before 2.0 is kept on the `legacy-1.x` branch.
 - **Added** (PrintHub) a *Jobs* window (Ctrl+J): pause, resume, retry and cancel your print jobs with one click, and a button for the desktop's own queue window. Jobs are now named after the file instead of “PrintHub”.
 - **Fixed** (PrintHub) driver settings that cannot work with the chosen paper (borderless on A4 stopped the Epson L1250 filter and left the job stuck) are pointed out before printing, using the driver's own constraint list.

@@ -151,6 +151,24 @@
    ]
   },
   {
+   "id": "tern",
+   "group": "dev",
+   "kind": "tern",
+   "name": {
+    "en": "Tern",
+    "ka": "Tern"
+   },
+   "info": {
+    "en": "a fast native terminal with sessions that survive closing the window (MIT, Stencil Labs); the build from the publisher, its signed manifest checked (~125 MB) in ~/.local/share/tern/build, no administrator password; it updates itself; x86-64 and arm64",
+    "ka": "სწრაფი ნატიური ტერმინალი, რომლის სესიები ფანჯრის დახურვის შემდეგაც რჩება (MIT, Stencil Labs); ბილდი გამომცემლისგან, ხელმოწერილი მანიფესტი მოწმდება (~125 MB) ~/.local/share/tern/build-ში, ადმინისტრატორის პაროლის გარეშე; თავად განახლდება; x86-64 და arm64"
+   },
+   "data": [
+    "~/.local/share/tern",
+    "~/.local/state/tern",
+    "~/.config/tern"
+   ]
+  },
+  {
    "id": "tabby",
    "group": "dev",
    "kind": "github",
