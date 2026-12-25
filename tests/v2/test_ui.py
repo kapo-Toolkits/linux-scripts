@@ -510,3 +510,25 @@ def test_a_missing_or_silent_cups_has_a_button(window, monkeypatch, problem, ins
     else:
         buttons[-1].click()
         assert settle(window) and asked == [install] and not window.errors and not window.ran
+
+
+def test_on_arch_the_driver_button_offers_aur_packages(window, monkeypatch):
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import aur_driver, printer_setup as ps
+    usb_printer = ps.Device("usb://EPSON/L1250", "EPSON", "L1250", "usb")
+    monkeypatch.setattr(ps, "setup", lambda: ps.Setup())
+    monkeypatch.setattr(ps, "detect", lambda: [usb_printer])
+    monkeypatch.setattr(aur_driver, "search", lambda make, model: [("epson-inkjet-printer-202101w", "Epson L1250")])
+    asked = []
+    monkeypatch.setattr(aur_driver, "plan", lambda name: asked.append(name) or Plan("install", name, "AUR", [Step(("true",))]))
+    object.__setattr__(window.ctx.system, "native", "pacman")
+    window.confirm = lambda plan, name: False
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.printing)
+    page.printing.setCurrentWidget(page.add_printer)
+    assert settle(window) and settle(window)
+    tab = page.add_printer
+    tab.pick_package = lambda found: found[0][0]
+    assert tab.packages.isEnabled() and not tab.deb.isEnabled()
+    tab.packages.click()
+    assert settle(window) and settle(window) and asked == ["epson-inkjet-printer-202101w"] and not window.ran and not window.errors

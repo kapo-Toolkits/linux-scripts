@@ -4,6 +4,7 @@ import time
 
 from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit, QProgressBar
 
+from ...core.hints import failure_hint
 from ..texts import t
 from ..widgets import Page, button, label
 from .updates import fill, table
@@ -71,7 +72,9 @@ class TasksPage(Page):
         # package managers do not report how far they are: steps are counted, a running step only shows activity
         self.progress.setRange(0, 0 if running else 1)
         self.progress.setValue(1 if task and task.state == "succeeded" else 0)
-        self.note.setText(t("tasks.cancel_admin") if running and task.privileged_running else "")
+        hint = failure_hint("".join(task.output)) if task and task.state == "failed" else ""
+        self.note.setText(t("tasks.cancel_admin") if running and task.privileged_running else t(hint) if hint else "")
+        self.note.setWordWrap(True)
 
     def _show_selected(self):
         task = self.selected()
