@@ -364,6 +364,22 @@
         <translation>CUPS დაყენებულია, მაგრამ არ პასუხობს.</translation>
     </message>
     <message>
+        <source>Install the printing system</source>
+        <translation>ბეჭდვის სისტემის დაყენება</translation>
+    </message>
+    <message>
+        <source>Start the printing system</source>
+        <translation>ბეჭდვის სისტემის ჩართვა</translation>
+    </message>
+    <message>
+        <source>Installs CUPS, the printing system, from your distribution and starts it, now and at every boot. If it stops because the package is not found, update the system first and try again.</source>
+        <translation>აყენებს CUPS-ს, ბეჭდვის სისტემას, თქვენი დისტრიბუციის რეპოზიტორიიდან და რთავს ახლა და ყოველ ჩატვირთვაზე. თუ გაჩერდა, რადგან პაკეტი ვერ მოიძებნა, ჯერ სისტემა განაახლეთ და თავიდან სცადეთ.</translation>
+    </message>
+    <message>
+        <source>Starts CUPS, the printing system, now and at every boot.</source>
+        <translation>რთავს CUPS-ს, ბეჭდვის სისტემას, ახლა და ყოველ ჩატვირთვაზე.</translation>
+    </message>
+    <message>
         <source>No printers are set up.</source>
         <translation>პრინტერი არ არის დამატებული.</translation>
     </message>
@@ -1284,8 +1300,8 @@
         <translation>სატესტო გვერდის ბეჭდვა</translation>
     </message>
     <message>
-        <source>Not installed: {list}. Install CUPS first.</source>
-        <translation>არ არის დაყენებული: {list}. ჯერ CUPS დააყენეთ.</translation>
+        <source>Not installed: {list}. Install the printing system first.</source>
+        <translation>არ არის დაყენებული: {list}. ჯერ ბეჭდვის სისტემა დააყენეთ.</translation>
     </message>
     <message>
         <source>Network printers often work without a driver. Otherwise look for an installed driver, then try the distribution’s drivers, and last the maker’s own .deb: take the printer driver, not the source code, utility, fax or manual.</source>
@@ -1340,6 +1356,10 @@ iPhone / iPad: გაზიარება → ბეჭდვა → პრი�
     <message>
         <source>CUPS did not list the printers (code {status}). Is it running, and may your user manage printers?</source>
         <translation>CUPS-მა პრინტერების სია ვერ დააბრუნა (კოდი {status}). გაშვებულია? თქვენს მომხმარებელს პრინტერების მართვის უფლება აქვს?</translation>
+    </message>
+    <message>
+        <source>The printing system cannot be set up from here on this system. Install the CUPS package with your distribution’s tools.</source>
+        <translation>ამ სისტემაზე ბეჭდვის სისტემას აქედან ვერ დააყენებთ. დააყენეთ CUPS პაკეტი თქვენი დისტრიბუციის საშუალებით.</translation>
     </message>
     <message>
         <source>Drivers can be installed from here only on Debian, Ubuntu, Mint and their relatives (apt).</source>

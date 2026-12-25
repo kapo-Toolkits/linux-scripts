@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QFormLayout, QTabWidget, QVBoxLayout, QWidget
 
-from ...integrations import printhub, system_tools
+from ...integrations import printer_setup, printhub, system_tools
 from ..texts import t
 from ..widgets import Card, Page, badge, button, clear, label
 from .autostart_tab import AutostartTab
@@ -89,6 +89,10 @@ class SystemPage(Page):
         self.stale = True
         self.tabs.currentChanged.connect(lambda *_: self._tab_shown())
 
+    def fix_cups(self, install: bool):
+        """The exact commands are shown first; nothing runs without a yes."""
+        self.window_.run_plan(lambda: printer_setup.cups_plan(self.ctx.system, self.ctx.providers, install=install), "CUPS")
+
     def _tab_shown(self):
         current = self.tabs.currentWidget()
         if current is self.printing:
@@ -102,11 +106,12 @@ class SystemPage(Page):
         self._tab_shown()
 
     def system_changed(self):
-        # drives, adapters and installed programs may differ now
+        # drives, adapters, installed programs and the printing system may differ now
+        self.stale = True
         for tab in (self.add_printer, self.phones, self.hotspot, self.bluetooth, self.usb, self.shortcuts):
             tab.stale = True
         if self.window_.current is self:
-            self._tab_shown()
+            self.shown()
 
     def reload(self):
         self.stale = False
@@ -118,6 +123,10 @@ class SystemPage(Page):
         clear(self.printers)
         if report.problem:
             self.printers.addWidget(badge(t("print." + report.problem), "warn"))
+            install = report.problem == "no_cups"
+            fix = button(t("print.install" if install else "print.start"), lambda: self.fix_cups(install), primary=True)
+            fix.setObjectName("cupsButton")
+            self.printers.addWidget(fix)
         elif not report.printers:
             self.printers.addWidget(label(t("print.no_printers"), "muted"))
         for printer in report.printers:
