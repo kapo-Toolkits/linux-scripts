@@ -489,3 +489,24 @@ def test_bluetooth_tab_pairs_and_asks_before_forgetting(window, monkeypatch):
     tab.close_session()
     assert sent[-1] == "closed" and tab.session is None
     assert not window.errors
+
+
+@pytest.mark.parametrize("problem, install", [("no_cups", True), ("cups_down", False), ("", None)])
+def test_a_missing_or_silent_cups_has_a_button(window, monkeypatch, problem, install):
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import printer_setup as ps, printhub
+    asked = []
+    monkeypatch.setattr(printhub, "printers", lambda: printhub.PrinterReport(problem))
+    monkeypatch.setattr(ps, "cups_plan", lambda system, providers, install: asked.append(install) or Plan(
+        "cups_install", "CUPS", "apt", [Step(("true",), privileged=True)]))
+    window.confirm = lambda plan, name: False
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.printing)
+    page.reload()
+    assert settle(window)
+    buttons = page.findChildren(QPushButton, "cupsButton")
+    if install is None:
+        assert not buttons
+    else:
+        buttons[-1].click()
+        assert settle(window) and asked == [install] and not window.errors and not window.ran
