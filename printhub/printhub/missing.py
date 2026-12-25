@@ -5,7 +5,7 @@ import os
 import sys
 
 # distributions whose own repositories carry PySide6 under this name
-SYSTEM_PACKAGE = {"arch": "sudo pacman -Syu --needed pyside6", "fedora": "sudo dnf install python3-pyside6"}
+SYSTEM_PACKAGE = {"arch": "sudo pacman -Syu --needed pyside6 qt6-webengine", "fedora": "sudo dnf install python3-pyside6"}
 
 
 def family(path: str = "/etc/os-release") -> str:
@@ -32,8 +32,10 @@ def installer() -> str:
     return os.path.normpath(path) if os.path.isfile(path) else ""
 
 
-def message(distro: str, script: str) -> str:
-    lines = ["PrintHub needs PySide6. · PrintHub-ს PySide6 სჭირდება."]
+def message(distro: str, script: str, error: str = "") -> str:
+    lines = ["PrintHub needs PySide6 with its PDF part. · PrintHub-ს PySide6 სჭირდება, PDF ნაწილით."]
+    if error:
+        lines.append(f"({error})")
     if distro in SYSTEM_PACKAGE:
         lines += ["Install it from your distribution · დააყენეთ დისტრიბუციიდან:", "    " + SYSTEM_PACKAGE[distro]]
     if script:
@@ -47,6 +49,6 @@ def message(distro: str, script: str) -> str:
     return "\n".join(lines)
 
 
-def explain() -> int:
-    print(message(family(), installer()), file=sys.stderr)
+def explain(error: str = "") -> int:
+    print(message(family(), installer(), error), file=sys.stderr)
     return 1

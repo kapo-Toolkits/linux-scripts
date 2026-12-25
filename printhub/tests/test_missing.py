@@ -24,7 +24,7 @@ class MissingTests(unittest.TestCase):
                 self.assertEqual(missing.family(path), want, text)
 
     def test_message_fits_the_system_and_never_says_pip(self):
-        self.assertIn("pacman -Syu --needed pyside6", missing.message("arch", "/x/install.sh"))
+        self.assertIn("pacman -Syu --needed pyside6 qt6-webengine", missing.message("arch", "/x/install.sh"))
         self.assertIn("apt install python3-venv", missing.message("debian", "/x/install.sh"))
         self.assertIn("/x/install.sh --prefix ~/.local printhub", missing.message("", "/x/install.sh"))
         for distro in ("arch", "fedora", "debian", ""):
@@ -35,6 +35,18 @@ class MissingTests(unittest.TestCase):
         done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 1, done.stderr)
         self.assertIn("PrintHub needs PySide6", done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+
+
+    def test_a_missing_qt_library_is_explained_too(self):
+        code = ("import sys, builtins, runpy; real = builtins.__import__\n"
+                "def fake(name, *a, **k):\n"
+                "    if name == 'PySide6.QtWidgets': raise ImportError('libQt6Pdf.so.6: cannot open shared object file')\n"
+                "    return real(name, *a, **k)\n"
+                "builtins.__import__ = fake; runpy.run_module('printhub', run_name='__main__')")
+        done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn("libQt6Pdf", done.stderr)
         self.assertNotIn("Traceback", done.stderr)
 
 

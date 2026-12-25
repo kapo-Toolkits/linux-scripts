@@ -5,11 +5,13 @@ import sys
 
 try:
     from PySide6.QtWidgets import QApplication
-except ImportError:
-    from .missing import explain
-    raise SystemExit(explain()) from None
 
-from .mainwindow import MainWindow
+    from .mainwindow import MainWindow
+except ImportError as exc:                  # PySide6, or a Qt library it loads (Arch ships QtPdf separately)
+    if "PySide6" not in str(exc) and "libQt6" not in str(exc):
+        raise
+    from .missing import explain
+    raise SystemExit(explain(str(exc))) from None
 
 
 def main() -> int:
