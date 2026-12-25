@@ -18,6 +18,10 @@ NEEDED = ("lpinfo", "lpadmin", "lp")
 SOURCE = "CUPS"
 TEST_PAGES = ("/usr/share/cups/data/testprint", "/usr/share/cups/data/default-testpage.pdf")
 MAX_DEB = 600 * 1024 * 1024
+# the printing system itself: CUPS, its command line tools and the filters that turn documents into printer data
+CUPS_PACKAGES = {"apt": ("cups", "cups-client", "cups-filters"), "dnf": ("cups", "cups-client", "cups-filters"),
+                 "pacman": ("cups", "cups-filters", "ghostscript"), "zypper": ("cups", "cups-client", "cups-filters")}
+CUPS_START = ("systemctl", "enable", "--now", "cups.service")
 _URI = re.compile(r"(?:usb|dnssd|ipp|ipps)://[!-~]+")
 _DRIVER = re.compile(r"[!-,.-~][!-~]*")               # never begins with "-": it must not read as an option
 
@@ -135,6 +139,23 @@ def packages_plan(make: str, system, providers: dict) -> Plan:
     if system.native != "apt":
         raise ToolkitError("apt_only")
     return providers["apt"].install(driver_packages(make))
+
+
+def cups_plan(system, providers: dict, install: bool = True, which: Callable = shutil.which) -> Plan:
+    """Install CUPS with the system's own package manager and start it, or (install=False) only start it."""
+    if system.native not in CUPS_PACKAGES:
+        raise ToolkitError("cups_unsupported")
+    steps, packages, source = [], [], "systemd"
+    if install:
+        packages = list(CUPS_PACKAGES[system.native])
+        steps += providers[system.native].install(packages).steps
+        source = system.native
+    if which("systemctl"):
+        steps.append(Step(CUPS_START, privileged=True, timeout=180))
+    if not steps:
+        raise ToolkitError("cups_unsupported")
+    kind = "install" if install else "start"
+    return Plan("cups_" + kind, "CUPS", source, steps, {"packages": packages, "explain": f"print.{kind}_explain"})
 
 
 def in_printer_group() -> bool:
