@@ -3,9 +3,15 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtWidgets import QApplication
+try:
+    from PySide6.QtWidgets import QApplication
 
-from .mainwindow import MainWindow
+    from .mainwindow import MainWindow
+except ImportError as exc:                  # PySide6, or a Qt library it loads (Arch ships QtPdf separately)
+    if "PySide6" not in str(exc) and "libQt6" not in str(exc):
+        raise
+    from .missing import explain
+    raise SystemExit(explain(str(exc))) from None
 
 
 def main() -> int:

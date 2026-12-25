@@ -147,7 +147,7 @@ jobs:
       - name: PrintHub tests
         working-directory: printhub
         run: |
-          for t in tests/smoke.py tests/test_pages.py tests/test_nup.py tests/test_scale.py tests/test_batch.py tests/test_settings.py tests/test_i18n.py tests/test_photo.py tests/test_photo_ui.py tests/test_driveropts.py tests/test_jobs.py; do
+          for t in tests/smoke.py tests/test_pages.py tests/test_nup.py tests/test_scale.py tests/test_batch.py tests/test_settings.py tests/test_i18n.py tests/test_photo.py tests/test_photo_ui.py tests/test_driveropts.py tests/test_jobs.py tests/test_missing.py; do
             # a test that opens a dialog would wait for ever: stop it and say which one
             QT_QPA_PLATFORM=offscreen timeout 180 "$PY" -u "$t"
             echo "PASS $t"
