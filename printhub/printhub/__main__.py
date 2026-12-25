@@ -3,7 +3,11 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtWidgets import QApplication
+try:
+    from PySide6.QtWidgets import QApplication
+except ImportError:
+    from .missing import explain
+    raise SystemExit(explain()) from None
 
 from .mainwindow import MainWindow
 
