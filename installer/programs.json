@@ -315,6 +315,34 @@
    ]
   },
   {
+   "id": "twindesk",
+   "group": "net",
+   "kind": "github",
+   "name": {
+    "en": "TwinDesk",
+    "ka": "TwinDesk"
+   },
+   "info": {
+    "en": "one mouse, keyboard, clipboard and files across your computers and phone; .deb from the project's GitHub release, SHA-256 checked",
+    "ka": "ერთი მაუსი, კლავიატურა, clipboard და ფაილები თქვენს კომპიუტერებსა და ტელეფონზე; .deb პროექტის GitHub-იდან, SHA-256 მოწმდება"
+   },
+   "display": "TwinDesk",
+   "repo": "InukaAsith/TwinDesk",
+   "package": "twindesk",
+   "cmd": "twindesk",
+   "asset": {
+    "x86": "TwinDesk-{v}-amd64.deb",
+    "arm": "TwinDesk-{v}-arm64.deb"
+   },
+   "notes": {
+    "en": "It talks to your other computers and phone over the network and shares your mouse, keyboard and clipboard with them: pair it only with your own devices. The free .deb is about 100 MB. The project also offers an APT repository and a FullKVM build; this installer uses the standard release .deb.",
+    "ka": "ის სხვა კომპიუტერებთან და ტელეფონთან ქსელით ურთიერთობს და მათთან თქვენს მაუსს, კლავიატურასა და clipboard-ს ინაწილებს: დააწყვილეთ მხოლოდ საკუთარ მოწყობილობებთან. უფასო .deb დაახლოებით 100 MB-ია. პროექტს ასევე აქვს APT რეპოზიტორია და FullKVM ვერსია; ეს ინსტალერი სტანდარტულ რელიზის .deb-ს იყენებს."
+   },
+   "data": [
+    "~/.config/TwinDesk"
+   ]
+  },
+  {
    "id": "brave",
    "group": "net",
    "kind": "brave",
