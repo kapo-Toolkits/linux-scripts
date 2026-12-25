@@ -424,6 +424,14 @@
         <translation>მიმდინარე ამოცანები</translation>
     </message>
     <message>
+        <source>pacman stopped because files it wants to write are already on the disk, so nothing was changed. Check each file named above with: pacman -Qo FILE. If no package owns it, run in a terminal: sudo pacman -Syu --overwrite &apos;FILE&apos;. Then try again.</source>
+        <translation>pacman გაჩერდა, რადგან ჩასაწერი ფაილები დისკზე უკვე დევს, ამიტომ არაფერი შეცვლილა. ზემოთ დასახელებული თითო ფაილი შეამოწმეთ: pacman -Qo FILE. თუ არცერთ პაკეტს არ ეკუთვნის, ტერმინალში გაუშვით: sudo pacman -Syu --overwrite &apos;FILE&apos;. შემდეგ სცადეთ თავიდან.</translation>
+    </message>
+    <message>
+        <source>The package lists are older than the servers, so a file was not found. Update the system first (Updates, or sudo pacman -Syu), then try again.</source>
+        <translation>პაკეტების სია სერვერებზე ძველია, ამიტომ ფაილი ვერ მოიძებნა. ჯერ სისტემა განაახლეთ („განახლებები“ ან sudo pacman -Syu) და შემდეგ სცადეთ თავიდან.</translation>
+    </message>
+    <message>
         <source>History</source>
         <translation>ისტორია</translation>
     </message>
@@ -1248,6 +1256,18 @@
         <translation>დისტრიბუციის დრაივერები</translation>
     </message>
     <message>
+        <source>Driver packages for this printer in the AUR:</source>
+        <translation>ამ პრინტერის დრაივერის პაკეტები AUR-ში:</translation>
+    </message>
+    <message>
+        <source>A package from the AUR is made by its users, not by the distribution. Read the build files below; it is built on this computer and installed with the administrator password. Then use “Find driver” and add the printer.</source>
+        <translation>AUR-ის პაკეტს მომხმარებლები ამზადებენ, არა დისტრიბუცია. ქვემოთ აწყობის ფაილები გადახედეთ: პაკეტი ამ კომპიუტერზე აიწყობა და ადმინისტრატორის პაროლით დადგება. შემდეგ დააჭირეთ „დრაივერის ძებნა“ და დაამატეთ პრინტერი.</translation>
+    </message>
+    <message>
+        <source>No driver package in the AUR names “{name}”. Try “Find driver” or the maker’s page.</source>
+        <translation>AUR-ში „{name}“-ის დრაივერის პაკეტი ვერ მოიძებნა. სცადეთ „დრაივერის ძებნა“ ან მწარმოებლის გვერდი.</translation>
+    </message>
+    <message>
         <source>Maker’s download page</source>
         <translation>მწარმოებლის გვერდი</translation>
     </message>
@@ -1360,6 +1380,14 @@ iPhone / iPad: გაზიარება → ბეჭდვა → პრი�
     <message>
         <source>The printing system cannot be set up from here on this system. Install the CUPS package with your distribution’s tools.</source>
         <translation>ამ სისტემაზე ბეჭდვის სისტემას აქედან ვერ დააყენებთ. დააყენეთ CUPS პაკეტი თქვენი დისტრიბუციის საშუალებით.</translation>
+    </message>
+    <message>
+        <source>The AUR did not answer. Check the internet connection and try again.</source>
+        <translation>AUR არ პასუხობს. შეამოწმეთ ინტერნეტი და სცადეთ თავიდან.</translation>
+    </message>
+    <message>
+        <source>The AUR package “{name}” could not be prepared.</source>
+        <translation>AUR პაკეტი „{name}“ ვერ მომზადდა.</translation>
     </message>
     <message>
         <source>Drivers can be installed from here only on Debian, Ubuntu, Mint and their relatives (apt).</source>
