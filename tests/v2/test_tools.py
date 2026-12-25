@@ -8,6 +8,7 @@ from conftest import FakeCapture
 
 from linux_toolkit.core.errors import ToolkitError
 from linux_toolkit.integrations import autostart, shortcuts, usb
+from linux_toolkit.providers import create_providers
 
 
 def lsblk(*disks):
@@ -354,3 +355,37 @@ def test_a_driver_package_is_read_first_and_pinned_by_its_checksum(make_system, 
         ps.inspect_deb(str(tmp_path / "missing.deb"), "x", capture)
     with pytest.raises(ToolkitError):
         ps.inspect_deb(str(deb), "x", FakeCapture({"dpkg-deb -I": (2, "")}))
+
+
+# ---------------------------------------------------------------- installing the printing system
+
+@pytest.mark.parametrize("distro, manager", [("mint", "apt-get"), ("fedora", "dnf"), ("manjaro", "pacman"), ("opensuse", "zypper")])
+def test_the_printing_system_is_installed_with_the_systems_own_manager_and_started(make_system, distro, manager):
+    from linux_toolkit.integrations import printer_setup as ps
+    system = make_system(distro)
+    plan = ps.cups_plan(system, create_providers(system, FakeCapture()), which=lambda name: "/usr/bin/" + name)
+    install, start = plan.steps
+    assert install.argv[0] == manager and "cups" in install.argv and "cups-filters" in install.argv and install.privileged
+    assert start.argv == ("systemctl", "enable", "--now", "cups.service") and start.privileged
+    assert plan.operation == "cups_install" and plan.details["explain"] == "print.install_explain"
+
+
+def test_an_installed_but_silent_cups_is_only_started(make_system):
+    from linux_toolkit.integrations import printer_setup as ps
+    system = make_system("mint")
+    plan = ps.cups_plan(system, create_providers(system, FakeCapture()), install=False, which=lambda name: "/usr/bin/" + name)
+    assert [s.argv for s in plan.steps] == [("systemctl", "enable", "--now", "cups.service")]
+    assert plan.operation == "cups_start"
+
+
+def test_the_printing_system_is_not_guessed_at_where_it_is_not_known(make_system):
+    from linux_toolkit.integrations import printer_setup as ps
+    alpine = make_system("alpine")
+    with pytest.raises(ToolkitError) as refused:
+        ps.cups_plan(alpine, create_providers(alpine, FakeCapture()), which=lambda name: "/sbin/" + name)
+    assert refused.value.code == "cups_unsupported"
+    mint = make_system("mint")                                  # no systemd: installed, but the service is not ours to start
+    providers = create_providers(mint, FakeCapture())
+    assert [s.argv[0] for s in ps.cups_plan(mint, providers, which=lambda name: None).steps][-1] == "apt-get"
+    with pytest.raises(ToolkitError):
+        ps.cups_plan(mint, providers, install=False, which=lambda name: None)
