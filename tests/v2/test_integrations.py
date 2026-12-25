@@ -129,6 +129,22 @@ def test_a_github_program_brings_its_notes_to_the_confirmation(make_system, monk
     assert not Recipes(make_system("fedora")).available("tetheron")
 
 
+def test_twindesk_comes_from_the_projects_release_deb_on_debian_only(make_system, monkeypatch):
+    from linux_toolkit.integrations.recipes import extras
+    x = extras()
+    name = "TwinDesk-9.9-amd64.deb"
+    release = {"version": "9.9", "assets": {name: {"url": "https://github.com/InukaAsith/TwinDesk/releases/download/v9.9/" + name,
+                                                   "sha256": "0" * 64, "size": 99 * 1048576}}}
+    monkeypatch.setattr(x, "github_release", lambda app: release)          # no network
+    recipes = Recipes(make_system("mint"))
+    plan = recipes.install("twindesk")
+    assert "apt-get install -y" in plan.preview() and name in plan.preview() and plan.privileged
+    assert plan.details["app_notes"]["en"] and plan.details["app_notes"]["ka"]
+    assert recipes.update("twindesk").operation == "update"
+    assert "apt-get purge -y twindesk" in recipes.uninstall("twindesk").preview()
+    assert not Recipes(make_system("fedora")).available("twindesk")
+
+
 def test_bruno_comes_from_the_projects_release_with_the_right_package_for_the_system(make_system, monkeypatch):
     from linux_toolkit.integrations.recipes import extras
     x = extras()
