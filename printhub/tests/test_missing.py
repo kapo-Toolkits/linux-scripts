@@ -32,11 +32,23 @@ class MissingTests(unittest.TestCase):
 
     def test_starting_without_pyside_prints_it_instead_of_a_traceback(self):
         code = "import sys; sys.modules['PySide6'] = None; import runpy; runpy.run_module('printhub', run_name='__main__')"
-        done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
         self.assertEqual(done.returncode, 1, done.stderr)
         self.assertIn("PrintHub needs PySide6", done.stderr)
         self.assertNotIn("Traceback", done.stderr)
 
+
+    def test_packages_are_installed_only_after_a_yes_in_a_terminal(self):
+        ran = []
+        offer = lambda answer, **k: missing.offer(k.pop("distro", "arch"), ask=lambda q: answer,
+                                                  run=lambda argv: ran.append(argv) or 0, which=lambda n: "/usr/bin/sudo",
+                                                  environ=k.pop("environ", {}), terminal=k.pop("terminal", True))
+        for refused in (offer(""), offer("n"), offer("y", terminal=False), offer("y", distro="debian"),
+                        offer("y", environ={"PRINTHUB_INSTALL_TRIED": "1"})):
+            self.assertFalse(refused)
+        self.assertEqual(ran, [])
+        self.assertTrue(offer("y"))
+        self.assertEqual(ran, [["sudo", "pacman", "-Syu", "--needed", "pyside6", "qt6-webengine"]])
 
     def test_a_missing_qt_library_is_explained_too(self):
         code = ("import sys, builtins, runpy; real = builtins.__import__\n"
@@ -44,7 +56,7 @@ class MissingTests(unittest.TestCase):
                 "    if name == 'PySide6.QtWidgets': raise ImportError('libQt6Pdf.so.6: cannot open shared object file')\n"
                 "    return real(name, *a, **k)\n"
                 "builtins.__import__ = fake; runpy.run_module('printhub', run_name='__main__')")
-        done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
         self.assertEqual(done.returncode, 1, done.stderr)
         self.assertIn("libQt6Pdf", done.stderr)
         self.assertNotIn("Traceback", done.stderr)

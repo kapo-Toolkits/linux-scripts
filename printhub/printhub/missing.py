@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
 import sys
 
 # distributions whose own repositories carry PySide6 under this name
@@ -49,6 +51,36 @@ def message(distro: str, script: str, error: str = "") -> str:
     return "\n".join(lines)
 
 
+_TRIED = "PRINTHUB_INSTALL_TRIED"
+
+
+def offer(distro: str, ask=input, run=subprocess.call, which=shutil.which, terminal=None, environ=os.environ) -> bool:
+    """In a terminal, after a yes: install the distribution's packages. True when that succeeded.
+    The command is a fixed one, shown first; pacman / dnf still ask their own question."""
+    terminal = sys.stdin is not None and sys.stdin.isatty() if terminal is None else terminal
+    if distro not in SYSTEM_PACKAGE or not terminal or not which("sudo") or environ.get(_TRIED):
+        return False
+    try:
+        answer = ask("\nRun it now? · გავუშვა ახლა?  [y/N] ")
+    except (EOFError, KeyboardInterrupt):
+        return False
+    if answer.strip().lower() not in ("y", "yes", "კი"):
+        return False
+    environ[_TRIED] = "1"                                  # never ask twice in a row if it did not help
+    return run(SYSTEM_PACKAGE[distro].split()) == 0
+
+
+def restart() -> None:
+    """Start PrintHub again, now that the packages are there."""
+    package = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    old = os.environ.get("PYTHONPATH")
+    os.environ["PYTHONPATH"] = package + (os.pathsep + old if old else "")
+    os.execv(sys.executable, [sys.executable, "-m", "printhub", *sys.argv[1:]])
+
+
 def explain(error: str = "") -> int:
-    print(message(family(), installer(), error), file=sys.stderr)
+    distro = family()
+    print(message(distro, installer(), error), file=sys.stderr)
+    if offer(distro):
+        restart()
     return 1
