@@ -70,6 +70,9 @@ class AddPrinterTab(QWidget):
         self.problem = label("", "muted")
         self.problem.hide()
         box.addWidget(self.problem)
+        self.cups = button(t("print.install"), self.install_cups, primary=True)
+        self.cups.hide()
+        box.addWidget(self.cups)
 
         card = Card(t("printer.step_find"))
         self.devices = _combo(t("printer.step_find"))
@@ -129,7 +132,11 @@ class AddPrinterTab(QWidget):
         self.queue.setCurrentIndex(max(self.queue.findData(chosen), 0) if setup.queues else -1)
         if setup.missing:
             self._say(t("printer.missing", list=", ".join(setup.missing)))
+        self.cups.setVisible(bool(setup.missing))
         self._buttons()
+
+    def install_cups(self):
+        self.window_.run_plan(lambda: printer_setup.cups_plan(self.ctx.system, self.ctx.providers), "CUPS")
 
     def _say(self, text: str):
         self.problem.setText(text)
