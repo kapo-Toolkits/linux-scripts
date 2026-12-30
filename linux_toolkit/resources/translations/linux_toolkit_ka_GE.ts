@@ -364,6 +364,22 @@
         <translation>CUPS დაყენებულია, მაგრამ არ პასუხობს.</translation>
     </message>
     <message>
+        <source>Install the printing system</source>
+        <translation>ბეჭდვის სისტემის დაყენება</translation>
+    </message>
+    <message>
+        <source>Start the printing system</source>
+        <translation>ბეჭდვის სისტემის ჩართვა</translation>
+    </message>
+    <message>
+        <source>Installs CUPS, the printing system, from your distribution and starts it, now and at every boot. If it stops because the package is not found, update the system first and try again.</source>
+        <translation>აყენებს CUPS-ს, ბეჭდვის სისტემას, თქვენი დისტრიბუციის რეპოზიტორიიდან და რთავს ახლა და ყოველ ჩატვირთვაზე. თუ გაჩერდა, რადგან პაკეტი ვერ მოიძებნა, ჯერ სისტემა განაახლეთ და თავიდან სცადეთ.</translation>
+    </message>
+    <message>
+        <source>Starts CUPS, the printing system, now and at every boot.</source>
+        <translation>რთავს CUPS-ს, ბეჭდვის სისტემას, ახლა და ყოველ ჩატვირთვაზე.</translation>
+    </message>
+    <message>
         <source>No printers are set up.</source>
         <translation>პრინტერი არ არის დამატებული.</translation>
     </message>
@@ -406,6 +422,14 @@
     <message>
         <source>Current tasks</source>
         <translation>მიმდინარე ამოცანები</translation>
+    </message>
+    <message>
+        <source>pacman stopped because files it wants to write are already on the disk, so nothing was changed. Check each file named above with: pacman -Qo FILE. If no package owns it, run in a terminal: sudo pacman -Syu --overwrite &apos;FILE&apos;. Then try again.</source>
+        <translation>pacman გაჩერდა, რადგან ჩასაწერი ფაილები დისკზე უკვე დევს, ამიტომ არაფერი შეცვლილა. ზემოთ დასახელებული თითო ფაილი შეამოწმეთ: pacman -Qo FILE. თუ არცერთ პაკეტს არ ეკუთვნის, ტერმინალში გაუშვით: sudo pacman -Syu --overwrite &apos;FILE&apos;. შემდეგ სცადეთ თავიდან.</translation>
+    </message>
+    <message>
+        <source>The package lists are older than the servers, so a file was not found. Update the system first (Updates, or sudo pacman -Syu), then try again.</source>
+        <translation>პაკეტების სია სერვერებზე ძველია, ამიტომ ფაილი ვერ მოიძებნა. ჯერ სისტემა განაახლეთ („განახლებები“ ან sudo pacman -Syu) და შემდეგ სცადეთ თავიდან.</translation>
     </message>
     <message>
         <source>History</source>
@@ -1232,6 +1256,18 @@
         <translation>დისტრიბუციის დრაივერები</translation>
     </message>
     <message>
+        <source>Driver packages for this printer in the AUR:</source>
+        <translation>ამ პრინტერის დრაივერის პაკეტები AUR-ში:</translation>
+    </message>
+    <message>
+        <source>A package from the AUR is made by its users, not by the distribution. Read the build files below; it is built on this computer and installed with the administrator password. Then use “Find driver” and add the printer.</source>
+        <translation>AUR-ის პაკეტს მომხმარებლები ამზადებენ, არა დისტრიბუცია. ქვემოთ აწყობის ფაილები გადახედეთ: პაკეტი ამ კომპიუტერზე აიწყობა და ადმინისტრატორის პაროლით დადგება. შემდეგ დააჭირეთ „დრაივერის ძებნა“ და დაამატეთ პრინტერი.</translation>
+    </message>
+    <message>
+        <source>No driver package in the AUR names “{name}”. Try “Find driver” or the maker’s page.</source>
+        <translation>AUR-ში „{name}“-ის დრაივერის პაკეტი ვერ მოიძებნა. სცადეთ „დრაივერის ძებნა“ ან მწარმოებლის გვერდი.</translation>
+    </message>
+    <message>
         <source>Maker’s download page</source>
         <translation>მწარმოებლის გვერდი</translation>
     </message>
@@ -1284,8 +1320,8 @@
         <translation>სატესტო გვერდის ბეჭდვა</translation>
     </message>
     <message>
-        <source>Not installed: {list}. Install CUPS first.</source>
-        <translation>არ არის დაყენებული: {list}. ჯერ CUPS დააყენეთ.</translation>
+        <source>Not installed: {list}. Install the printing system first.</source>
+        <translation>არ არის დაყენებული: {list}. ჯერ ბეჭდვის სისტემა დააყენეთ.</translation>
     </message>
     <message>
         <source>Network printers often work without a driver. Otherwise look for an installed driver, then try the distribution’s drivers, and last the maker’s own .deb: take the printer driver, not the source code, utility, fax or manual.</source>
@@ -1342,6 +1378,18 @@ iPhone / iPad: გაზიარება → ბეჭდვა → პრი�
         <translation>CUPS-მა პრინტერების სია ვერ დააბრუნა (კოდი {status}). გაშვებულია? თქვენს მომხმარებელს პრინტერების მართვის უფლება აქვს?</translation>
     </message>
     <message>
+        <source>The printing system cannot be set up from here on this system. Install the CUPS package with your distribution’s tools.</source>
+        <translation>ამ სისტემაზე ბეჭდვის სისტემას აქედან ვერ დააყენებთ. დააყენეთ CUPS პაკეტი თქვენი დისტრიბუციის საშუალებით.</translation>
+    </message>
+    <message>
+        <source>The AUR did not answer. Check the internet connection and try again.</source>
+        <translation>AUR არ პასუხობს. შეამოწმეთ ინტერნეტი და სცადეთ თავიდან.</translation>
+    </message>
+    <message>
+        <source>The AUR package “{name}” could not be prepared.</source>
+        <translation>AUR პაკეტი „{name}“ ვერ მომზადდა.</translation>
+    </message>
+    <message>
         <source>Drivers can be installed from here only on Debian, Ubuntu, Mint and their relatives (apt).</source>
         <translation>აქედან დრაივერის დაყენება მხოლოდ Debian-ზე, Ubuntu-ზე, Mint-ზე და მათ მონათესავეებზე (apt) შეიძლება.</translation>
     </message>
@@ -1376,6 +1424,62 @@ iPhone / iPad: გაზიარება → ბეჭდვა → პრი�
     <message>
         <source>The CUPS test page file was not found.</source>
         <translation>CUPS-ის სატესტო გვერდის ფაილი ვერ მოიძებნა.</translation>
+    </message>
+    <message>
+        <source>Install a .deb / .rpm file…</source>
+        <translation>.deb / .rpm ფაილის დაყენება…</translation>
+    </message>
+    <message>
+        <source>Where should it come from? The first choice is the safest.</source>
+        <translation>საიდან დაყენდეს? პირველი ვარიანტი ყველაზე უსაფრთხოა.</translation>
+    </message>
+    <message>
+        <source>From the distribution: {name}</source>
+        <translation>დისტრიბუციის საცავიდან: {name}</translation>
+    </message>
+    <message>
+        <source>From Flathub: {name}</source>
+        <translation>Flathub-იდან: {name}</translation>
+    </message>
+    <message>
+        <source>From the AUR: {name}</source>
+        <translation>AUR-იდან: {name}</translation>
+    </message>
+    <message>
+        <source>Install this file ({name})</source>
+        <translation>ამ ფაილის დაყენება ({name})</translation>
+    </message>
+    <message>
+        <source>This file, in a Distrobox container ({name})</source>
+        <translation>ეს ფაილი Distrobox-ის კონტეინერში ({name})</translation>
+    </message>
+    <message>
+        <source>The package is from outside your distribution and its install scripts run as administrator. Continue only if you trust where it came from.</source>
+        <translation>პაკეტი დისტრიბუციის გარედანაა და მისი სკრიპტები ადმინისტრატორის უფლებით ეშვება. განაგრძეთ მხოლოდ მაშინ, თუ წყაროს ენდობით.</translation>
+    </message>
+    <message>
+        <source>A package from the AUR is made by its users, not by the distribution. Read the build files below; it is built on this computer and installed with the administrator password.</source>
+        <translation>AUR-ის პაკეტს მომხმარებლები ქმნიან და არა დისტრიბუცია. წაიკითხეთ ქვემოთ აწყობის ფაილები; ის ამ კომპიუტერზე აეწყობა და ადმინისტრატორის პაროლით დაყენდება.</translation>
+    </message>
+    <message>
+        <source>The file is installed inside a container, not into your system; the first time, about 1 GB may be downloaded. The program can still see your home folder, so this does not protect you from a harmful package. Drivers do not work this way.</source>
+        <translation>ფაილი დგება კონტეინერში და არა თქვენს სისტემაში; პირველად შესაძლოა დაახლოებით 1 GB ჩამოიტვირთოს. პროგრამა თქვენს home საქაღალდეს მაინც ხედავს, ამიტომ მავნე პაკეტისგან ეს არ გიცავთ. დრაივერები ასე არ მუშაობს.</translation>
+    </message>
+    <message>
+        <source>This is not a .deb or .rpm package file.</source>
+        <translation>ეს არ არის .deb ან .rpm პაკეტი.</translation>
+    </message>
+    <message>
+        <source>The package is for another processor ({name}).</source>
+        <translation>პაკეტი სხვა პროცესორისთვისაა ({name}).</translation>
+    </message>
+    <message>
+        <source>Move the file into your home folder first: the container sees only that.</source>
+        <translation>ჯერ ფაილი თქვენს home საქაღალდეში გადაიტანეთ: კონტეინერი მხოლოდ მას ხედავს.</translation>
+    </message>
+    <message>
+        <source>No way to install {name} on this system was found.</source>
+        <translation>{name} ამ სისტემაზე დასაყენებელი გზა ვერ მოიძებნა.</translation>
     </message>
     <message>
         <source>This is not a readable .deb package.</source>

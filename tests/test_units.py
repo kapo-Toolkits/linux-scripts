@@ -880,6 +880,20 @@ class VendorPrograms(unittest.TestCase):
             self.assertEqual(self.ex.github_steps("tetheron", rel, pm, cpu)[0], [], (pm, cpu))
         self.assertIn("apt-get purge -y tether", self.ex.github_remove_steps("tether", "apt-get")[0]["sh"])
 
+    def test_twindesk_deb_for_both_cpus_and_its_warning(self):
+        app = self.ex.GITHUB_APPS["twindesk"]
+        rel = self.release("twindesk", app["asset"].values())
+        for cpu, name in (("x86_64", "TwinDesk-9.9.9-amd64.deb"), ("aarch64", "TwinDesk-9.9.9-arm64.deb")):
+            steps, info = self.ex.github_steps("twindesk", rel, "apt-get", cpu)
+            self.assertEqual(info["file"], name)
+            self.assertEqual([x["root"] for x in steps], [False, True, False])
+        self.assertIn("mouse", info["app_notes"]["en"])
+        self.assertTrue(info["app_notes"]["ka"])
+        for pm in ("dnf", "zypper", "pacman"):         # the project ships no .rpm: no checked package there
+            self.assertEqual(self.ex.github_steps("twindesk", rel, pm, "x86_64")[0], [], pm)
+        self.assertEqual(app["package"], "twindesk")
+        self.assertIn("apt-get purge -y twindesk", self.ex.github_remove_steps("twindesk", "apt-get")[0]["sh"])
+
     def test_release_lookup_reads_digests(self):
         data = {"tag_name": "v1.2", "assets": [{"name": "a.deb", "browser_download_url": "https://h/a.deb", "size": 3,
                                                   "digest": "sha256:" + "cd" * 32}, {"name": "b", "browser_download_url": "u"}]}

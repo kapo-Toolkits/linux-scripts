@@ -8,6 +8,7 @@ from conftest import FakeCapture
 
 from linux_toolkit.core.errors import ToolkitError
 from linux_toolkit.integrations import autostart, shortcuts, usb
+from linux_toolkit.providers import create_providers
 
 
 def lsblk(*disks):
@@ -354,3 +355,83 @@ def test_a_driver_package_is_read_first_and_pinned_by_its_checksum(make_system, 
         ps.inspect_deb(str(tmp_path / "missing.deb"), "x", capture)
     with pytest.raises(ToolkitError):
         ps.inspect_deb(str(deb), "x", FakeCapture({"dpkg-deb -I": (2, "")}))
+
+
+# ---------------------------------------------------------------- installing the printing system
+
+@pytest.mark.parametrize("distro, manager", [("mint", "apt-get"), ("fedora", "dnf"), ("manjaro", "pacman"), ("opensuse", "zypper")])
+def test_the_printing_system_is_installed_with_the_systems_own_manager_and_started(make_system, distro, manager):
+    from linux_toolkit.integrations import printer_setup as ps
+    system = make_system(distro)
+    plan = ps.cups_plan(system, create_providers(system, FakeCapture()), which=lambda name: "/usr/bin/" + name)
+    install, start = plan.steps
+    assert install.argv[0] == manager and "cups" in install.argv and "cups-filters" in install.argv and install.privileged
+    assert start.argv == ("systemctl", "enable", "--now", "cups.service") and start.privileged
+    assert plan.operation == "cups_install" and plan.details["explain"] == "print.install_explain"
+
+
+def test_an_installed_but_silent_cups_is_only_started(make_system):
+    from linux_toolkit.integrations import printer_setup as ps
+    system = make_system("mint")
+    plan = ps.cups_plan(system, create_providers(system, FakeCapture()), install=False, which=lambda name: "/usr/bin/" + name)
+    assert [s.argv for s in plan.steps] == [("systemctl", "enable", "--now", "cups.service")]
+    assert plan.operation == "cups_start"
+
+
+def test_the_printing_system_is_not_guessed_at_where_it_is_not_known(make_system):
+    from linux_toolkit.integrations import printer_setup as ps
+    alpine = make_system("alpine")
+    with pytest.raises(ToolkitError) as refused:
+        ps.cups_plan(alpine, create_providers(alpine, FakeCapture()), which=lambda name: "/sbin/" + name)
+    assert refused.value.code == "cups_unsupported"
+    mint = make_system("mint")                                  # no systemd: installed, but the service is not ours to start
+    providers = create_providers(mint, FakeCapture())
+    assert [s.argv[0] for s in ps.cups_plan(mint, providers, which=lambda name: None).steps][-1] == "apt-get"
+    with pytest.raises(ToolkitError):
+        ps.cups_plan(mint, providers, install=False, which=lambda name: None)
+
+
+# ---------------------------------------------------------------- printer drivers from the AUR
+
+def _aur(results):
+    return lambda url: {"results": [{"Name": n, "Description": d, "Popularity": p} for n, d, p in results]}
+
+
+def test_aur_drivers_that_name_the_model_come_first_then_the_makers_general_one():
+    from linux_toolkit.integrations import aur_driver
+    fetch = _aur([("epson-inkjet-printer-202101w", "Epson driver (L1210, L1250)", 0.5),
+                  ("brother-l1250", "Brother driver for L1250", 9), ("epson-l12500", "Epson L12500", 9), ("-bad", "Epson L1250", 9)])
+    assert [n for n, _ in aur_driver.search("EPSON", "L1250 Series", fetch)] == [
+        "epson-inkjet-printer-202101w", "epson-inkjet-printer-escpr"]
+
+
+def test_the_aur_plan_builds_what_the_driver_needs_first_and_shows_every_file(make_system, tmp_path):
+    from linux_toolkit.integrations import aur_driver
+    needs = {"driver": ["driver-filter>=1", "cups"], "driver-filter": ["cups"]}
+    fetch = lambda name, folder: {"dir": folder + "/aur/" + name, "files": {"PKGBUILD": "# build " + name},
+                                  "meta": {"Name": name, "Depends": needs[name]}}
+    capture = lambda argv, timeout=60: (1, "") if argv[-1].startswith("driver-filter") else (0, "")
+    plan = aur_driver.plan("driver", capture, fetch, str(tmp_path))
+    assert plan.details["packages"] == ["driver-filter", "driver"] and plan.source == "AUR"
+    assert "# build driver-filter" in plan.details["script"] and "# build driver\n" in plan.details["script"] + "\n"
+    assert plan.preview().count("base-devel") == 1 and plan.preview().count("makepkg --config") == 2
+    assert all(not s.privileged for s in plan.steps if "makepkg --config" in s.argv[2])
+
+
+def test_an_aur_package_that_cannot_be_fetched_is_an_error_not_a_plan(tmp_path):
+    from linux_toolkit.integrations import aur_driver
+
+    def gone(name, folder):
+        raise ValueError("not in the AUR")
+
+    with pytest.raises(ToolkitError) as refused:
+        aur_driver.plan("driver", FakeCapture(), gone, str(tmp_path))
+    assert refused.value.code == "aur_failed"
+
+
+def test_the_two_pacman_failures_are_recognised():
+    from linux_toolkit.core.hints import failure_hint
+    conflict = "error: failed to commit transaction (conflicting files)\nrustdesk: /usr/share/applications/rustdesk.desktop exists in filesystem\n"
+    assert failure_hint(conflict) == "tasks.hint_conflict"
+    assert failure_hint("error: failed retrieving file 'tk-8.pkg.tar.zst' : The requested URL returned error: 404") == "tasks.hint_stale"
+    assert failure_hint("error: target not found: nothing") == ""

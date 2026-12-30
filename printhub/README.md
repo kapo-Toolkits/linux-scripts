@@ -10,7 +10,8 @@ printhub [file.pdf ...]          # or from the menu / drop files on the window
 ```
 
 `printhub` is **not part of `./install.sh all`** because of the Qt download. Minimal systems need the usual Qt runtime
-libraries (Debian/Ubuntu: `libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libgssapi-krb5-2`; a normal desktop has them).
+libraries (Debian/Ubuntu: `libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libgssapi-krb5-2`; a normal desktop has them). Printing on Linux needs CUPS; how to install it on each distribution:
+[docs/INSTALLATION.md](../docs/INSTALLATION.md#printing-cups).
 
 How it fits with the other tools: **Linux Toolkit 2.0** finds the driver and adds the printer (System ▸ Printing); **PrintHub** prints files to it
 (Linux Toolkit has an “Open PrintHub” button). The language you pick in any toolkit app is remembered in
@@ -113,6 +114,8 @@ panel, and hit **Print All**.
 ## The queue
 
 **Jobs** in the toolbar (Ctrl+J) lists your unfinished print jobs with one-click pause, resume, retry and cancel.
+
+**Printers** menu: *Back up printers…* saves each printer’s setup (address, PPD, default settings, your options) to one file; *Restore printers…* adds them on this or another computer. The driver programs are not copied: install the driver first, the restore names what is missing. An existing printer is never changed. Restore only files you made or trust.
 **System queue** opens the desktop's own window (`system-config-printer`). Both appear only where the tools exist:
 `ipptool`, `lp` and `cancel` (on Debian/Ubuntu `ipptool` is in `cups-ipp-utils`); not on Windows.
 Pausing a job that is already printing does not take back what the printer has received, and it may start over on resume.

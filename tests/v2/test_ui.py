@@ -489,3 +489,61 @@ def test_bluetooth_tab_pairs_and_asks_before_forgetting(window, monkeypatch):
     tab.close_session()
     assert sent[-1] == "closed" and tab.session is None
     assert not window.errors
+
+
+@pytest.mark.parametrize("problem, install", [("no_cups", True), ("cups_down", False), ("", None)])
+def test_a_missing_or_silent_cups_has_a_button(window, monkeypatch, problem, install):
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import printer_setup as ps, printhub
+    asked = []
+    monkeypatch.setattr(printhub, "printers", lambda: printhub.PrinterReport(problem))
+    monkeypatch.setattr(ps, "cups_plan", lambda system, providers, install: asked.append(install) or Plan(
+        "cups_install", "CUPS", "apt", [Step(("true",), privileged=True)]))
+    window.confirm = lambda plan, name: False
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.printing)
+    page.reload()
+    assert settle(window)
+    buttons = page.findChildren(QPushButton, "cupsButton")
+    if install is None:
+        assert not buttons
+    else:
+        buttons[-1].click()
+        assert settle(window) and asked == [install] and not window.errors and not window.ran
+
+
+def test_on_arch_the_driver_button_offers_aur_packages(window, monkeypatch):
+    from linux_toolkit.core.plan import Plan, Step
+    from linux_toolkit.integrations import aur_driver, printer_setup as ps
+    usb_printer = ps.Device("usb://EPSON/L1250", "EPSON", "L1250", "usb")
+    monkeypatch.setattr(ps, "setup", lambda: ps.Setup())
+    monkeypatch.setattr(ps, "detect", lambda: [usb_printer])
+    monkeypatch.setattr(aur_driver, "search", lambda make, model: [("epson-inkjet-printer-202101w", "Epson L1250")])
+    asked = []
+    monkeypatch.setattr(aur_driver, "plan", lambda name: asked.append(name) or Plan("install", name, "AUR", [Step(("true",))]))
+    object.__setattr__(window.ctx.system, "native", "pacman")
+    window.confirm = lambda plan, name: False
+    page = show(window, "system")
+    page.tabs.setCurrentWidget(page.printing)
+    page.printing.setCurrentWidget(page.add_printer)
+    assert settle(window) and settle(window)
+    tab = page.add_printer
+    tab.pick_package = lambda found: found[0][0]
+    assert tab.packages.isEnabled() and not tab.deb.isEnabled()
+    tab.packages.click()
+    assert settle(window) and settle(window) and asked == ["epson-inkjet-printer-202101w"] and not window.ran and not window.errors
+
+
+def test_a_downloaded_package_file_is_shown_as_a_plan_before_anything_runs(window, tmp_path, monkeypatch):
+    from linux_toolkit.integrations import foreign_package
+    page = show(window, "software")
+    package = tmp_path / "tool_1.0_amd64.deb"
+    package.write_text("x")
+    monkeypatch.setattr(foreign_package, "options", lambda *a: [foreign_package.Option("file", "tool")])
+    page.pick_file = lambda: str(package)
+    page.pick_option = lambda found: found[0]
+    seen = []
+    window.confirm = lambda plan, name: seen.append(plan) or False          # the user says no
+    page.install_file()
+    assert settle(window)
+    assert seen[0].steps[0].argv[-1] == str(package) and window.ran == [] and window.errors == []

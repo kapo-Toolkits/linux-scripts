@@ -249,7 +249,8 @@ printhub_extra() {
     $SUDO rm -rf "$app/printhub"; $SUDO mkdir -p "$app"
     $SUDO cp -r "$here/printhub/printhub" "$app/printhub"
     clean_copy "$app/printhub"
-    if python3 -c 'import PySide6' 2>/dev/null; then
+    # importing the package is not enough: Arch ships QtPdf in a separate package (qt6-webengine)
+    if python3 -c 'from PySide6 import QtPdf, QtPdfWidgets, QtPrintSupport, QtWidgets' 2>/dev/null; then
       echo "PySide6 found on the system - no private environment needed"
     else
       echo "Creating a private Python environment with PySide6 (downloads about 200 MB)..."

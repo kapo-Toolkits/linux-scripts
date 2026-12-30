@@ -620,6 +620,49 @@
    ]
   },
   {
+   "id": "twindesk",
+   "name": {
+    "en": "TwinDesk",
+    "ka": "TwinDesk"
+   },
+   "description": {
+    "en": "one mouse, keyboard, clipboard and files across your computers and phone (alternative to KDE Connect / Synergy); .deb from the project's GitHub release, SHA-256 checked; Debian-based systems",
+    "ka": "ერთი მაუსი, კლავიატურა, clipboard და ფაილები თქვენს კომპიუტერებსა და ტელეფონზე (KDE Connect-ის / Synergy-ის ალტერნატივა); .deb პროექტის GitHub-იდან, SHA-256 მოწმდება; Debian-ზე დაფუძნებული სისტემები"
+   },
+   "category": "net",
+   "icon": "",
+   "supported_distributions": [
+    "debian"
+   ],
+   "installation_sources": [
+    {
+     "type": "recipe",
+     "recipe": "twindesk"
+    }
+   ],
+   "launch_command": [
+    "twindesk"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "source"
+   },
+   "uninstall_method": "source",
+   "website": "https://twin-desk.vercel.app",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "x86_64",
+    "aarch64"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/TwinDesk"
+   ]
+  },
+  {
    "id": "brave",
    "name": {
     "en": "Brave Browser",
