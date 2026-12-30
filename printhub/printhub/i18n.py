@@ -53,6 +53,22 @@ def share_language(lang: str) -> None:
         pass
 
 TR: dict[str, dict[str, str]] = {
+    'menu_printers': {'en': 'Printers', 'ka': 'პრინტერები'},
+    'bk_backup': {'en': 'Back up printers…', 'ka': 'პრინტერების ბექაფი…'},
+    'bk_restore': {'en': 'Restore printers…', 'ka': 'პრინტერების აღდგენა…'},
+    'bk_nothing': {'en': 'There is no printer to back up.', 'ka': 'ბექაფისთვის პრინტერი არ არის.'},
+    'bk_saved': {'en': 'Saved to {path}. Driver programs are not included, only the setup:', 'ka': 'შენახულია: {path}. შედის მხოლოდ აწყობა, დრაივერის პროგრამა არა:'},
+    'bk_will_add': {'en': 'will be added', 'ka': 'დაემატება'},
+    'bk_exists': {'en': 'already exists, left as it is', 'ka': 'უკვე არსებობს, უცვლელი რჩება'},
+    'bk_no_driver': {'en': 'the driver is not installed.', 'ka': 'დრაივერი არ არის დაყენებული.'},
+    'bk_missing': {'en': 'Missing: {files} (on the other computer it came from the package: {packages}).', 'ka': 'აკლია: {files} (მეორე კომპიუტერზე პაკეტიდან იყო: {packages}).'},
+    'bk_unsafe': {'en': 'refused: the file has something unsafe for this printer', 'ka': 'უარყოფილია: ფაილში ამ პრინტერისთვის სახიფათო რამეა'},
+    'bk_commands': {'en': '(its driver runs commands: restore only a backup you made yourself)', 'ka': '(მისი დრაივერი ბრძანებებს უშვებს: აღადგინეთ მხოლოდ თქვენ მიერ გაკეთებული ბექაფი)'},
+    'bk_confirm': {'en': 'Add these printers? The administrator password may be asked.', 'ka': 'დაემატოს ეს პრინტერები? შესაძლოა ადმინისტრატორის პაროლი მოგთხოვოთ.'},
+    'bk_restored': {'en': 'Added: {names}', 'ka': 'დაემატა: {names}'},
+    'bk_bad_file': {'en': 'This is not a printer backup file.', 'ka': 'ეს პრინტერების ბექაფის ფაილი არ არის.'},
+    'bk_no_admin': {'en': 'pkexec is not installed, so printers cannot be added from here.', 'ka': 'pkexec არ არის დაყენებული, ამიტომ პრინტერს აქედან ვერ დაამატებთ.'},
+    'bk_failed': {'en': 'No printer was added. Was the password given, and is CUPS running?', 'ka': 'არც ერთი პრინტერი არ დაემატა. შეიყვანეთ პაროლი და მუშაობს CUPS?'},
     'jobs': {'en': 'Jobs', 'ka': 'დავალებები'},
     'sys_jobs': {'en': 'System queue', 'ka': 'სისტემური რიგი'},
     'tt_jobs': {'en': 'Your print jobs: pause, resume, cancel (Ctrl+J)', 'ka': 'თქვენი დავალებები: გაჩერება, გაგრძელება, გაუქმება (Ctrl+J)'},

@@ -113,6 +113,8 @@ panel, and hit **Print All**.
 ## The queue
 
 **Jobs** in the toolbar (Ctrl+J) lists your unfinished print jobs with one-click pause, resume, retry and cancel.
+
+**Printers** menu: *Back up printers…* saves each printer’s setup (address, PPD, default settings, your options) to one file; *Restore printers…* adds them on this or another computer. The driver programs are not copied: install the driver first, the restore names what is missing. An existing printer is never changed. Restore only files you made or trust.
 **System queue** opens the desktop's own window (`system-config-printer`). Both appear only where the tools exist:
 `ipptool`, `lp` and `cancel` (on Debian/Ubuntu `ipptool` is in `cups-ipp-utils`); not on Windows.
 Pausing a job that is already printing does not take back what the printer has received, and it may start over on resume.
