@@ -5,6 +5,8 @@ request (`#n`) that passed CI. Dates are merge dates. · ცვლილებ�
 
 ## Unreleased
 - **Added** (PrintHub) *Printers* menu: back up the printer setup (address, PPD, default settings, your own options) to one file and restore it on this or another computer. Driver programs are not copied: a restore says which one is missing and which package it came from. An existing printer is never changed.
+- **Added** *Software ▸ Install a .deb / .rpm file…*: looks for the same program in your repository, Flathub and the AUR first; otherwise installs the file natively (matching system) or inside a Distrobox container with a menu entry. Every command is shown before it runs.
+- **Added** (Linux Toolkit 2.0) Arch / Manjaro: *Add a printer* finds the driver for the printer model in the AUR (with the AUR packages it needs), shows every PKGBUILD and builds it only after a yes. A task that fails on a pacman file conflict or outdated package lists now says what to do.
 - **Added** (Linux Toolkit 2.0) *System ▸ Printing*: a button that installs CUPS with the distribution's own package manager (Debian / Ubuntu / Mint, Fedora, Arch / Manjaro, openSUSE) and starts it, or only starts it when it is installed but not answering. The exact commands are shown and nothing runs without a yes.
 - **Changed** docs: installation steps for Debian / Ubuntu, Fedora, Arch / Manjaro and openSUSE (not only apt), how to install and start CUPS on each, and a plain statement that BSD is not supported.
 - **Fixed** (PrintHub) without PySide6 it suggested `pip install PySide6` (no `pip` on Manjaro) or died with a traceback; it now prints the command for the distribution it runs on, also when only the Qt PDF library is missing, and on Arch / Manjaro and Fedora offers to run it (only after a yes).
