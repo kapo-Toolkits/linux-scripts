@@ -10,7 +10,8 @@ printhub [file.pdf ...]          # or from the menu / drop files on the window
 ```
 
 `printhub` is **not part of `./install.sh all`** because of the Qt download. Minimal systems need the usual Qt runtime
-libraries (Debian/Ubuntu: `libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libgssapi-krb5-2`; a normal desktop has them).
+libraries (Debian/Ubuntu: `libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libgssapi-krb5-2`; a normal desktop has them). Printing on Linux needs CUPS; how to install it on each distribution:
+[docs/INSTALLATION.md](../docs/INSTALLATION.md#printing-cups).
 
 How it fits with the other tools: **Linux Toolkit 2.0** finds the driver and adds the printer (System ▸ Printing); **PrintHub** prints files to it
 (Linux Toolkit has an “Open PrintHub” button). The language you pick in any toolkit app is remembered in
