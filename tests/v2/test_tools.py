@@ -389,3 +389,49 @@ def test_the_printing_system_is_not_guessed_at_where_it_is_not_known(make_system
     assert [s.argv[0] for s in ps.cups_plan(mint, providers, which=lambda name: None).steps][-1] == "apt-get"
     with pytest.raises(ToolkitError):
         ps.cups_plan(mint, providers, install=False, which=lambda name: None)
+
+
+# ---------------------------------------------------------------- printer drivers from the AUR
+
+def _aur(results):
+    return lambda url: {"results": [{"Name": n, "Description": d, "Popularity": p} for n, d, p in results]}
+
+
+def test_aur_drivers_that_name_the_model_come_first_then_the_makers_general_one():
+    from linux_toolkit.integrations import aur_driver
+    fetch = _aur([("epson-inkjet-printer-202101w", "Epson driver (L1210, L1250)", 0.5),
+                  ("brother-l1250", "Brother driver for L1250", 9), ("epson-l12500", "Epson L12500", 9), ("-bad", "Epson L1250", 9)])
+    assert [n for n, _ in aur_driver.search("EPSON", "L1250 Series", fetch)] == [
+        "epson-inkjet-printer-202101w", "epson-inkjet-printer-escpr"]
+
+
+def test_the_aur_plan_builds_what_the_driver_needs_first_and_shows_every_file(make_system, tmp_path):
+    from linux_toolkit.integrations import aur_driver
+    needs = {"driver": ["driver-filter>=1", "cups"], "driver-filter": ["cups"]}
+    fetch = lambda name, folder: {"dir": folder + "/aur/" + name, "files": {"PKGBUILD": "# build " + name},
+                                  "meta": {"Name": name, "Depends": needs[name]}}
+    capture = lambda argv, timeout=60: (1, "") if argv[-1].startswith("driver-filter") else (0, "")
+    plan = aur_driver.plan("driver", capture, fetch, str(tmp_path))
+    assert plan.details["packages"] == ["driver-filter", "driver"] and plan.source == "AUR"
+    assert "# build driver-filter" in plan.details["script"] and "# build driver\n" in plan.details["script"] + "\n"
+    assert plan.preview().count("base-devel") == 1 and plan.preview().count("makepkg --config") == 2
+    assert all(not s.privileged for s in plan.steps if "makepkg --config" in s.argv[2])
+
+
+def test_an_aur_package_that_cannot_be_fetched_is_an_error_not_a_plan(tmp_path):
+    from linux_toolkit.integrations import aur_driver
+
+    def gone(name, folder):
+        raise ValueError("not in the AUR")
+
+    with pytest.raises(ToolkitError) as refused:
+        aur_driver.plan("driver", FakeCapture(), gone, str(tmp_path))
+    assert refused.value.code == "aur_failed"
+
+
+def test_the_two_pacman_failures_are_recognised():
+    from linux_toolkit.core.hints import failure_hint
+    conflict = "error: failed to commit transaction (conflicting files)\nrustdesk: /usr/share/applications/rustdesk.desktop exists in filesystem\n"
+    assert failure_hint(conflict) == "tasks.hint_conflict"
+    assert failure_hint("error: failed retrieving file 'tk-8.pkg.tar.zst' : The requested URL returned error: 404") == "tasks.hint_stale"
+    assert failure_hint("error: target not found: nothing") == ""

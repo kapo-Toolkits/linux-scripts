@@ -1,5 +1,35 @@
 # Installing Linux Toolkit 2.0
 
+## Packages first
+
+Python 3.10 or newer (`python3 --version`), and:
+
+**Debian, Ubuntu, Mint, Pop!_OS** (`.deb`):
+
+```bash
+sudo apt update && sudo apt install -y python3 python3-venv curl git libxcb-cursor0
+```
+
+**Fedora** (`.rpm`):
+
+```bash
+sudo dnf install -y python3 curl git xcb-util-cursor
+```
+
+**Arch, Manjaro, EndeavourOS** (update the whole system together with it, partial upgrades break Arch):
+
+```bash
+sudo pacman -Syu --needed python curl git xcb-util-cursor
+```
+
+**openSUSE Tumbleweed**:
+
+```bash
+sudo zypper install python3 curl git libxcb-cursor0
+```
+
+## Get it
+
 **One file, no git:** `get.sh` downloads the project and installs and opens Linux Toolkit 2.0 for your user:
 
 ```bash
@@ -47,9 +77,33 @@ version and run the same install command again; the environment is kept.
 **Remove:** the same command with `--uninstall`; your settings (`~/.config/linux-toolkit`) and history
 (`~/.local/state/linux-toolkit`) stay until you delete them.
 
-Needs Python 3.10 or newer with `venv`. Debian / Ubuntu / Mint: `sudo apt install git python3-venv`. If the window does
-not start with a message about the `xcb` platform plugin, install `libxcb-cursor0`.
+If the window does not start with a message about the `xcb` platform plugin, the `libxcb-cursor0` / `xcb-util-cursor`
+package above is missing. BSD, macOS and Windows are not supported.
 
 PySide6 wheels from PyPI need a glibc distribution. On Alpine (musl) the interface is **not** supported.
 
 Do not start it with `sudo`; it refuses. Administrator rights are asked per operation through `pkexec`.
+
+## Printing (CUPS)
+
+PrintHub and *System ▸ Printing* need CUPS running:
+
+| Distribution | Install |
+|---|---|
+| Debian, Ubuntu, Mint | `sudo apt install cups cups-client cups-filters` |
+| Fedora | `sudo dnf install cups cups-client cups-filters` |
+| Arch, Manjaro | `sudo pacman -Syu --needed cups cups-filters ghostscript` |
+| openSUSE | `sudo zypper install cups cups-client cups-filters` |
+
+Then start it, now and at every boot:
+
+```bash
+sudo systemctl enable --now cups.service
+```
+
+`lpstat -r` should answer `scheduler is running`. A USB printer may also need its maker's driver: on Debian-based systems a `.deb`
+from the maker or a `printer-driver-*` package; on Arch / Manjaro often an AUR package (for example
+`epson-inkjet-printer-202101w` for the Epson L1250). Network printers often work without one.
+
+If `pacman` stops with *conflicting files … exists in filesystem*, check each file with `pacman -Qo FILE`; only when no package
+owns it, run the same command again with `--overwrite 'FILE'`.

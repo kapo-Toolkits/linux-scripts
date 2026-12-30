@@ -1,10 +1,14 @@
 """The Software Center and the list of installed programs: the same cards, a different filter."""
 from __future__ import annotations
 
+import os
+
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLineEdit
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QInputDialog, QLineEdit
 
 from ...core.application_manager import Snapshot, Status
+from ...core.errors import ToolkitError
+from ...integrations import foreign_package
 from ..texts import t
 from ..widgets import Card, Page, badge, button, clear, label, set_badge
 
@@ -85,7 +89,11 @@ class SoftwarePage(Page):
         if self.installed_only:
             self.top.addWidget(label(t("installed.hint"), "muted"))
         self.count = label("", "muted")
-        self.top.addWidget(self.count)
+        below = QHBoxLayout()
+        below.addWidget(self.count, 1)
+        if not self.installed_only and self.ctx.system.is_linux:
+            below.addWidget(button(t("package.open"), self.install_file))
+        self.top.addLayout(below)
         self._typing = QTimer(self)
         self._typing.setSingleShot(True)
         self._typing.setInterval(200)
@@ -93,6 +101,39 @@ class SoftwarePage(Page):
         self.search.textChanged.connect(lambda _: self._typing.start())
         self.category.currentIndexChanged.connect(lambda _: self.refill())
         self.available.toggled.connect(lambda _: self.refill())
+
+    def pick_file(self) -> str:
+        start = os.path.expanduser("~/Downloads")
+        return QFileDialog.getOpenFileName(self, t("package.open"), start, "*.deb *.rpm")[0]
+
+    def pick_option(self, found: list):
+        """The user chooses where it comes from; a source is never substituted silently."""
+        rows = [t("package." + o.kind, name=o.name) + (f"  —  {o.about}" if o.about else "") for o in found]
+        row, ok = QInputDialog.getItem(self, t("package.open"), t("package.pick"), rows, 0, False)
+        return found[rows.index(row)] if ok else None
+
+    def install_file(self):
+        path = self.pick_file()
+        if not path:
+            return
+        ctx = self.ctx
+
+        def look():
+            package = foreign_package.read(path, ctx.system.arch)
+            return package, foreign_package.options(package, ctx.system, ctx.providers)
+
+        def done(result):
+            package, found = result
+            if not found:
+                self.window_.show_error(ToolkitError("no_way", name=package.name))
+                return
+            option = self.pick_option(found)
+            if option:
+                self.window_.run_plan(lambda: foreign_package.plan(option, package, ctx.system, ctx.providers),
+                                      option.name)
+
+        self.window_.notify(t("notify.preparing", name=os.path.basename(path)))
+        self.window_.background.run(look, done, self.window_.show_error)
 
     def shown(self):
         if self.stale:
