@@ -200,10 +200,18 @@ jobs:
   real-install:
     # the "other programs" recipes against the real publishers in a throwaway Ubuntu: Claude Desktop and VS Code repositories
     # (key fingerprint, apt offers the package, removal takes the entry away), ArtCraft real download + SHA-256 + install + purge
+    # the token only lifts GitHub's anonymous API limit (403 on shared runners); read-only, and not left in .git/config,
+    # because the checkout is mounted into containers that run the publishers' installers
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: tests/run-real-install.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   gis-names:
     # every package name in installer/gis.json exists in the real repositories of Ubuntu, Debian, Fedora, Arch and openSUSE
