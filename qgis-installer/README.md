@@ -14,6 +14,16 @@ python3 qgis-installer-gui.py
 
 If `tkinter` is missing the script offers to install it itself (apt/dnf/pacman/zypper/apk).
 
+## BSD
+
+FreeBSD / GhostBSD and OpenBSD: only **installing QGIS** (`pkg` / `pkg_add`), as the
+[QGIS installation guide](https://qgis.org/resources/installation-guide/) describes. Run it from a clone
+(`install.sh` is made for Linux). The other actions (doctor, offline copy, removal) are for Linux. Not yet tried on a real BSD.
+
+```bash
+python3 qgis-installer/qgis-installer-cli.py recipes
+```
+
 ## Recipes: every way the installation guide describes
 
 The guide ([Linux section](https://qgis.org/resources/installation-guide/#linux)) has more than three ways to get QGIS.

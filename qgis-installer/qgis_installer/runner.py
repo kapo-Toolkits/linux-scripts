@@ -7,13 +7,15 @@ import tempfile
 
 
 def default_elevator(env=None, which=shutil.which):
-    """pkexec when there is a graphical session (it shows a password dialog), sudo in a terminal."""
+    """pkexec when there is a graphical session (it shows a password dialog), sudo in a terminal, doas (OpenBSD)."""
     env = os.environ if env is None else env
     graphical = bool(env.get("DISPLAY") or env.get("WAYLAND_DISPLAY"))
     if which("pkexec") and graphical:
         return ["pkexec"]
     if which("sudo"):
         return ["sudo"]
+    if which("doas"):
+        return ["doas"]
     return ["pkexec"]
 
 
