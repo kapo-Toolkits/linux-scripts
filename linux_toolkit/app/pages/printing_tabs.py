@@ -5,9 +5,9 @@ import os
 
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices, QFontDatabase
-from PySide6.QtWidgets import QComboBox, QDialog, QFileDialog, QHBoxLayout, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QDialog, QFileDialog, QHBoxLayout, QInputDialog, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
 
-from ...integrations import printer_setup
+from ...integrations import aur_driver, printer_setup
 from ..texts import error_text, t
 from ..widgets import Card, badge, button, label, set_badge
 
@@ -188,16 +188,17 @@ class AddPrinterTab(QWidget):
         device = self.device()
         free = not self.working
         apt = self.ctx.system.native == "apt"
+        aur = self.ctx.system.native == "pacman" and not self.ctx.system.immutable
         self.detect.setEnabled(free)
         self.search.setEnabled(free and bool(device))
-        self.packages.setEnabled(free and bool(device) and apt)
+        self.packages.setEnabled(free and bool(device) and (apt or aur))
         self.deb.setEnabled(free and bool(device) and apt)
         self.web.setEnabled(bool(device))
         self.add.setEnabled(free and bool(device) and bool(self.driver.currentData()) and bool(self.name.text().strip()))
         self.driverless.setEnabled(free and bool(device) and device.kind == "network" and bool(self.name.text().strip()))
         self.test.setEnabled(bool(self.queue.currentData()))
-        for widget in (self.packages, self.deb):
-            widget.setToolTip("" if apt else t("error.apt_only"))
+        self.packages.setToolTip("" if apt or aur else t("error.apt_only"))
+        self.deb.setToolTip("" if apt else t("error.apt_only"))
 
     def find_drivers(self):
         device = self.device()
@@ -216,9 +217,30 @@ class AddPrinterTab(QWidget):
 
     def install_packages(self):
         device = self.device()
-        if device:
+        if device and self.ctx.system.native == "pacman":
+            self.find_aur_driver(device)
+        elif device:
             self.window_.run_plan(lambda: printer_setup.packages_plan(device.make, self.ctx.system, self.ctx.providers),
                                   t("printer.packages"))
+
+    def pick_package(self, found: list) -> str:
+        """The user chooses: a package from the AUR is made by its users, not by the distribution."""
+        rows = [f"{name}  —  {about}" if about else name for name, about in found]
+        row, ok = QInputDialog.getItem(self, t("printer.packages"), t("printer.aur_pick"), rows, 0, False)
+        return found[rows.index(row)][0] if ok else ""
+
+    def find_aur_driver(self, device):
+        def done(found):
+            if self.device() != device:
+                return
+            if not found:
+                self._say(t("printer.no_aur", name=device.model))
+                return
+            package = self.pick_package(found)
+            if package:
+                self.window_.run_plan(lambda: aur_driver.plan(package), package)
+
+        self._busy(lambda: aur_driver.search(device.make, device.model), done, t("printer.searching"))
 
     def open_vendor(self):
         device = self.device()

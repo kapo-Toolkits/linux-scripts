@@ -54,6 +54,7 @@ from .convert import (
 )
 from .i18n import I18n, initial_language, share_language
 from .jobsettings import JobSettings, arrange_pages
+from . import backup
 from .jobsdialog import JobsDialog
 from .photo import (
     ACTUAL, CENTER, FILL, FIT, PRESETS_CM, SIZE, TOP_LEFT,
@@ -503,7 +504,70 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             self.statusBar().showMessage(str(exc))
 
+    # ---------------------------------------------------------------- backup
+    def backup_printers(self) -> None:
+        t = self.i18n.t
+        printers = backup.collect()
+        if not printers:
+            QMessageBox.information(self, t("bk_backup"), t("bk_nothing"))
+            return
+        start = os.path.join(os.path.expanduser("~"), "printers" + backup.SUFFIX)
+        path, _ = QFileDialog.getSaveFileName(self, t("bk_backup"), start, f"*{backup.SUFFIX}")
+        if not path:
+            return
+        if not path.endswith(backup.SUFFIX):
+            path += backup.SUFFIX
+        try:
+            backup.save(printers, path)
+        except (OSError, backup.BackupError) as exc:
+            QMessageBox.warning(self, t("bk_backup"), str(exc))
+            return
+        names = "\n".join(p.name + (f"  ({', '.join(p.packages)})" if p.packages else "") for p in printers)
+        QMessageBox.information(self, t("bk_backup"), t("bk_saved", path=path) + "\n\n" + names)
+
+    def restore_summary(self, items: list) -> str:
+        """One line per printer: what will happen to it."""
+        t, lines = self.i18n.t, []
+        for item in items:
+            p = item.printer
+            line = f"{p.name}: {t(item.problem or 'bk_will_add')}"
+            if item.problem == "bk_no_driver":
+                line += " " + t("bk_missing", files=", ".join(item.missing), packages=", ".join(p.packages) or "?")
+            if item.commands and not item.problem:
+                line += " " + t("bk_commands")
+            lines.append(line)
+        return "\n".join(lines)
+
+    def restore_printers(self) -> None:
+        t = self.i18n.t
+        path, _ = QFileDialog.getOpenFileName(self, t("bk_restore"), os.path.expanduser("~"), f"*{backup.SUFFIX}")
+        if not path:
+            return
+        try:
+            items = backup.plan(path)
+            summary = self.restore_summary(items)
+            if all(i.problem for i in items):
+                QMessageBox.information(self, t("bk_restore"), summary)
+                return
+            answer = QMessageBox.question(self, t("bk_restore"), summary + "\n\n" + t("bk_confirm"))
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+            added = backup.restore(items)
+        except backup.BackupError as exc:
+            QMessageBox.warning(self, t("bk_restore"), t(exc.args[0]))
+            return
+        self._populate_printers()
+        QMessageBox.information(self, t("bk_restore"), t("bk_restored", names=", ".join(added)))
+
     def _build_menu(self) -> None:
+        self._menu_printers = self.menuBar().addMenu("")
+        self.act_backup = QAction(self)
+        self.act_backup.triggered.connect(self.backup_printers)
+        self.act_restore = QAction(self)
+        self.act_restore.triggered.connect(self.restore_printers)
+        self._menu_printers.addActions([self.act_backup, self.act_restore])
+        self._menu_printers.menuAction().setVisible(backup.available())
+
         self._menu_view = self.menuBar().addMenu("")
 
         self._menu_lang = self._menu_view.addMenu("")
@@ -800,6 +864,9 @@ class MainWindow(QMainWindow):
         self.act_pdf.setText(t("save_pdf"))
         self.act_print_all.setToolTip(t("tt_print_all"))
 
+        self._menu_printers.setTitle(t("menu_printers"))
+        self.act_backup.setText(t("bk_backup"))
+        self.act_restore.setText(t("bk_restore"))
         self._menu_view.setTitle(t("menu_view"))
         self._menu_lang.setTitle(t("menu_language"))
         self._menu_theme.setTitle(t("menu_theme"))

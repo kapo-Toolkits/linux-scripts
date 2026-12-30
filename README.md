@@ -28,7 +28,7 @@ sh get.sh                  # read it first: it is short
 
 It downloads the newest commit of `main` over HTTPS into `~/linux-scripts`, installs Linux Toolkit 2.0 into `~/.local` and opens
 it (about 250 MB more when the system has no PySide6). Later you start it from the menu or with `linux-toolkit`; to update, run
-`sh get.sh` again. Needs Python 3.10+ with `venv` (Debian / Ubuntu / Mint: `sudo apt install python3-venv`).
+`sh get.sh` again. Needs Python 3.10+ with `venv`; the packages for your distribution are listed under [Install](#install--დაყენება).
 
 Already have a clone: `./install.sh --prefix ~/.local linux-toolkit` ([details](docs/INSTALLATION.md)).
 
@@ -81,34 +81,60 @@ git clone https://github.com/kapo-Toolkits/linux-scripts.git && cd linux-scripts
 what it installed (path and SHA-256) in `PREFIX/share/linux-scripts/install-manifest` and **never overwrites or removes a file it did not put there**:
 a command with the same name from another program stops the install *before* anything is written (`--force` overrides, `--prefix` installs elsewhere).
 
-### On Debian · Debian-ზე გაშვება
+### Step by step on your distribution · ნაბიჯ-ნაბიჯ თქვენს დისტრიბუციაზე
 
-Debian 12 or newer with a desktop (the windows do not open on a server over plain SSH).
-Debian 12 ან უფრო ახალი, desktop გარემოთი (SSH-ით შესულ სერვერზე ფანჯრები არ გაიხსნება).
+A Linux desktop is needed (the windows do not open on a server over plain SSH), with Python 3.10 or newer (`python3 --version`).
+საჭიროა Linux desktop გარემოთი (SSH-ით შესულ სერვერზე ფანჯრები არ გაიხსნება) და Python 3.10 ან უფრო ახალი.
 
 **1.** Packages · საჭირო პაკეტები:
 
-```bash
-sudo apt update && sudo apt install -y git python3 python3-tk
-```
-
-**2.** Download · პროექტის ჩამოტვირთვა:
+**Debian, Ubuntu, Mint, Pop!_OS** (`.deb`):
 
 ```bash
-git clone https://github.com/kapo-Toolkits/linux-scripts.git ~/linux-scripts
+sudo apt update && sudo apt install -y python3 python3-venv curl git libxcb-cursor0
 ```
 
-**3.** Install and open Linux Toolkit 2.0 · დააყენეთ და გახსენით Linux Toolkit 2.0:
+**Fedora** (`.rpm`):
 
 ```bash
-bash ~/linux-scripts/install.sh --prefix ~/.local linux-toolkit && ~/.local/bin/linux-toolkit
+sudo dnf install -y python3 curl git xcb-util-cursor
 ```
 
-**Optional · არასავალდებულო:** the separate tools (QGIS Installer, DevOps Toolbox) · ცალკეული ხელსაწყოები:
+**Arch, Manjaro, EndeavourOS** (update the whole system together with it, partial upgrades break Arch):
+
+```bash
+sudo pacman -Syu --needed python curl git xcb-util-cursor
+```
+
+**openSUSE Tumbleweed**:
+
+```bash
+sudo zypper install python3 curl git libxcb-cursor0
+```
+
+**2.** Download, install and open · ჩამოტვირთეთ, დააყენეთ და გახსენით:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/kapo-Toolkits/linux-scripts/main/get.sh
+```
+
+```bash
+sh get.sh
+```
+
+**Optional · არასავალდებულო:** QGIS Installer and DevOps Toolbox also need Tk · QGIS Installer-სა და DevOps Toolbox-ს Tk-ც სჭირდება
+(`python3-tk` apt / zypper, `python3-tkinter` dnf, `tk` pacman):
 
 ```bash
 cd ~/linux-scripts && ./install.sh --prefix ~/.local all
 ```
+
+**Other Linux distributions** · სხვა დისტრიბუციები: install the same things with your package manager. Without apt, dnf, pacman,
+zypper or apk the program opens, but it cannot install system packages. Red Hat / Rocky / Alma 9 ship an older Python and are not
+tested. Alpine: the engine is tested, the window is not supported. **BSD (FreeBSD, OpenBSD …), macOS and Windows are not
+supported** by Linux Toolkit. · BSD, macOS და Windows მხარდაჭერილი არ არის.
+
+### Debian only · მხოლოდ Debian
 
 **`cdrom:` errors / installing waits for the disc** — a Debian installed from a DVD/USB image keeps the disc as a package source. `./install.sh` notices it and offer to switch it off (a copy of the file is kept; never without your yes, never when there is no network mirror).
 DVD/USB-დან დაყენებულ Debian-ში დისკი პაკეტების წყაროდ რჩება. `./install.sh` ამას შენიშნავენ და გამორთვას შემოგთავაზებენ:
