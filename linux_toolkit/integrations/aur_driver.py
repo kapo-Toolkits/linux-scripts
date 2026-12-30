@@ -7,7 +7,7 @@ import os
 import re
 import urllib.parse
 import urllib.request
-from typing import Callable
+from typing import Callable, Optional
 
 from ..core import runner
 from ..core.errors import ToolkitError
@@ -64,7 +64,7 @@ def _needed(meta: dict, capture: Callable) -> list:
     return missing
 
 
-def plan(package: str, capture: Callable = runner.capture, fetch: Callable = None, cache_dir: str = None) -> Plan:
+def plan(package: str, capture: Callable = runner.capture, fetch: Optional[Callable] = None, cache_dir: Optional[str] = None) -> Plan:
     """Fetch the package (and what it needs from the AUR), and describe how it would be built and installed."""
     x = extras()
     fetch = fetch or x.aur_fetch
