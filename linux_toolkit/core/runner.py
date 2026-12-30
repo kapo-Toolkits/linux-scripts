@@ -58,6 +58,8 @@ def elevate(argv: tuple, env: tuple = (), which: Callable = shutil.which, geteui
         return ["pkexec", *prefix, *argv]
     if which("sudo"):
         return ["sudo", "-n", *prefix, *argv]          # never waits for a password on a hidden prompt
+    if which("doas"):                                  # OpenBSD
+        return ["doas", "-n", *prefix, *argv]
     raise ToolkitError("no_elevation")
 
 

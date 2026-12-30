@@ -131,8 +131,9 @@ cd ~/linux-scripts && ./install.sh --prefix ~/.local all
 
 **Other Linux distributions** · სხვა დისტრიბუციები: install the same things with your package manager. Without apt, dnf, pacman,
 zypper or apk the program opens, but it cannot install system packages. Red Hat / Rocky / Alma 9 ship an older Python and are not
-tested. Alpine: the engine is tested, the window is not supported. **BSD (FreeBSD, OpenBSD …), macOS and Windows are not
-supported** by Linux Toolkit. · BSD, macOS და Windows მხარდაჭერილი არ არის.
+tested. Alpine: the engine is tested, the window is not supported. **FreeBSD / GhostBSD and OpenBSD: early and not yet tried
+on a real system** ([how to run](docs/INSTALLATION.md#bsd-early-untried)). macOS and Windows are not supported by Linux Toolkit.
+· BSD-ის მხარდაჭერა საწყისია და ნამდვილ სისტემაზე ჯერ არ გამოცდილა.
 
 ### Debian only · მხოლოდ Debian
 

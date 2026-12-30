@@ -12,6 +12,7 @@ MANAGER_COMMANDS = {"apt": "apt-get", "dnf": "dnf", "pacman": "pacman", "zypper"
                     "flatpak": "flatpak", "snap": "snap"}
 NATIVE_MANAGERS = ("apt", "dnf", "pacman", "zypper", "apk")
 FAMILY_MANAGER = {"debian": "apt", "fedora": "dnf", "arch": "pacman", "suse": "zypper", "alpine": "apk"}
+BSD_MANAGER = {"freebsd": "pkg", "openbsd": "pkg_add"}          # by kernel name (GhostBSD is freebsd)
 _FAMILY_IDS = {
     "debian": {"debian", "ubuntu", "linuxmint"},
     "fedora": {"fedora", "rhel", "centos"},
@@ -69,7 +70,7 @@ def detect(os_release_path: str = "/etc/os-release", which: Callable = shutil.wh
     env = dict(os.environ) if env is None else env
     system = (system or _platform.system()).lower()
     release: dict = {}
-    if system == "linux":
+    if system == "linux" or system in BSD_MANAGER:                # OpenBSD has no os-release: the kernel names it
         for path in (os_release_path, "/usr/lib/os-release"):
             try:
                 with open(path, encoding="utf-8", errors="replace") as handle:
@@ -80,7 +81,11 @@ def detect(os_release_path: str = "/etc/os-release", which: Callable = shutil.wh
     distro = release.get("ID", "").lower()
     family = family_of(distro, release.get("ID_LIKE", ""))
     managers = tuple(m for m, command in MANAGER_COMMANDS.items() if system == "linux" and which(command))
-    if family in FAMILY_MANAGER:
+    if system in BSD_MANAGER:
+        family, command = system, BSD_MANAGER[system]
+        managers = (command,) if which(command) else ()
+        native = command if managers else None
+    elif family in FAMILY_MANAGER:
         native = FAMILY_MANAGER[family] if FAMILY_MANAGER[family] in managers else None
     else:                                        # unknown distribution: only an unambiguous choice
         found = [m for m in managers if m in NATIVE_MANAGERS]

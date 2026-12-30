@@ -2,16 +2,21 @@
 from __future__ import annotations
 
 import os
+import platform
 import shutil
 import subprocess
 import sys
 
 # distributions whose own repositories carry PySide6 under this name
-SYSTEM_PACKAGE = {"arch": "sudo pacman -Syu --needed pyside6 qt6-webengine", "fedora": "sudo dnf install python3-pyside6"}
+SYSTEM_PACKAGE = {"arch": "sudo pacman -Syu --needed pyside6 qt6-webengine", "fedora": "sudo dnf install python3-pyside6",
+                  "freebsd": "sudo pkg install py311-pyside6", "openbsd": "doas pkg_add pyside6"}
 
 
-def family(path: str = "/etc/os-release") -> str:
-    """arch, fedora, debian or "" (ID first, then ID_LIKE)."""
+def family(path: str = "/etc/os-release", kernel: str = "") -> str:
+    """arch, fedora, debian, freebsd, openbsd or "" (the kernel names a BSD; then ID, then ID_LIKE)."""
+    kernel = kernel or platform.system()
+    if kernel in ("FreeBSD", "OpenBSD"):
+        return kernel.lower()
     values = {}
     try:
         with open(path, encoding="utf-8") as f:
@@ -58,7 +63,7 @@ def offer(distro: str, ask=input, run=subprocess.call, which=shutil.which, termi
     """In a terminal, after a yes: install the distribution's packages. True when that succeeded.
     The command is a fixed one, shown first; pacman / dnf still ask their own question."""
     terminal = sys.stdin is not None and sys.stdin.isatty() if terminal is None else terminal
-    if distro not in SYSTEM_PACKAGE or not terminal or not which("sudo") or environ.get(_TRIED):
+    if distro not in SYSTEM_PACKAGE or not terminal or not which(SYSTEM_PACKAGE[distro].split()[0]) or environ.get(_TRIED):
         return False
     try:
         answer = ask("\nRun it now? · გავუშვა ახლა?  [y/N] ")

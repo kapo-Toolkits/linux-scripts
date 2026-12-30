@@ -4,6 +4,7 @@ What changed in this toolkit, newest first. The project has no version numbers: 
 request (`#n`) that passed CI. Dates are merge dates. · ცვლილებების ისტორია, ახალი ზემოდან.
 
 ## Unreleased
+- **Added** first BSD support, not yet tried on a real system: Linux Toolkit 2.0 searches, installs, updates and removes programs with `pkg` (FreeBSD / GhostBSD) and `pkg_add` (OpenBSD), `doas` included; PrintHub names the right PySide6 package there.
 - **Added** (QGIS installer) FreeBSD / GhostBSD (`pkg`, latest or LTR) and OpenBSD (`pkg_add`), as in the QGIS installation guide; `doas` is used where there is no `sudo`. Not yet run on a real BSD.
 - **Added** (PrintHub) *Printers* menu: back up the printer setup (address, PPD, default settings, your own options) to one file and restore it on this or another computer. Driver programs are not copied: a restore says which one is missing and which package it came from. An existing printer is never changed.
 - **Added** *Software ▸ Install a .deb / .rpm file…*: looks for the same program in your repository, Flathub and the AUR first; otherwise installs the file natively (matching system) or inside a Distrobox container with a menu entry. Every command is shown before it runs.

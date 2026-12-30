@@ -23,8 +23,9 @@ from dataclasses import dataclass
 SUFFIX = ".printers"
 MAX_PPD = 4 * 1024 * 1024
 MAX_PRINTERS = 50
-FILTER_DIRS = ("/usr/lib/cups/filter", "/usr/libexec/cups/filter", "/usr/local/lib/cups/filter")
-VENDOR_DIRS = ("/usr/lib/cups/", "/usr/libexec/cups/", "/opt/")       # where an absolute filter path may point
+FILTER_DIRS = ("/usr/lib/cups/filter", "/usr/libexec/cups/filter", "/usr/local/lib/cups/filter",
+               "/usr/local/libexec/cups/filter")
+VENDOR_DIRS = ("/usr/lib/cups/", "/usr/libexec/cups/", "/usr/local/libexec/cups/", "/opt/")       # where an absolute filter path may point
 SCHEMES = ("usb", "ipp", "ipps", "dnssd", "socket", "lpd", "http", "https", "hp", "hpfax")
 CUPS_URL = "http://localhost:631/printers/{}.ppd"
 _NAME = re.compile(r"[^\s/#?'\"\\-][^\s/#?'\"\\]{0,126}")
