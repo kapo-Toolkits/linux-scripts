@@ -532,3 +532,18 @@ def test_on_arch_the_driver_button_offers_aur_packages(window, monkeypatch):
     assert tab.packages.isEnabled() and not tab.deb.isEnabled()
     tab.packages.click()
     assert settle(window) and settle(window) and asked == ["epson-inkjet-printer-202101w"] and not window.ran and not window.errors
+
+
+def test_a_downloaded_package_file_is_shown_as_a_plan_before_anything_runs(window, tmp_path, monkeypatch):
+    from linux_toolkit.integrations import foreign_package
+    page = show(window, "software")
+    package = tmp_path / "tool_1.0_amd64.deb"
+    package.write_text("x")
+    monkeypatch.setattr(foreign_package, "options", lambda *a: [foreign_package.Option("file", "tool")])
+    page.pick_file = lambda: str(package)
+    page.pick_option = lambda found: found[0]
+    seen = []
+    window.confirm = lambda plan, name: seen.append(plan) or False          # the user says no
+    page.install_file()
+    assert settle(window)
+    assert seen[0].steps[0].argv[-1] == str(package) and window.ran == [] and window.errors == []

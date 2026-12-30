@@ -1426,6 +1426,62 @@ iPhone / iPad: გაზიარება → ბეჭდვა → პრი�
         <translation>CUPS-ის სატესტო გვერდის ფაილი ვერ მოიძებნა.</translation>
     </message>
     <message>
+        <source>Install a .deb / .rpm file…</source>
+        <translation>.deb / .rpm ფაილის დაყენება…</translation>
+    </message>
+    <message>
+        <source>Where should it come from? The first choice is the safest.</source>
+        <translation>საიდან დაყენდეს? პირველი ვარიანტი ყველაზე უსაფრთხოა.</translation>
+    </message>
+    <message>
+        <source>From the distribution: {name}</source>
+        <translation>დისტრიბუციის საცავიდან: {name}</translation>
+    </message>
+    <message>
+        <source>From Flathub: {name}</source>
+        <translation>Flathub-იდან: {name}</translation>
+    </message>
+    <message>
+        <source>From the AUR: {name}</source>
+        <translation>AUR-იდან: {name}</translation>
+    </message>
+    <message>
+        <source>Install this file ({name})</source>
+        <translation>ამ ფაილის დაყენება ({name})</translation>
+    </message>
+    <message>
+        <source>This file, in a Distrobox container ({name})</source>
+        <translation>ეს ფაილი Distrobox-ის კონტეინერში ({name})</translation>
+    </message>
+    <message>
+        <source>The package is from outside your distribution and its install scripts run as administrator. Continue only if you trust where it came from.</source>
+        <translation>პაკეტი დისტრიბუციის გარედანაა და მისი სკრიპტები ადმინისტრატორის უფლებით ეშვება. განაგრძეთ მხოლოდ მაშინ, თუ წყაროს ენდობით.</translation>
+    </message>
+    <message>
+        <source>A package from the AUR is made by its users, not by the distribution. Read the build files below; it is built on this computer and installed with the administrator password.</source>
+        <translation>AUR-ის პაკეტს მომხმარებლები ქმნიან და არა დისტრიბუცია. წაიკითხეთ ქვემოთ აწყობის ფაილები; ის ამ კომპიუტერზე აეწყობა და ადმინისტრატორის პაროლით დაყენდება.</translation>
+    </message>
+    <message>
+        <source>The file is installed inside a container, not into your system; the first time, about 1 GB may be downloaded. The program can still see your home folder, so this does not protect you from a harmful package. Drivers do not work this way.</source>
+        <translation>ფაილი დგება კონტეინერში და არა თქვენს სისტემაში; პირველად შესაძლოა დაახლოებით 1 GB ჩამოიტვირთოს. პროგრამა თქვენს home საქაღალდეს მაინც ხედავს, ამიტომ მავნე პაკეტისგან ეს არ გიცავთ. დრაივერები ასე არ მუშაობს.</translation>
+    </message>
+    <message>
+        <source>This is not a .deb or .rpm package file.</source>
+        <translation>ეს არ არის .deb ან .rpm პაკეტი.</translation>
+    </message>
+    <message>
+        <source>The package is for another processor ({name}).</source>
+        <translation>პაკეტი სხვა პროცესორისთვისაა ({name}).</translation>
+    </message>
+    <message>
+        <source>Move the file into your home folder first: the container sees only that.</source>
+        <translation>ჯერ ფაილი თქვენს home საქაღალდეში გადაიტანეთ: კონტეინერი მხოლოდ მას ხედავს.</translation>
+    </message>
+    <message>
+        <source>No way to install {name} on this system was found.</source>
+        <translation>{name} ამ სისტემაზე დასაყენებელი გზა ვერ მოიძებნა.</translation>
+    </message>
+    <message>
         <source>This is not a readable .deb package.</source>
         <translation>ეს წაკითხვადი .deb პაკეტი არ არის.</translation>
     </message>
