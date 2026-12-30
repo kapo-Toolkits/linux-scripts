@@ -78,7 +78,37 @@ version and run the same install command again; the environment is kept.
 (`~/.local/state/linux-toolkit`) stay until you delete them.
 
 If the window does not start with a message about the `xcb` platform plugin, the `libxcb-cursor0` / `xcb-util-cursor`
-package above is missing. BSD, macOS and Windows are not supported.
+package above is missing. macOS and Windows are not supported.
+
+## BSD (early, untried)
+
+Software search, install, update and removal, printing through PrintHub and the QGIS installer are written for FreeBSD /
+GhostBSD (`pkg`) and OpenBSD (`pkg_add`), but **nothing has been run on a real BSD yet**. Hotspot, Bluetooth and USB are
+Linux-only and hidden there. `install.sh` and `get.sh` are made for Linux: run from a clone.
+
+FreeBSD / GhostBSD:
+
+```bash
+sudo pkg install -y git python3 py311-pyside6 py311-jsonschema
+```
+
+OpenBSD:
+
+```bash
+doas pkg_add git python pyside6 py3-jsonschema
+```
+
+Then:
+
+```bash
+git clone https://github.com/kapo-Toolkits/linux-scripts.git
+```
+
+```bash
+linux-scripts/scripts/linux-toolkit
+```
+
+Changes ask for the password through `pkexec` (install `polkit`), else `sudo` / `doas` without a password prompt.
 
 PySide6 wheels from PyPI need a glibc distribution. On Alpine (musl) the interface is **not** supported.
 

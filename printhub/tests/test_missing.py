@@ -21,7 +21,7 @@ class MissingTests(unittest.TestCase):
                                ("ID=fedora\n", "fedora"), ("ID=alpine\n", "")):
                 with open(path, "w") as f:
                     f.write(text)
-                self.assertEqual(missing.family(path), want, text)
+                self.assertEqual(missing.family(path, kernel="Linux"), want, text)
 
     def test_message_fits_the_system_and_never_says_pip(self):
         self.assertIn("pacman -Syu --needed pyside6 qt6-webengine", missing.message("arch", "/x/install.sh"))
@@ -37,6 +37,11 @@ class MissingTests(unittest.TestCase):
         self.assertIn("PrintHub needs PySide6", done.stderr)
         self.assertNotIn("Traceback", done.stderr)
 
+
+    def test_on_a_bsd_the_package_of_that_system_is_named(self):
+        self.assertEqual(missing.family("/nonexistent", kernel="FreeBSD"), "freebsd")
+        self.assertIn("pkg install py311-pyside6", missing.message("freebsd", ""))
+        self.assertIn("doas pkg_add pyside6", missing.message("openbsd", ""))
 
     def test_packages_are_installed_only_after_a_yes_in_a_terminal(self):
         ran = []

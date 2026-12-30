@@ -8,10 +8,13 @@ from .base import Package, Provider, SearchResult
 from .dnf import DnfProvider
 from .flatpak import FlatpakProvider
 from .pacman import PacmanProvider
+from .pkg import PkgProvider
+from .pkg_add import PkgAddProvider
 from .snap import SnapProvider
 from .zypper import ZypperProvider
 
-PROVIDER_CLASSES = (AptProvider, DnfProvider, PacmanProvider, ZypperProvider, ApkProvider, FlatpakProvider,
+PROVIDER_CLASSES = (AptProvider, DnfProvider, PacmanProvider, ZypperProvider, ApkProvider, PkgProvider,
+                    PkgAddProvider, FlatpakProvider,
                     SnapProvider, AppImageProvider)
 
 

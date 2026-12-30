@@ -86,6 +86,9 @@ class SystemPage(Page):
             box.addWidget(card)
         box.addStretch(1)
         self.tabs.addTab(widget, t("system.tools"))
+        if not system.is_linux:                   # these talk to NetworkManager, BlueZ and UDisks
+            for widget in (self.hotspot, self.bluetooth, self.usb):
+                self.tabs.setTabVisible(self.tabs.indexOf(widget), False)
         self.stale = True
         self.tabs.currentChanged.connect(lambda *_: self._tab_shown())
 

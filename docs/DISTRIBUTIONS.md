@@ -16,7 +16,9 @@ repair and removal of one package through V2's plan and runner, as root in a thr
 | Manjaro | pacman | detection test only | not tested |
 | Debian 12, Ubuntu 22.04, Mint 21 | apt | not tested by V2 | not tested |
 | RHEL, Rocky, Alma | dnf | not tested | not tested |
-| FreeBSD, OpenBSD, macOS, Windows | none | not supported | not supported |
+| FreeBSD, GhostBSD | pkg | not tested on a real system | not tested |
+| OpenBSD | pkg_add | not tested on a real system | not tested |
+| macOS, Windows | none | not supported | not supported |
 
 Not tested anywhere yet: the `pkexec` password flow from the V2 window on a real desktop, Flatpak and Snap changes,
 AppImage on a desktop, image-based systems, ARM hardware. The recipes have their own v1 container tests
