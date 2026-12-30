@@ -104,6 +104,18 @@ def _aur(s):
     return (True, "") if (s["tools"].get("yay") or s["tools"].get("paru")) else (False, "no_aur_helper")
 
 
+def _pkg_freebsd(s):
+    if s["distro"] != "freebsd":
+        return False, "not_freebsd"
+    return (True, "") if s["pm"] == "pkg" else (False, "no_pkg")
+
+
+def _pkg_openbsd(s):
+    if s["distro"] != "openbsd":
+        return False, "not_openbsd"
+    return (True, "") if s["pm"] == "pkg_add" else (False, "no_pkg")
+
+
 def _urpmi(s):
     if s["distro"] != "mageia":
         return False, "not_mageia"
@@ -190,6 +202,17 @@ def _plan_aur(s, o):
             "notes": ["aur_build"]}
 
 
+def _plan_pkg_freebsd(s, o):
+    channel = o.get("channel") or "ltr"
+    if channel not in ("latest", "ltr"):
+        raise ValueError("FreeBSD channel must be latest or ltr")
+    return {"steps": [_step(True, "pkg install -y " + ("qgis-ltr" if channel == "ltr" else "qgis"))], "notes": []}
+
+
+def _plan_pkg_openbsd(s, o):
+    return {"steps": [_step(True, "pkg_add -I qgis")], "notes": ["openbsd_release"]}
+
+
 def _plan_urpmi(s, o):
     names = _pkgs(o, ["qgis"], grass="qgis-grass")
     return {"steps": [_step(True, "urpmi --auto " + " ".join(names))], "notes": ["mageia_names"]}
@@ -259,6 +282,10 @@ RECIPES = {
                         "options": ["grass", "geo_repo"]},
     "pacman-arch": {"side_by_side": False, "kind": "run", "verified": "container", "applies": _pacman, "plan": _plan_pacman, "options": []},
     "aur-helper": {"side_by_side": False, "kind": "run", "verified": "guide", "applies": _aur, "plan": _plan_aur, "options": ["channel"]},
+    "pkg-freebsd": {"side_by_side": False, "kind": "run", "verified": "guide", "applies": _pkg_freebsd, "plan": _plan_pkg_freebsd,
+                    "options": ["channel"]},
+    "pkg-openbsd": {"side_by_side": False, "kind": "run", "verified": "guide", "applies": _pkg_openbsd, "plan": _plan_pkg_openbsd,
+                    "options": []},
     "urpmi-mageia": {"side_by_side": False, "kind": "run", "verified": "names", "applies": _urpmi, "plan": _plan_urpmi, "options": ["grass"]},
     "spack": {"side_by_side": True, "kind": "run", "verified": "guide", "applies": _tool("spack"), "plan": _plan_spack, "options": []},
     "distrobox": {"side_by_side": True, "kind": "run", "verified": "guide", "applies": _tool("distrobox"), "plan": _plan_distrobox,
@@ -279,7 +306,8 @@ def recipe_for_method(method, sysinfo):
     if method in METHOD_TO_RECIPE:
         return METHOD_TO_RECIPE[method]
     pm = sysinfo["pm"]
-    return {"apt-get": "apt-distro", "dnf": "dnf-fedora", "zypper": "zypper-opensuse", "pacman": "pacman-arch"}.get(pm)
+    return {"apt-get": "apt-distro", "dnf": "dnf-fedora", "zypper": "zypper-opensuse", "pacman": "pacman-arch",
+            "pkg": "pkg-freebsd", "pkg_add": "pkg-openbsd"}.get(pm)
 
 
 def applicability(recipe_id, sysinfo):
@@ -322,11 +350,15 @@ def recommend(sysinfo, goal):
         wanted = [("apt-official", {"channel": "ltr"}, "apt_ltr"),
                   ("dnf-fedora", {}, "distro_tracks_release"),
                   ("urpmi-mageia", {}, "distro_tracks_release"),
+                  ("pkg-freebsd", {"channel": "ltr"}, "distro_tracks_release"),
+                  ("pkg-openbsd", {}, "distro_tracks_release"),
                   ("flatpak", {"branch": "lts"}, "flatpak_lts")]
     elif goal == "latest":
         wanted = [("apt-official", {"channel": "latest"} if not ltr else None, "apt_latest"),
                   ("pacman-arch", {}, "rolling_latest"),
                   ("zypper-opensuse", {}, "rolling_latest"),
+                  ("pkg-freebsd", {"channel": "latest"}, "distro_tracks_release"),
+                  ("pkg-openbsd", {}, "distro_tracks_release"),
                   ("flatpak", {"branch": "stable"}, "flatpak_stable")]
     else:  # alongside: never touch the QGIS that is already there
         wanted = [("flatpak", {"branch": "stable"}, "alongside_flatpak"),

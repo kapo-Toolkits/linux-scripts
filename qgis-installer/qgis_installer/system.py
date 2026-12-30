@@ -48,6 +48,10 @@ def classify_distro(o, family):
     ``o`` is the parsed os-release, ``family`` the apt family detected from it."""
     i = o.get("ID", "").lower()
     ids = {i} | set(o.get("ID_LIKE", "").lower().split())
+    if ids & {"openbsd"}:
+        return "openbsd"
+    if ids & {"freebsd", "ghostbsd"}:
+        return "freebsd"
     if i == "nixos":
         return "nixos"
     if ids & {"mageia", "mandriva", "mandrake"}:
@@ -77,6 +81,19 @@ def immutable_kind(o, tools, exists=os.path.exists):
     return None
 
 
+BSD_PM = {"freebsd": "pkg", "openbsd": "pkg_add"}
+
+
+def host_release(os_release=None, uname=platform.system):
+    """The os-release of this machine. OpenBSD has none and older FreeBSD may lack it, so uname() names a BSD."""
+    o = read_os_release(os_release or "/etc/os-release")
+    kernel = uname()
+    if os_release is None and kernel in ("FreeBSD", "OpenBSD"):
+        o.setdefault("ID", kernel.lower())
+        o.setdefault("PRETTY_NAME", "{} {}".format(kernel, platform.release()))
+    return o
+
+
 def detect(os_release=None, pm=None, arch=None, tools=None, immutable=None, exists=os.path.exists):
     """Describe this system. ``os_release`` / ``pm`` / ``arch`` / ``tools`` / ``immutable`` override the real
     values (used by tests and by ``--os-release`` to preview what would happen on another system).
@@ -84,7 +101,7 @@ def detect(os_release=None, pm=None, arch=None, tools=None, immutable=None, exis
     Besides the apt-oriented keys (family, code, supported...) the result has ``distro`` (see classify_distro),
     ``immutable`` (None, "ostree" or "transactional"; pass "none" to force None), and ``tools``: {name: bool} for flatpak, distrobox, toolbox, spack, nix-shell, yay, paru,
     rpm-ostree, transactional-update, urpmi."""
-    o = read_os_release(os_release or "/etc/os-release")
+    o = host_release(os_release)
     like = (o.get("ID", "") + " " + o.get("ID_LIKE", "")).lower()
     family, code = None, o.get("VERSION_CODENAME", "")
     if o.get("UBUNTU_CODENAME"):
@@ -95,6 +112,9 @@ def detect(os_release=None, pm=None, arch=None, tools=None, immutable=None, exis
         family = "ubuntu"
     elif "debian" in like:
         family = "debian"
+    bsd = BSD_PM.get(classify_distro(o, family))
+    if pm is None and bsd:
+        pm = bsd if shutil.which(bsd) else ""
     if pm is None:
         pm = next((m for m in ("apt-get", "dnf", "pacman", "zypper") if shutil.which(m)), "")
     if arch is None:
@@ -134,7 +154,7 @@ def method_available(method, sysinfo):
     if method == "A":
         return bool(sysinfo["apt"] and sysinfo["supported"] and sysinfo["arch"] == "amd64")
     if method == "B":
-        return True
+        return sysinfo.get("distro") not in BSD_PM            # there is no Flatpak on BSD
     return bool(sysinfo["pm"])
 
 
