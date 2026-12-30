@@ -10,6 +10,9 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "installer"))
 import extras  # noqa: E402
+import github_auth  # noqa: E402  (tests/: the script's own folder)
+
+github_auth.install()
 
 FAILED = []
 

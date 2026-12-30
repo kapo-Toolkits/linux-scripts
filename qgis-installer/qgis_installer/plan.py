@@ -57,7 +57,8 @@ flatpak install --{scope} -y flathub org.qgis.qgis//{branch}
         return steps
     pm = sysinfo["pm"]
     cmd = {"apt-get": "apt-get install -y qgis qgis-plugin-grass", "dnf": "dnf install -y qgis python3-qgis qgis-grass",
-           "pacman": "pacman -S --noconfirm qgis", "zypper": "zypper --non-interactive install qgis qgis-plugin-grass"}.get(pm)
+           "pacman": "pacman -S --noconfirm qgis", "zypper": "zypper --non-interactive install qgis qgis-plugin-grass",
+           "pkg": "pkg install -y qgis", "pkg_add": "pkg_add -I qgis"}.get(pm)
     return [{"root": True, "sh": f"set -eu\n{cmd}\n"}] if cmd else []
 
 

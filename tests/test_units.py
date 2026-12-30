@@ -3269,5 +3269,24 @@ class AptCdrom(unittest.TestCase):
 
 
 
+class CiGitHubToken(unittest.TestCase):
+    def test_token_goes_to_the_api_only_and_leaves_the_environment(self):
+        import urllib.request
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import github_auth
+        env = {"GITHUB_TOKEN": "t0k"}
+        with mock.patch.object(urllib.request, "install_opener") as install:
+            github_auth.install(env)
+            github_auth.install({})
+        self.assertEqual(env, {})
+        self.assertEqual(install.call_count, 1)
+        handler = github_auth.GitHubToken("t0k")
+        for url, sent in (("https://api.github.com/repos/a/b", True), ("https://github.com/a/b.deb", False),
+                          ("https://api.github.com.evil.test/x", False)):
+            req = handler.https_request(urllib.request.Request(url))
+            self.assertEqual(req.unredirected_hdrs.get("Authorization") == "Bearer t0k", sent, url)
+            self.assertNotIn("Authorization", req.headers)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

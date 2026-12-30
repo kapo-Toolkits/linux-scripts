@@ -649,7 +649,8 @@ class Recipes(unittest.TestCase):
         for rid in recipes.RECIPES:
             for d in (fxt("ubuntu-noble", "apt-get", ["flatpak"]), fxt("fedora-43", "dnf", ["distrobox", "toolbox", "spack"]),
                       fxt("fedora-silverblue", "dnf", ["rpm-ostree"], "ostree"), fxt("opensuse-tumbleweed", "zypper"),
-                      fxt("arch", "pacman", ["yay"]), fxt("mageia-9", "", ["urpmi"]), fxt("nixos", ""), fxt("slackware", "")):
+                      fxt("arch", "pacman", ["yay"]), fxt("mageia-9", "", ["urpmi"]), fxt("nixos", ""), fxt("slackware", ""),
+                      fxt("freebsd-15", "pkg"), fxt("openbsd-7.9", "pkg_add")):
                 if recipes.applicability(rid, d)[0]:
                     for opts in (dict(full), dict(full, branch="lts"), dict(full, channel="ltr")):
                         try:
@@ -1003,6 +1004,35 @@ class SideBySide(unittest.TestCase):
                                 ("opensuse-tumbleweed", "zypper", ("distrobox",)), ("fedora-43", "dnf", ("toolbox",))):
             rec = recipes.recommend(fxt(name, pm, tools), "alongside")
             self.assertTrue(recipes.RECIPES[rec["recipe"]]["side_by_side"], (name, rec))
+
+
+class Bsd(unittest.TestCase):
+    def test_freebsd_and_ghostbsd_use_pkg_with_ltr_or_latest(self):
+        for name in ("freebsd-15", "ghostbsd"):
+            s = fxt(name, "pkg")
+            self.assertEqual(applying(s), {"pkg-freebsd"}, name)
+            self.assertEqual(recipes.recommend(s, "stable")["options"], {"channel": "ltr"})
+        self.assertIn("pkg install -y qgis-ltr\n", recipes.make_plan("pkg-freebsd", s, {"channel": "ltr"})["steps"][0]["sh"])
+        self.assertIn("pkg install -y qgis\n", recipes.make_plan("pkg-freebsd", s, {"channel": "latest"})["steps"][0]["sh"])
+
+    def test_openbsd_uses_pkg_add_and_has_no_flatpak(self):
+        s = fxt("openbsd-7.9", "pkg_add")
+        self.assertEqual(applying(s), {"pkg-openbsd"})
+        step = recipes.make_plan("pkg-openbsd", s)["steps"][0]
+        self.assertTrue(step["root"] and "pkg_add -I qgis" in step["sh"])
+        self.assertFalse(qi.method_available("B", s))
+        self.assertEqual(runner.default_elevator({}, lambda n: "/usr/bin/doas" if n == "doas" else None), ["doas"])
+
+    def test_a_bsd_without_os_release_is_named_by_uname(self):
+        from qgis_installer import system
+        old = system.read_os_release
+        system.read_os_release = lambda path="": {}
+        try:
+            self.assertEqual(system.host_release(uname=lambda: "OpenBSD")["ID"], "openbsd")
+            self.assertEqual(system.host_release("/some/file", uname=lambda: "OpenBSD"), {})
+            self.assertEqual(system.host_release(uname=lambda: "Linux"), {})
+        finally:
+            system.read_os_release = old
 
 
 class UpdateCli(unittest.TestCase):
