@@ -798,6 +798,72 @@
    ]
   },
   {
+   "id": "obs-studio",
+   "name": {
+    "en": "OBS Studio",
+    "ka": "OBS Studio"
+   },
+   "description": {
+    "en": "record the screen and camera or stream them (from your distribution, or Flathub)",
+    "ka": "ეკრანისა და კამერის ვიდეო ჩაწერა და პირდაპირი ტრანსლაცია (დისტრიბუციიდან ან Flathub-იდან)"
+   },
+   "category": "more",
+   "icon": "",
+   "supported_distributions": [
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "obs-studio"
+      ],
+      "dnf": [
+       "obs-studio"
+      ],
+      "pacman": [
+       "obs-studio"
+      ],
+      "zypper": [
+       "obs-studio"
+      ],
+      "pkg": [
+       "obs-studio"
+      ]
+     }
+    },
+    {
+     "type": "flatpak",
+     "ref": "com.obsproject.Studio"
+    }
+   ],
+   "launch_command": [
+    "obs"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "command",
+    "value": "obs"
+   },
+   "uninstall_method": "source",
+   "website": "https://obsproject.com/download",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/obs-studio"
+   ]
+  },
+  {
    "id": "brasero",
    "name": {
     "en": "Brasero",
