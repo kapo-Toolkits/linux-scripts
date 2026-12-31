@@ -864,6 +864,144 @@
    ]
   },
   {
+   "id": "vlc",
+   "name": {
+    "en": "VLC",
+    "ka": "VLC"
+   },
+   "description": {
+    "en": "video and audio player that opens almost every format (from your distribution, or Flathub)",
+    "ka": "ვიდეო და აუდიო პლეერი, თითქმის ყველა ფორმატს ხსნის (დისტრიბუციიდან ან Flathub-იდან)"
+   },
+   "category": "more",
+   "icon": "",
+   "supported_distributions": [
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "vlc"
+      ],
+      "dnf": [
+       "vlc"
+      ],
+      "pacman": [
+       "vlc"
+      ],
+      "zypper": [
+       "vlc"
+      ],
+      "pkg": [
+       "vlc"
+      ],
+      "pkg_add": [
+       "vlc"
+      ]
+     }
+    },
+    {
+     "type": "flatpak",
+     "ref": "org.videolan.VLC"
+    }
+   ],
+   "launch_command": [
+    "vlc"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "command",
+    "value": "vlc"
+   },
+   "uninstall_method": "source",
+   "website": "https://www.videolan.org/vlc/",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/vlc"
+   ]
+  },
+  {
+   "id": "kdenlive",
+   "name": {
+    "en": "Kdenlive",
+    "ka": "Kdenlive"
+   },
+   "description": {
+    "en": "video editor: cutting, transitions, titles, export (from your distribution, or Flathub)",
+    "ka": "ვიდეოს მონტაჟი: ჭრა, გადასვლები, ტიტრები, ექსპორტი (დისტრიბუციიდან ან Flathub-იდან)"
+   },
+   "category": "more",
+   "icon": "",
+   "supported_distributions": [
+    "arch",
+    "debian",
+    "fedora",
+    "suse"
+   ],
+   "installation_sources": [
+    {
+     "type": "package",
+     "packages": {
+      "apt": [
+       "kdenlive"
+      ],
+      "dnf": [
+       "kdenlive"
+      ],
+      "pacman": [
+       "kdenlive"
+      ],
+      "zypper": [
+       "kdenlive"
+      ],
+      "pkg": [
+       "kdenlive"
+      ],
+      "pkg_add": [
+       "kdenlive"
+      ]
+     }
+    },
+    {
+     "type": "flatpak",
+     "ref": "org.kde.kdenlive"
+    }
+   ],
+   "launch_command": [
+    "kdenlive"
+   ],
+   "terminal": false,
+   "verification_method": {
+    "type": "command",
+    "value": "kdenlive"
+   },
+   "uninstall_method": "source",
+   "website": "https://kdenlive.org/",
+   "documentation": "",
+   "dependencies": [],
+   "architecture": [
+    "any"
+   ],
+   "permissions": [
+    "admin"
+   ],
+   "user_data": [
+    "~/.config/kdenliverc"
+   ]
+  },
+  {
    "id": "brasero",
    "name": {
     "en": "Brasero",
