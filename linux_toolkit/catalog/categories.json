@@ -15,6 +15,13 @@
    }
   },
   {
+   "id": "video",
+   "name": {
+    "en": "Video",
+    "ka": "ვიდეო"
+   }
+  },
+  {
    "id": "disk",
    "name": {
     "en": "Disks and burning",
