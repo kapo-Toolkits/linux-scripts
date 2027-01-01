@@ -807,7 +807,7 @@
     "en": "record the screen and camera or stream them (from your distribution, or Flathub)",
     "ka": "ეკრანისა და კამერის ვიდეო ჩაწერა და პირდაპირი ტრანსლაცია (დისტრიბუციიდან ან Flathub-იდან)"
    },
-   "category": "more",
+   "category": "video",
    "icon": "",
    "supported_distributions": [
     "arch",
@@ -873,7 +873,7 @@
     "en": "video and audio player that opens almost every format (from your distribution, or Flathub)",
     "ka": "ვიდეო და აუდიო პლეერი, თითქმის ყველა ფორმატს ხსნის (დისტრიბუციიდან ან Flathub-იდან)"
    },
-   "category": "more",
+   "category": "video",
    "icon": "",
    "supported_distributions": [
     "arch",
@@ -942,7 +942,7 @@
     "en": "video editor: cutting, transitions, titles, export (from your distribution, or Flathub)",
     "ka": "ვიდეოს მონტაჟი: ჭრა, გადასვლები, ტიტრები, ექსპორტი (დისტრიბუციიდან ან Flathub-იდან)"
    },
-   "category": "more",
+   "category": "video",
    "icon": "",
    "supported_distributions": [
     "arch",
